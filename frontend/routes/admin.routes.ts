@@ -1,4 +1,31 @@
-const submenuData: Record<SubmenuKey, SubmenuData> = {
+﻿import {
+  Calendar,
+  Stethoscope,
+  Users,
+  ClipboardList,
+  Clock,
+} from "lucide-react";
+
+interface SubmenuData {
+  title: string;
+  icon: any;
+  sections: {
+    title: string;
+    icon: any;
+    items: {
+      id: string;
+      title: string;
+      href: string;
+      description?: string;
+    }[];
+  }[];
+}
+
+interface SubmenuKey {
+  [key: string]: SubmenuData;
+}
+
+const submenuData: SubmenuKey = {
   appointments: {
     title: "Quản lý lịch khám",
     icon: Calendar,
@@ -356,3 +383,5 @@ const submenuData: Record<SubmenuKey, SubmenuData> = {
     ],
   },
 };
+
+export { submenuData };

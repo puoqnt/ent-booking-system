@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 
 import { LoaderCircleIcon, SearchIcon, X } from "lucide-react";
 
@@ -8,37 +9,24 @@ import { Input } from "@/components/ui/input";
 
 const InputSearch = () => {
   const [value, setValue] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isClose, setIsClose] = useState(false);
+
+  // Derived state — no useEffect needed
+  const debouncedValue = useDebounce(value);
+  const isLoading = value !== debouncedValue && value !== "";
+  const showClear = debouncedValue !== "" && !isLoading;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
 
   const handleClear = () => {
     setValue("");
-    setIsClose(false);
     inputRef.current?.focus();
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const searchValue = e.target.value;
-    if (!searchValue.startsWith(" ")) {
-      setValue(searchValue);
-      setIsLoading(true);
-      setIsClose(false);
-    }
+    if (!searchValue.startsWith(" ")) setValue(searchValue);
   };
-
-  useEffect(() => {
-    if (value) {
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-        setIsClose(true);
-      }, 500);
-
-      return () => clearTimeout(timer);
-    }
-  }, [value]);
 
   return (
     <div className="w-full max-w-xs space-y-2 bg-muted rounded-md">
@@ -62,13 +50,13 @@ const InputSearch = () => {
             <span className="sr-only">Loading...</span>
           </div>
         )}
-        {isClose && (
+        {showClear && (
           <button
             className="text-muted-foreground cursor-pointer absolute inset-y-0 right-0 flex items-center justify-center pr-3 peer-disabled:opacity-50"
-            onClick={() => handleClear()}
+            onClick={handleClear}
           >
             <X className="size-4" />
-            <span className="sr-only">Search</span>
+            <span className="sr-only">Xoá tìm kiếm</span>
           </button>
         )}
       </div>
