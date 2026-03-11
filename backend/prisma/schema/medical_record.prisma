@@ -1,0 +1,37 @@
+// MEDICAL RECORD MODEL (Hồ sơ bệnh án)
+model MedicalRecord {
+  id            String @id @default(uuid()) @db.Uuid
+  appointmentId String @unique @db.Uuid
+
+  //
+  diagnosis     String //Chuẩn đoán
+  icd10Code     String?   @db.VarChar(10) // Mã bệnh
+  prescription  String? // Đơn thuốc
+  labResults    String? // Kết quả xét nghiệm
+  followUpDate  DateTime? @db.Date // Ngày tái khám
+  notes         String?
+  treatmentPlan String?
+
+  //pharmacist
+  isDispensed   Boolean   @default(false) // Trạng thái: Đã phát thuốc chưa?
+  dispensedById String?   @db.Uuid // ID của Dược sĩ phát thuốc
+  dispensedAt   DateTime? // Thời gian phát thuốc  
+
+  // 
+  vitalSigns  Json? // { temperature, blood_pressure, heart_rate, ... }
+  attachments Json  @default("[]") // [{url, name, type}, ...]
+
+  // Metadata
+  createdBy   String    @db.Uuid // userId bác sĩ tạo
+  emailSent   Boolean   @default(false)
+  emailSentAt DateTime?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@map("medical_records")
+}

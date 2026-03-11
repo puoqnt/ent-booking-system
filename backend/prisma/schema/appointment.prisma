@@ -1,0 +1,51 @@
+// APPOINTMENT MODEL (Lịch hẹn khám)
+model Appointment {
+  id String @id @default(uuid()) @db.Uuid
+
+  patientId  String @db.Uuid
+  timeSlotId String @db.Uuid
+
+  doctorId String? @db.Uuid
+
+  // Trạng thái
+  status AppointmentStatus @default(pending)
+
+  // Thông tin khám
+  symptoms     String?
+  patientNotes String?
+  doctorNotes  String?
+
+  // Xác nhận
+  confirmationCode String?   @unique @db.VarChar(10)
+  confirmedBy      String?   @db.Uuid // userId của staff xác nhận
+  confirmedAt      DateTime?
+
+  // Tracking
+  checkedInAt     DateTime?
+  actualStartTime DateTime?
+  actualEndTime   DateTime?
+
+  // Huỷ lịch
+  cancelledBy        String?   @db.Uuid // userId
+  cancelledAt        DateTime?
+  cancellationReason String?
+  noShowReason       String?
+
+  // Nhắc nhở
+  reminderSent   Boolean   @default(false)
+  reminderSentAt DateTime?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  patient       Patient               @relation(fields: [patientId], references: [id])
+  timeSlot      TimeSlot              @relation(fields: [timeSlotId], references: [id])
+  doctor        Doctor?               @relation(fields: [doctorId], references: [id])
+  medicalRecord MedicalRecord?
+  reminders     AppointmentReminder[]
+  notifications Notification[]
+
+  @@map("appointments")
+}

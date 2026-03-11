@@ -1,0 +1,42 @@
+// AUDIT LOG (Lịch sử thao tác hệ thống)
+model AuditLog {
+  id     String  @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+
+  action    String  @db.VarChar(100) //create , update ,delete,...
+  tableName String? @db.VarChar(100)
+  recordId  String? @db.Uuid
+
+  oldValues Json?
+  newValues Json?
+
+  ipAddress String?
+  userAgent String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  // Relationships
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// EMAIL LOG (Lịch sử gửi email)
+model EmailLog {
+  id             String      @id @default(uuid()) @db.Uuid
+  recipientEmail String      @db.VarChar(150)
+  subject        String      @db.VarChar(255)
+  template       String?     @db.VarChar(100)
+  status         EmailStatus @default(pending)
+
+  sentAt       DateTime?
+  openedAt     DateTime?
+  clickedAt    DateTime?
+  errorMessage String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@map("email_logs")
+}

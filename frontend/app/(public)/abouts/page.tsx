@@ -180,7 +180,7 @@ function SpecialtiesSection() {
   );
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+// Page
 const AboutPage = () => {
   return (
     <div>

@@ -1,0 +1,12 @@
+// ROLE MODEL
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(50)
+  description String?
+  createdAt   DateTime @default(now())
+
+  // Relationships
+  users User[]
+
+  @@map("roles")
+}

@@ -1,0 +1,33 @@
+model Patient {
+  id String @id @default(uuid()) @db.Uuid
+
+  // Liên kết tài khoản (có thể null nếu staff tạo hộ)
+  userId String? @unique @db.Uuid
+
+  // Thông tin cá nhân
+  fullName    String      @db.VarChar(150)
+  phone       String?     @db.VarChar(20)
+  email       String?     @db.VarChar(150)
+  dateOfBirth DateTime    @db.Date
+  gender      GenderType?
+  address     String?
+  avatarUrl   String?
+
+  // Thông tin sức khoẻ
+  healthNotes       String?
+  insuranceNumber   String? @db.VarChar(50)
+  insuranceProvider String? @db.VarChar(100)
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relationships
+  user          User?          @relation(fields: [userId], references: [id])
+  appointments  Appointment[]
+  notifications Notification[]
+
+  @@unique([phone, dateOfBirth], name: "patientIdentity")
+  @@map("patients")
+}

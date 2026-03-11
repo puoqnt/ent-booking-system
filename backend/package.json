@@ -1,6 +1,21 @@
 {
+  "name": "ent-booking-backend",
+  "version": "1.0.0",
+  "description": "ENT Booking System Backend API",
+  "main": "dist/main.js",
+  "type": "module",
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
+  "scripts": {
+    "dev": "nodemon --watch src --ext ts --exec tsx src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.4.2",
     "@prisma/client": "^7.4.2",
+    "@types/pg": "^8.18.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dayjs": "^1.11.19",
@@ -10,6 +25,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^8.0.1",
+    "pg": "^8.19.0",
     "prisma": "^7.4.2",
     "zod": "^4.3.6"
   },
