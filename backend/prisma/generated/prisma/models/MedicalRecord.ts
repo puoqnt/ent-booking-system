@@ -27,6 +27,7 @@ export type AggregateMedicalRecord = {
 export type MedicalRecordMinAggregateOutputType = {
   id: string | null
   appointmentId: string | null
+  recordCode: string | null
   diagnosis: string | null
   icd10Code: string | null
   prescription: string | null
@@ -34,6 +35,9 @@ export type MedicalRecordMinAggregateOutputType = {
   followUpDate: Date | null
   notes: string | null
   treatmentPlan: string | null
+  entSymptoms: string | null
+  hearingTestResult: string | null
+  endoscopyResult: string | null
   isDispensed: boolean | null
   dispensedById: string | null
   dispensedAt: Date | null
@@ -47,6 +51,7 @@ export type MedicalRecordMinAggregateOutputType = {
 export type MedicalRecordMaxAggregateOutputType = {
   id: string | null
   appointmentId: string | null
+  recordCode: string | null
   diagnosis: string | null
   icd10Code: string | null
   prescription: string | null
@@ -54,6 +59,9 @@ export type MedicalRecordMaxAggregateOutputType = {
   followUpDate: Date | null
   notes: string | null
   treatmentPlan: string | null
+  entSymptoms: string | null
+  hearingTestResult: string | null
+  endoscopyResult: string | null
   isDispensed: boolean | null
   dispensedById: string | null
   dispensedAt: Date | null
@@ -67,6 +75,7 @@ export type MedicalRecordMaxAggregateOutputType = {
 export type MedicalRecordCountAggregateOutputType = {
   id: number
   appointmentId: number
+  recordCode: number
   diagnosis: number
   icd10Code: number
   prescription: number
@@ -74,6 +83,9 @@ export type MedicalRecordCountAggregateOutputType = {
   followUpDate: number
   notes: number
   treatmentPlan: number
+  entSymptoms: number
+  hearingTestResult: number
+  endoscopyResult: number
   isDispensed: number
   dispensedById: number
   dispensedAt: number
@@ -91,6 +103,7 @@ export type MedicalRecordCountAggregateOutputType = {
 export type MedicalRecordMinAggregateInputType = {
   id?: true
   appointmentId?: true
+  recordCode?: true
   diagnosis?: true
   icd10Code?: true
   prescription?: true
@@ -98,6 +111,9 @@ export type MedicalRecordMinAggregateInputType = {
   followUpDate?: true
   notes?: true
   treatmentPlan?: true
+  entSymptoms?: true
+  hearingTestResult?: true
+  endoscopyResult?: true
   isDispensed?: true
   dispensedById?: true
   dispensedAt?: true
@@ -111,6 +127,7 @@ export type MedicalRecordMinAggregateInputType = {
 export type MedicalRecordMaxAggregateInputType = {
   id?: true
   appointmentId?: true
+  recordCode?: true
   diagnosis?: true
   icd10Code?: true
   prescription?: true
@@ -118,6 +135,9 @@ export type MedicalRecordMaxAggregateInputType = {
   followUpDate?: true
   notes?: true
   treatmentPlan?: true
+  entSymptoms?: true
+  hearingTestResult?: true
+  endoscopyResult?: true
   isDispensed?: true
   dispensedById?: true
   dispensedAt?: true
@@ -131,6 +151,7 @@ export type MedicalRecordMaxAggregateInputType = {
 export type MedicalRecordCountAggregateInputType = {
   id?: true
   appointmentId?: true
+  recordCode?: true
   diagnosis?: true
   icd10Code?: true
   prescription?: true
@@ -138,6 +159,9 @@ export type MedicalRecordCountAggregateInputType = {
   followUpDate?: true
   notes?: true
   treatmentPlan?: true
+  entSymptoms?: true
+  hearingTestResult?: true
+  endoscopyResult?: true
   isDispensed?: true
   dispensedById?: true
   dispensedAt?: true
@@ -226,6 +250,7 @@ export type MedicalRecordGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type MedicalRecordGroupByOutputType = {
   id: string
   appointmentId: string
+  recordCode: string
   diagnosis: string
   icd10Code: string | null
   prescription: string | null
@@ -233,6 +258,9 @@ export type MedicalRecordGroupByOutputType = {
   followUpDate: Date | null
   notes: string | null
   treatmentPlan: string | null
+  entSymptoms: string | null
+  hearingTestResult: string | null
+  endoscopyResult: string | null
   isDispensed: boolean
   dispensedById: string | null
   dispensedAt: Date | null
@@ -269,6 +297,7 @@ export type MedicalRecordWhereInput = {
   NOT?: Prisma.MedicalRecordWhereInput | Prisma.MedicalRecordWhereInput[]
   id?: Prisma.UuidFilter<"MedicalRecord"> | string
   appointmentId?: Prisma.UuidFilter<"MedicalRecord"> | string
+  recordCode?: Prisma.StringFilter<"MedicalRecord"> | string
   diagnosis?: Prisma.StringFilter<"MedicalRecord"> | string
   icd10Code?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
   prescription?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
@@ -276,6 +305,9 @@ export type MedicalRecordWhereInput = {
   followUpDate?: Prisma.DateTimeNullableFilter<"MedicalRecord"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
   treatmentPlan?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
+  entSymptoms?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
+  hearingTestResult?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
+  endoscopyResult?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
   isDispensed?: Prisma.BoolFilter<"MedicalRecord"> | boolean
   dispensedById?: Prisma.UuidNullableFilter<"MedicalRecord"> | string | null
   dispensedAt?: Prisma.DateTimeNullableFilter<"MedicalRecord"> | Date | string | null
@@ -292,6 +324,7 @@ export type MedicalRecordWhereInput = {
 export type MedicalRecordOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   appointmentId?: Prisma.SortOrder
+  recordCode?: Prisma.SortOrder
   diagnosis?: Prisma.SortOrder
   icd10Code?: Prisma.SortOrderInput | Prisma.SortOrder
   prescription?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -299,6 +332,9 @@ export type MedicalRecordOrderByWithRelationInput = {
   followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   treatmentPlan?: Prisma.SortOrderInput | Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
+  hearingTestResult?: Prisma.SortOrderInput | Prisma.SortOrder
+  endoscopyResult?: Prisma.SortOrderInput | Prisma.SortOrder
   isDispensed?: Prisma.SortOrder
   dispensedById?: Prisma.SortOrderInput | Prisma.SortOrder
   dispensedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -315,6 +351,7 @@ export type MedicalRecordOrderByWithRelationInput = {
 export type MedicalRecordWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   appointmentId?: string
+  recordCode?: string
   AND?: Prisma.MedicalRecordWhereInput | Prisma.MedicalRecordWhereInput[]
   OR?: Prisma.MedicalRecordWhereInput[]
   NOT?: Prisma.MedicalRecordWhereInput | Prisma.MedicalRecordWhereInput[]
@@ -325,6 +362,9 @@ export type MedicalRecordWhereUniqueInput = Prisma.AtLeast<{
   followUpDate?: Prisma.DateTimeNullableFilter<"MedicalRecord"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
   treatmentPlan?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
+  entSymptoms?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
+  hearingTestResult?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
+  endoscopyResult?: Prisma.StringNullableFilter<"MedicalRecord"> | string | null
   isDispensed?: Prisma.BoolFilter<"MedicalRecord"> | boolean
   dispensedById?: Prisma.UuidNullableFilter<"MedicalRecord"> | string | null
   dispensedAt?: Prisma.DateTimeNullableFilter<"MedicalRecord"> | Date | string | null
@@ -336,11 +376,12 @@ export type MedicalRecordWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"MedicalRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MedicalRecord"> | Date | string
   appointment?: Prisma.XOR<Prisma.AppointmentScalarRelationFilter, Prisma.AppointmentWhereInput>
-}, "id" | "appointmentId">
+}, "id" | "appointmentId" | "recordCode">
 
 export type MedicalRecordOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   appointmentId?: Prisma.SortOrder
+  recordCode?: Prisma.SortOrder
   diagnosis?: Prisma.SortOrder
   icd10Code?: Prisma.SortOrderInput | Prisma.SortOrder
   prescription?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -348,6 +389,9 @@ export type MedicalRecordOrderByWithAggregationInput = {
   followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   treatmentPlan?: Prisma.SortOrderInput | Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
+  hearingTestResult?: Prisma.SortOrderInput | Prisma.SortOrder
+  endoscopyResult?: Prisma.SortOrderInput | Prisma.SortOrder
   isDispensed?: Prisma.SortOrder
   dispensedById?: Prisma.SortOrderInput | Prisma.SortOrder
   dispensedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -369,6 +413,7 @@ export type MedicalRecordScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MedicalRecordScalarWhereWithAggregatesInput | Prisma.MedicalRecordScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"MedicalRecord"> | string
   appointmentId?: Prisma.UuidWithAggregatesFilter<"MedicalRecord"> | string
+  recordCode?: Prisma.StringWithAggregatesFilter<"MedicalRecord"> | string
   diagnosis?: Prisma.StringWithAggregatesFilter<"MedicalRecord"> | string
   icd10Code?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
   prescription?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
@@ -376,6 +421,9 @@ export type MedicalRecordScalarWhereWithAggregatesInput = {
   followUpDate?: Prisma.DateTimeNullableWithAggregatesFilter<"MedicalRecord"> | Date | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
   treatmentPlan?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
+  entSymptoms?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
+  hearingTestResult?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
+  endoscopyResult?: Prisma.StringNullableWithAggregatesFilter<"MedicalRecord"> | string | null
   isDispensed?: Prisma.BoolWithAggregatesFilter<"MedicalRecord"> | boolean
   dispensedById?: Prisma.UuidNullableWithAggregatesFilter<"MedicalRecord"> | string | null
   dispensedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MedicalRecord"> | Date | string | null
@@ -390,6 +438,7 @@ export type MedicalRecordScalarWhereWithAggregatesInput = {
 
 export type MedicalRecordCreateInput = {
   id?: string
+  recordCode: string
   diagnosis: string
   icd10Code?: string | null
   prescription?: string | null
@@ -397,6 +446,9 @@ export type MedicalRecordCreateInput = {
   followUpDate?: Date | string | null
   notes?: string | null
   treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
   isDispensed?: boolean
   dispensedById?: string | null
   dispensedAt?: Date | string | null
@@ -413,6 +465,7 @@ export type MedicalRecordCreateInput = {
 export type MedicalRecordUncheckedCreateInput = {
   id?: string
   appointmentId: string
+  recordCode: string
   diagnosis: string
   icd10Code?: string | null
   prescription?: string | null
@@ -420,6 +473,9 @@ export type MedicalRecordUncheckedCreateInput = {
   followUpDate?: Date | string | null
   notes?: string | null
   treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
   isDispensed?: boolean
   dispensedById?: string | null
   dispensedAt?: Date | string | null
@@ -434,6 +490,7 @@ export type MedicalRecordUncheckedCreateInput = {
 
 export type MedicalRecordUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
   diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
   icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -441,6 +498,9 @@ export type MedicalRecordUpdateInput = {
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -457,6 +517,7 @@ export type MedicalRecordUpdateInput = {
 export type MedicalRecordUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   appointmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
   diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
   icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -464,6 +525,9 @@ export type MedicalRecordUncheckedUpdateInput = {
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -479,6 +543,7 @@ export type MedicalRecordUncheckedUpdateInput = {
 export type MedicalRecordCreateManyInput = {
   id?: string
   appointmentId: string
+  recordCode: string
   diagnosis: string
   icd10Code?: string | null
   prescription?: string | null
@@ -486,6 +551,9 @@ export type MedicalRecordCreateManyInput = {
   followUpDate?: Date | string | null
   notes?: string | null
   treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
   isDispensed?: boolean
   dispensedById?: string | null
   dispensedAt?: Date | string | null
@@ -500,6 +568,7 @@ export type MedicalRecordCreateManyInput = {
 
 export type MedicalRecordUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
   diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
   icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -507,6 +576,9 @@ export type MedicalRecordUpdateManyMutationInput = {
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -522,6 +594,7 @@ export type MedicalRecordUpdateManyMutationInput = {
 export type MedicalRecordUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   appointmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
   diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
   icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -529,6 +602,9 @@ export type MedicalRecordUncheckedUpdateManyInput = {
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -549,6 +625,7 @@ export type MedicalRecordNullableScalarRelationFilter = {
 export type MedicalRecordCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   appointmentId?: Prisma.SortOrder
+  recordCode?: Prisma.SortOrder
   diagnosis?: Prisma.SortOrder
   icd10Code?: Prisma.SortOrder
   prescription?: Prisma.SortOrder
@@ -556,6 +633,9 @@ export type MedicalRecordCountOrderByAggregateInput = {
   followUpDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   treatmentPlan?: Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrder
+  hearingTestResult?: Prisma.SortOrder
+  endoscopyResult?: Prisma.SortOrder
   isDispensed?: Prisma.SortOrder
   dispensedById?: Prisma.SortOrder
   dispensedAt?: Prisma.SortOrder
@@ -571,6 +651,7 @@ export type MedicalRecordCountOrderByAggregateInput = {
 export type MedicalRecordMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   appointmentId?: Prisma.SortOrder
+  recordCode?: Prisma.SortOrder
   diagnosis?: Prisma.SortOrder
   icd10Code?: Prisma.SortOrder
   prescription?: Prisma.SortOrder
@@ -578,6 +659,9 @@ export type MedicalRecordMaxOrderByAggregateInput = {
   followUpDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   treatmentPlan?: Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrder
+  hearingTestResult?: Prisma.SortOrder
+  endoscopyResult?: Prisma.SortOrder
   isDispensed?: Prisma.SortOrder
   dispensedById?: Prisma.SortOrder
   dispensedAt?: Prisma.SortOrder
@@ -591,6 +675,7 @@ export type MedicalRecordMaxOrderByAggregateInput = {
 export type MedicalRecordMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   appointmentId?: Prisma.SortOrder
+  recordCode?: Prisma.SortOrder
   diagnosis?: Prisma.SortOrder
   icd10Code?: Prisma.SortOrder
   prescription?: Prisma.SortOrder
@@ -598,6 +683,9 @@ export type MedicalRecordMinOrderByAggregateInput = {
   followUpDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   treatmentPlan?: Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrder
+  hearingTestResult?: Prisma.SortOrder
+  endoscopyResult?: Prisma.SortOrder
   isDispensed?: Prisma.SortOrder
   dispensedById?: Prisma.SortOrder
   dispensedAt?: Prisma.SortOrder
@@ -642,6 +730,7 @@ export type MedicalRecordUncheckedUpdateOneWithoutAppointmentNestedInput = {
 
 export type MedicalRecordCreateWithoutAppointmentInput = {
   id?: string
+  recordCode: string
   diagnosis: string
   icd10Code?: string | null
   prescription?: string | null
@@ -649,6 +738,9 @@ export type MedicalRecordCreateWithoutAppointmentInput = {
   followUpDate?: Date | string | null
   notes?: string | null
   treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
   isDispensed?: boolean
   dispensedById?: string | null
   dispensedAt?: Date | string | null
@@ -663,6 +755,7 @@ export type MedicalRecordCreateWithoutAppointmentInput = {
 
 export type MedicalRecordUncheckedCreateWithoutAppointmentInput = {
   id?: string
+  recordCode: string
   diagnosis: string
   icd10Code?: string | null
   prescription?: string | null
@@ -670,6 +763,9 @@ export type MedicalRecordUncheckedCreateWithoutAppointmentInput = {
   followUpDate?: Date | string | null
   notes?: string | null
   treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
   isDispensed?: boolean
   dispensedById?: string | null
   dispensedAt?: Date | string | null
@@ -700,6 +796,7 @@ export type MedicalRecordUpdateToOneWithWhereWithoutAppointmentInput = {
 
 export type MedicalRecordUpdateWithoutAppointmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
   diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
   icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -707,6 +804,9 @@ export type MedicalRecordUpdateWithoutAppointmentInput = {
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -721,6 +821,7 @@ export type MedicalRecordUpdateWithoutAppointmentInput = {
 
 export type MedicalRecordUncheckedUpdateWithoutAppointmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
   diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
   icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -728,6 +829,9 @@ export type MedicalRecordUncheckedUpdateWithoutAppointmentInput = {
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -745,6 +849,7 @@ export type MedicalRecordUncheckedUpdateWithoutAppointmentInput = {
 export type MedicalRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   appointmentId?: boolean
+  recordCode?: boolean
   diagnosis?: boolean
   icd10Code?: boolean
   prescription?: boolean
@@ -752,6 +857,9 @@ export type MedicalRecordSelect<ExtArgs extends runtime.Types.Extensions.Interna
   followUpDate?: boolean
   notes?: boolean
   treatmentPlan?: boolean
+  entSymptoms?: boolean
+  hearingTestResult?: boolean
+  endoscopyResult?: boolean
   isDispensed?: boolean
   dispensedById?: boolean
   dispensedAt?: boolean
@@ -768,6 +876,7 @@ export type MedicalRecordSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type MedicalRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   appointmentId?: boolean
+  recordCode?: boolean
   diagnosis?: boolean
   icd10Code?: boolean
   prescription?: boolean
@@ -775,6 +884,9 @@ export type MedicalRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   followUpDate?: boolean
   notes?: boolean
   treatmentPlan?: boolean
+  entSymptoms?: boolean
+  hearingTestResult?: boolean
+  endoscopyResult?: boolean
   isDispensed?: boolean
   dispensedById?: boolean
   dispensedAt?: boolean
@@ -791,6 +903,7 @@ export type MedicalRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types
 export type MedicalRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   appointmentId?: boolean
+  recordCode?: boolean
   diagnosis?: boolean
   icd10Code?: boolean
   prescription?: boolean
@@ -798,6 +911,9 @@ export type MedicalRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   followUpDate?: boolean
   notes?: boolean
   treatmentPlan?: boolean
+  entSymptoms?: boolean
+  hearingTestResult?: boolean
+  endoscopyResult?: boolean
   isDispensed?: boolean
   dispensedById?: boolean
   dispensedAt?: boolean
@@ -814,6 +930,7 @@ export type MedicalRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type MedicalRecordSelectScalar = {
   id?: boolean
   appointmentId?: boolean
+  recordCode?: boolean
   diagnosis?: boolean
   icd10Code?: boolean
   prescription?: boolean
@@ -821,6 +938,9 @@ export type MedicalRecordSelectScalar = {
   followUpDate?: boolean
   notes?: boolean
   treatmentPlan?: boolean
+  entSymptoms?: boolean
+  hearingTestResult?: boolean
+  endoscopyResult?: boolean
   isDispensed?: boolean
   dispensedById?: boolean
   dispensedAt?: boolean
@@ -833,7 +953,7 @@ export type MedicalRecordSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MedicalRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appointmentId" | "diagnosis" | "icd10Code" | "prescription" | "labResults" | "followUpDate" | "notes" | "treatmentPlan" | "isDispensed" | "dispensedById" | "dispensedAt" | "vitalSigns" | "attachments" | "createdBy" | "emailSent" | "emailSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["medicalRecord"]>
+export type MedicalRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appointmentId" | "recordCode" | "diagnosis" | "icd10Code" | "prescription" | "labResults" | "followUpDate" | "notes" | "treatmentPlan" | "entSymptoms" | "hearingTestResult" | "endoscopyResult" | "isDispensed" | "dispensedById" | "dispensedAt" | "vitalSigns" | "attachments" | "createdBy" | "emailSent" | "emailSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["medicalRecord"]>
 export type MedicalRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
 }
@@ -852,6 +972,7 @@ export type $MedicalRecordPayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     appointmentId: string
+    recordCode: string
     diagnosis: string
     icd10Code: string | null
     prescription: string | null
@@ -859,6 +980,9 @@ export type $MedicalRecordPayload<ExtArgs extends runtime.Types.Extensions.Inter
     followUpDate: Date | null
     notes: string | null
     treatmentPlan: string | null
+    entSymptoms: string | null
+    hearingTestResult: string | null
+    endoscopyResult: string | null
     isDispensed: boolean
     dispensedById: string | null
     dispensedAt: Date | null
@@ -1295,6 +1419,7 @@ export interface Prisma__MedicalRecordClient<T, Null = never, ExtArgs extends ru
 export interface MedicalRecordFieldRefs {
   readonly id: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly appointmentId: Prisma.FieldRef<"MedicalRecord", 'String'>
+  readonly recordCode: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly diagnosis: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly icd10Code: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly prescription: Prisma.FieldRef<"MedicalRecord", 'String'>
@@ -1302,6 +1427,9 @@ export interface MedicalRecordFieldRefs {
   readonly followUpDate: Prisma.FieldRef<"MedicalRecord", 'DateTime'>
   readonly notes: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly treatmentPlan: Prisma.FieldRef<"MedicalRecord", 'String'>
+  readonly entSymptoms: Prisma.FieldRef<"MedicalRecord", 'String'>
+  readonly hearingTestResult: Prisma.FieldRef<"MedicalRecord", 'String'>
+  readonly endoscopyResult: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly isDispensed: Prisma.FieldRef<"MedicalRecord", 'Boolean'>
   readonly dispensedById: Prisma.FieldRef<"MedicalRecord", 'String'>
   readonly dispensedAt: Prisma.FieldRef<"MedicalRecord", 'DateTime'>

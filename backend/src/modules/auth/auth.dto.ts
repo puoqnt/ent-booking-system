@@ -11,6 +11,5 @@ export const loginDto = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-// Kiểu dữ liệu TypeScript suy ra từ Dto
 export type RegisterDto = z.infer<typeof registerDto>;
 export type LoginDto = z.infer<typeof loginDto>;

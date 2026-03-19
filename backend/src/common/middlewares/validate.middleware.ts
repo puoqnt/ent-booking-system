@@ -7,8 +7,14 @@ export const validateData = (
 ) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      //Đối chiếu dữ liệu với dto
-      req[property] = schema.parse(req[property]);
+      // Đối chiếu dữ liệu với dto
+      const parsedData = schema.parse(req[property]);
+      if (property === "query" || property === "params") {
+        Object.keys(req[property]).forEach((key) => delete req[property][key]);
+        Object.assign(req[property], parsedData);
+      } else {
+        req[property] = parsedData;
+      }
       next();
     } catch (error) {
       if (error instanceof ZodError) {

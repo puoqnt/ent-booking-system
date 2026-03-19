@@ -1,36 +1,38 @@
-// MEDICAL RECORD MODEL (Hồ sơ bệnh án)
 model MedicalRecord {
   id            String @id @default(uuid()) @db.Uuid
   appointmentId String @unique @db.Uuid
 
-  //
-  diagnosis     String //Chuẩn đoán
-  icd10Code     String?   @db.VarChar(10) // Mã bệnh
-  prescription  String? // Đơn thuốc
-  labResults    String? // Kết quả xét nghiệm
-  followUpDate  DateTime? @db.Date // Ngày tái khám
+  recordCode String @unique @db.VarChar(15)
+
+  // Khám bệnh
+  diagnosis     String
+  icd10Code     String?   @db.VarChar(10)
+  prescription  String?
+  labResults    String?
+  followUpDate  DateTime? @db.Date
   notes         String?
   treatmentPlan String?
 
-  //pharmacist
-  isDispensed   Boolean   @default(false) // Trạng thái: Đã phát thuốc chưa?
-  dispensedById String?   @db.Uuid // ID của Dược sĩ phát thuốc
-  dispensedAt   DateTime? // Thời gian phát thuốc  
+  // Đặc thù TMH
+  entSymptoms       String? // Mô tả triệu chứng TMH chi tiết lúc khám
+  hearingTestResult String? // Kết quả đo thính lực
+  endoscopyResult   String? // Kết quả nội soi TMH
 
-  // 
-  vitalSigns  Json? // { temperature, blood_pressure, heart_rate, ... }
-  attachments Json  @default("[]") // [{url, name, type}, ...]
+  // Dược sĩ
+  isDispensed   Boolean   @default(false)
+  dispensedById String?   @db.Uuid
+  dispensedAt   DateTime?
 
-  // Metadata
-  createdBy   String    @db.Uuid // userId bác sĩ tạo
+  vitalSigns  Json?
+  attachments Json  @default("[]")
+
+  createdBy   String    @db.Uuid
   emailSent   Boolean   @default(false)
   emailSentAt DateTime?
 
-  // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relationships
   appointment Appointment @relation(fields: [appointmentId], references: [id])
 
   @@map("medical_records")

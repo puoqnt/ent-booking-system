@@ -27,11 +27,11 @@ const filterDoctorDto = z.object({
   isAcceptingPatients: z
     .enum(["true", "false"])
     .optional()
-    .transform((val) => val === "true"),
+    .transform((val) => (val === undefined ? undefined : val === "true")),
   isActive: z
     .enum(["true", "false"])
     .optional()
-    .transform((val) => val === "true"),
+    .transform((val) => (val === undefined ? undefined : val === "true")),
 });
 
 export { createDoctorDto, updateDoctorDto, filterDoctorDto };

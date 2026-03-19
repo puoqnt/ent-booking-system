@@ -132,54 +132,6 @@ function CoreValuesSection() {
   );
 }
 
-// ─── 5. Specialties ───────────────────────────────────────────────────────────
-function SpecialtiesSection() {
-  return (
-    <section className="bg-gray-50 py-16">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-10 space-y-2">
-          <p className="text-blue-600 font-semibold uppercase tracking-widest text-sm">
-            Chuyên môn
-          </p>
-          <h2 className="text-3xl font-bold text-gray-800">
-            Các chuyên khoa Tai Mũi Họng
-          </h2>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-          {SPECIALTIES.map((specialty) => (
-            <Link
-              key={specialty.name}
-              href={specialty.href}
-              className="group relative h-52 rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300"
-            >
-              <Image
-                src={specialty.image}
-                alt={specialty.name}
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-4 text-center">
-                <span className="text-white font-semibold text-sm drop-shadow">
-                  {specialty.name}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-        <div className="text-center mt-8">
-          <Link
-            href={ROUTES.SPECIALTIES}
-            className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-200"
-          >
-            Xem tất cả chuyên khoa
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // Page
 const AboutPage = () => {
   return (
@@ -188,7 +140,6 @@ const AboutPage = () => {
       <IntroSection />
       <StatsSection />
       <CoreValuesSection />
-      <SpecialtiesSection />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 import { mainNavList, ROUTES } from "@/routes/nav.routes";
-import { Clock9, Phone, UserRoundSearch, LogIn, UserPlus } from "lucide-react";
+import { Clock9, Phone, UserRoundSearch, LogIn, UserPlus, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import LogoIcon from "@/components/logo-icon";
 
@@ -34,7 +34,6 @@ const Headers = () => {
             <span className="text-red-700 font-bold">{topHeader.hotline}</span>
           </div>
 
-          {/* Fixed: div → Link with href */}
           <Link
             href="/doctor"
             className="flex items-center rounded-md bg-blue-500 px-2 py-1 hover:bg-blue-600 transition-colors"
@@ -72,16 +71,47 @@ const Headers = () => {
             {/* Nav */}
             <nav className="flex-1 flex justify-center">
               <ul className="flex items-center gap-0.5">
-                {mainNavList.map((item) => (
-                  <li key={item.name}>
-                    <Link
-                      href={item.path}
-                      className="relative text-slate-300 font-medium hover:text-white hover:bg-slate-800 flex items-center px-3 py-5 rounded-md text-sm transition-all duration-200 whitespace-nowrap active:bg-sky-600"
-                    >
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
+                {mainNavList.map((item) =>
+                  item.children ? (
+                    // ── Dropdown item ──
+                    <li key={item.name} className="relative group">
+                      {/* Trigger */}
+                      <div className="relative text-slate-300 font-medium hover:text-white hover:bg-slate-800 flex items-center gap-1 px-3 py-5 rounded-md text-sm transition-all duration-200 whitespace-nowrap cursor-pointer select-none">
+                        {item.name}
+                        <ChevronDown
+                          size={14}
+                          className="transition-transform duration-200 group-hover:rotate-180"
+                        />
+                      </div>
+
+                      {/* Dropdown panel */}
+                      <div className="absolute top-full left-0 z-50 min-w-[180px] bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden
+                                      opacity-0 translate-y-1 pointer-events-none
+                                      group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto
+                                      transition-all duration-200 ease-out">
+                        {item.children.map((child, idx) => (
+                          <Link
+                            key={child.name}
+                            href={child.path}
+                            className={`flex items-center px-4 py-3 text-sm text-gray-700 font-medium hover:bg-sky-50 hover:text-sky-600 transition-colors duration-150 ${idx !== item.children!.length - 1 ? "border-b border-gray-100" : ""}`}
+                          >
+                            {child.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </li>
+                  ) : (
+                    // ── Standard item ──
+                    <li key={item.name}>
+                      <Link
+                        href={item.path}
+                        className="relative text-slate-300 font-medium hover:text-white hover:bg-slate-800 flex items-center px-3 py-5 rounded-md text-sm transition-all duration-200 whitespace-nowrap active:bg-sky-600"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  )
+                )}
               </ul>
             </nav>
           </div>

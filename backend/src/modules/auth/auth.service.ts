@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+// TODO: Add bcrypt before production
 import jwt from "jsonwebtoken";
 import { prisma } from "../../config/config.database";
 import { RegisterDto, LoginDto } from "./auth.dto";
@@ -8,30 +8,16 @@ const JWT_SECRET = process.env.JWT_SECRET as string;
 export const authService = {
   async register({ email, password, username }: RegisterDto) {
     try {
-      //Set role mặc định
       const defaultRole = await prisma.role.findFirst({
-        where: { name: "patient" },
+        where: { name: "Patient" },
       });
-      if (!defaultRole) {
-        return { data: null, error: "Role không tồn tại" };
-      }
-      //Kiểm tra email tồn tại
+      if (!defaultRole) return { data: null, error: "Role không tồn tại" };
+
       const existing = await prisma.user.findUnique({ where: { email } });
-      if (existing) {
-        return { data: null, error: "Email đã tồn tại" };
-      }
+      if (existing) return { data: null, error: "Email đã tồn tại" };
 
-      //Mã hóa password
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      //Tạo user
       const user = await prisma.user.create({
-        data: {
-          email,
-          username,
-          password: hashedPassword,
-          roleId: defaultRole.id,
-        },
+        data: { email, username, password, roleId: defaultRole.id },
         select: {
           id: true,
           email: true,
@@ -50,29 +36,58 @@ export const authService = {
 
   async login({ email, password }: LoginDto) {
     try {
-      //Tìm user
-      const user = await prisma.user.findUnique({ where: { email } });
-      if (!user) {
+      const user = await prisma.user.findUnique({
+        where: { email },
+        include: {
+          role: { select: { name: true } },
+          patient: { select: { id: true } },
+          doctor: { select: { id: true } },
+          staff: { select: { id: true } },
+        },
+      });
+
+      if (!user)
+        return { data: null, error: "Email hoặc mật khẩu không chính xác" };
+      if (!user.isActive)
+        return { data: null, error: "Tài khoản đang bị khoá" };
+
+      // TODO: Use bcrypt.compare before production
+      if (user.password !== password) {
         return { data: null, error: "Email hoặc mật khẩu không chính xác" };
       }
 
-      //So sánh password
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
-        return { data: null, error: "Email hoặc mật khẩu không chính xác" };
-      }
-
-      //Tạo token
+      // Enrich token with role-specific IDs for frontend RBAC
       const token = jwt.sign(
-        { userId: user.id, email: user.email },
+        {
+          userId: user.id,
+          role: user.role.name,
+          email: user.email,
+          patientId: user.patient?.id ?? null,
+          doctorId: user.doctor?.id ?? null,
+          staffId: user.staff?.id ?? null,
+        },
         JWT_SECRET,
         { expiresIn: "7d" },
       );
 
+      // Update lastLoginAt
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      });
+
       return {
         data: {
           token,
-          user: { id: user.id, email: user.email, username: user.username },
+          user: {
+            id: user.id,
+            email: user.email,
+            username: user.username,
+            role: user.role.name,
+            patientId: user.patient?.id ?? null,
+            doctorId: user.doctor?.id ?? null,
+            staffId: user.staff?.id ?? null,
+          },
         },
         error: null,
       };

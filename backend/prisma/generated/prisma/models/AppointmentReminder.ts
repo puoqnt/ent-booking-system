@@ -499,14 +499,6 @@ export type EnumReminderStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReminderStatus
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type AppointmentReminderCreateWithoutAppointmentInput = {
   id?: string
   reminderType: $Enums.ReminderType

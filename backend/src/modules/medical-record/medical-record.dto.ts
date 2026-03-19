@@ -1,0 +1,30 @@
+import z from "zod";
+
+export const createMedicalRecordDto = z.object({
+  appointmentId: z.string().uuid(),
+  diagnosis: z.string().min(1, "Chẩn đoán không được để trống"),
+  icd10Code: z.string().optional(),
+  prescription: z.string().optional(),
+  labResults: z.string().optional(),
+  followUpDate: z.string().optional(), // ISO date
+  notes: z.string().optional(),
+  treatmentPlan: z.string().optional(),
+  // Đặc thù TMH
+  entSymptoms: z.string().optional(),
+  hearingTestResult: z.string().optional(),
+  endoscopyResult: z.string().optional(),
+  // Vital signs
+  vitalSigns: z.any().optional(), // JSON
+});
+
+export const filterMedicalRecordDto = z.object({
+  isDispensed: z.enum(["true", "false"]).optional().transform((val) =>
+    val === "true" ? true : val === "false" ? false : undefined
+  ),
+  date: z.string().optional(), // ISO date — lọc theo ngày tạo
+  patientId: z.string().uuid().optional(),
+});
+
+// Types
+export type CreateMedicalRecordDto = z.infer<typeof createMedicalRecordDto>;
+export type FilterMedicalRecordDto = z.infer<typeof filterMedicalRecordDto>;

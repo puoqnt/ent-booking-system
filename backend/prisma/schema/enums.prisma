@@ -28,6 +28,42 @@ enum AppointmentStatus {
   no_show
 }
 
+enum AppointmentSource {
+  online
+  phone
+  walk_in
+  referral
+}
+
+enum BookingType {
+  new_patient
+  follow_up
+  emergency
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  expired
+  refunded
+  waived
+}
+
+enum PaymentMethod {
+  vnpay
+  cash
+  bank_transfer
+  momo
+  zalopay
+}
+
+enum PatientStatus {
+  active
+  inactive
+  blacklisted
+}
+
 enum NotificationType {
   appointment_confirmed
   appointment_reminder
@@ -35,6 +71,10 @@ enum NotificationType {
   medical_record_ready
   account_verified
   review_request
+  payment_pending
+  payment_success
+  payment_failed
+  payment_refunded
 }
 
 enum ReminderType {
@@ -54,4 +94,11 @@ enum EmailStatus {
   sent
   failed
   bounced
+}
+
+enum SmsStatus {
+  pending
+  sent
+  failed
+  delivered
 }

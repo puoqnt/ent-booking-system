@@ -1,11 +1,16 @@
-// APPOINTMENT MODEL (Lịch hẹn khám)
 model Appointment {
   id String @id @default(uuid()) @db.Uuid
 
-  patientId  String @db.Uuid
-  timeSlotId String @db.Uuid
+  patientId  String  @db.Uuid
+  timeSlotId String  @db.Uuid
+  doctorId   String? @db.Uuid
 
-  doctorId String? @db.Uuid
+  // Mã lịch hẹn hiển thị
+  appointmentCode String? @unique @db.VarChar(20)
+
+  // Phân loại nguồn & loại lịch
+  source      AppointmentSource @default(online) // Online / Phone / Walk-in
+  bookingType BookingType       @default(new_patient)
 
   // Trạng thái
   status AppointmentStatus @default(pending)
@@ -17,7 +22,7 @@ model Appointment {
 
   // Xác nhận
   confirmationCode String?   @unique @db.VarChar(10)
-  confirmedBy      String?   @db.Uuid // userId của staff xác nhận
+  confirmedBy      String?   @db.Uuid
   confirmedAt      DateTime?
 
   // Tracking
@@ -25,8 +30,8 @@ model Appointment {
   actualStartTime DateTime?
   actualEndTime   DateTime?
 
-  // Huỷ lịch
-  cancelledBy        String?   @db.Uuid // userId
+  // Hủy lịch
+  cancelledBy        String?   @db.Uuid
   cancelledAt        DateTime?
   cancellationReason String?
   noShowReason       String?
@@ -35,17 +40,16 @@ model Appointment {
   reminderSent   Boolean   @default(false)
   reminderSentAt DateTime?
 
-  // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relationships
   patient       Patient               @relation(fields: [patientId], references: [id])
   timeSlot      TimeSlot              @relation(fields: [timeSlotId], references: [id])
   doctor        Doctor?               @relation(fields: [doctorId], references: [id])
   medicalRecord MedicalRecord?
   reminders     AppointmentReminder[]
   notifications Notification[]
+  payment       Payment? // Quan hệ với bảng thanh toán VNPay
 
   @@map("appointments")
 }

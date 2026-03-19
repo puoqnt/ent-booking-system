@@ -1,16 +1,64 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import swaggerUi from "swagger-ui-express";
+
 import doctorRoutes from "./modules/doctor/doctor.routes";
 import authRouter from "./modules/auth/auth.routes";
+import userRoutes from "./modules/user/user.routes";
+import staffRoutes from "./modules/staff/staff.routes";
+import timeslotRoutes from "./modules/timeslot/timeslot.routes";
+import patientRoutes from "./modules/patient/patient.routes";
+import appointmentRoutes from "./modules/appointment/appointment.routes";
+import scheduleRoutes from "./modules/schedule/schedule.routes";
+import medicalRecordRoutes from "./modules/medical-record/medical-record.routes";
+import notificationRoutes from "./modules/notification/notification.routes";
+import { authMiddleware } from "./common/middlewares/auth.middleware";
+import { errorHandler } from "./common/middlewares/error.middleware";
+import { swaggerSpec } from "./config/swagger.config";
+
 const app = express();
 
-// middleware
-app.use(helmet()); //Bảo mật HTTP
-app.use(cors()); //Frontend gọi API (FE và BE giao tiếp với nhau)
-app.use(express.json()); //Parse body JSON
+// Security & parsing middleware
+// Helmet must allow inline styles/scripts for Swagger UI
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  }),
+);
+app.use(cors());
+app.use(express.json());
 
-//routing
-app.use("/api/doctors", doctorRoutes);
+// Swagger UI (/api-docs)
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: "ENT Booking API Docs",
+    swaggerOptions: {
+      persistAuthorization: true, // Giữ token sau khi refresh
+      docExpansion: "none", // Mặc định thu gọn tất cả
+      filter: true, // Cho phép tìm kiếm endpoint
+      tryItOutEnabled: true, // Cho phép test trực tiếp
+    },
+  }),
+);
+
+app.use(authMiddleware);
+
+// API Routes
 app.use("/api/auth", authRouter);
+app.use("/api/users", userRoutes);
+app.use("/api/staff", staffRoutes);
+app.use("/api/doctors", doctorRoutes);
+app.use("/api/patients", patientRoutes);
+app.use("/api/timeslots", timeslotRoutes);
+app.use("/api/schedules", scheduleRoutes);
+app.use("/api/appointments", appointmentRoutes);
+app.use("/api/medical-records", medicalRecordRoutes);
+app.use("/api/notifications", notificationRoutes);
+
+// Global error handler — must be last
+app.use(errorHandler);
+
 export default app;

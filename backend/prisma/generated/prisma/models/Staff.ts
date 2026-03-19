@@ -31,8 +31,10 @@ export type StaffMinAggregateOutputType = {
   gender: $Enums.GenderType | null
   phone: string | null
   avatarUrl: string | null
+  position: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type StaffMaxAggregateOutputType = {
@@ -42,8 +44,10 @@ export type StaffMaxAggregateOutputType = {
   gender: $Enums.GenderType | null
   phone: string | null
   avatarUrl: string | null
+  position: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type StaffCountAggregateOutputType = {
@@ -53,8 +57,10 @@ export type StaffCountAggregateOutputType = {
   gender: number
   phone: number
   avatarUrl: number
+  position: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -66,8 +72,10 @@ export type StaffMinAggregateInputType = {
   gender?: true
   phone?: true
   avatarUrl?: true
+  position?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type StaffMaxAggregateInputType = {
@@ -77,8 +85,10 @@ export type StaffMaxAggregateInputType = {
   gender?: true
   phone?: true
   avatarUrl?: true
+  position?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type StaffCountAggregateInputType = {
@@ -88,8 +98,10 @@ export type StaffCountAggregateInputType = {
   gender?: true
   phone?: true
   avatarUrl?: true
+  position?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -167,13 +179,15 @@ export type StaffGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type StaffGroupByOutputType = {
   id: string
-  userId: string
+  userId: string | null
   fullName: string
   gender: $Enums.GenderType | null
   phone: string
   avatarUrl: string | null
+  position: string | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: StaffCountAggregateOutputType | null
   _min: StaffMinAggregateOutputType | null
   _max: StaffMaxAggregateOutputType | null
@@ -199,25 +213,29 @@ export type StaffWhereInput = {
   OR?: Prisma.StaffWhereInput[]
   NOT?: Prisma.StaffWhereInput | Prisma.StaffWhereInput[]
   id?: Prisma.UuidFilter<"Staff"> | string
-  userId?: Prisma.UuidFilter<"Staff"> | string
+  userId?: Prisma.UuidNullableFilter<"Staff"> | string | null
   fullName?: Prisma.StringFilter<"Staff"> | string
   gender?: Prisma.EnumGenderTypeNullableFilter<"Staff"> | $Enums.GenderType | null
   phone?: Prisma.StringFilter<"Staff"> | string
   avatarUrl?: Prisma.StringNullableFilter<"Staff"> | string | null
+  position?: Prisma.StringNullableFilter<"Staff"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  deletedAt?: Prisma.DateTimeNullableFilter<"Staff"> | Date | string | null
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type StaffOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -231,20 +249,24 @@ export type StaffWhereUniqueInput = Prisma.AtLeast<{
   gender?: Prisma.EnumGenderTypeNullableFilter<"Staff"> | $Enums.GenderType | null
   phone?: Prisma.StringFilter<"Staff"> | string
   avatarUrl?: Prisma.StringNullableFilter<"Staff"> | string | null
+  position?: Prisma.StringNullableFilter<"Staff"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  deletedAt?: Prisma.DateTimeNullableFilter<"Staff"> | Date | string | null
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "userId">
 
 export type StaffOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.StaffCountOrderByAggregateInput
   _max?: Prisma.StaffMaxOrderByAggregateInput
   _min?: Prisma.StaffMinOrderByAggregateInput
@@ -255,13 +277,15 @@ export type StaffScalarWhereWithAggregatesInput = {
   OR?: Prisma.StaffScalarWhereWithAggregatesInput[]
   NOT?: Prisma.StaffScalarWhereWithAggregatesInput | Prisma.StaffScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Staff"> | string
-  userId?: Prisma.UuidWithAggregatesFilter<"Staff"> | string
+  userId?: Prisma.UuidNullableWithAggregatesFilter<"Staff"> | string | null
   fullName?: Prisma.StringWithAggregatesFilter<"Staff"> | string
   gender?: Prisma.EnumGenderTypeNullableWithAggregatesFilter<"Staff"> | $Enums.GenderType | null
   phone?: Prisma.StringWithAggregatesFilter<"Staff"> | string
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Staff"> | string | null
+  position?: Prisma.StringNullableWithAggregatesFilter<"Staff"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Staff"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Staff"> | Date | string | null
 }
 
 export type StaffCreateInput = {
@@ -270,20 +294,24 @@ export type StaffCreateInput = {
   gender?: $Enums.GenderType | null
   phone: string
   avatarUrl?: string | null
+  position?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutStaffInput
+  deletedAt?: Date | string | null
+  user?: Prisma.UserCreateNestedOneWithoutStaffInput
 }
 
 export type StaffUncheckedCreateInput = {
   id?: string
-  userId: string
+  userId?: string | null
   fullName: string
   gender?: $Enums.GenderType | null
   phone: string
   avatarUrl?: string | null
+  position?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type StaffUpdateInput = {
@@ -292,31 +320,37 @@ export type StaffUpdateInput = {
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutStaffNestedInput
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneWithoutStaffNestedInput
 }
 
 export type StaffUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type StaffCreateManyInput = {
   id?: string
-  userId: string
+  userId?: string | null
   fullName: string
   gender?: $Enums.GenderType | null
   phone: string
   avatarUrl?: string | null
+  position?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type StaffUpdateManyMutationInput = {
@@ -325,19 +359,23 @@ export type StaffUpdateManyMutationInput = {
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type StaffUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type StaffCountOrderByAggregateInput = {
@@ -347,8 +385,10 @@ export type StaffCountOrderByAggregateInput = {
   gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type StaffMaxOrderByAggregateInput = {
@@ -358,8 +398,10 @@ export type StaffMaxOrderByAggregateInput = {
   gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type StaffMinOrderByAggregateInput = {
@@ -369,8 +411,10 @@ export type StaffMinOrderByAggregateInput = {
   gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type StaffNullableScalarRelationFilter = {
@@ -416,8 +460,10 @@ export type StaffCreateWithoutUserInput = {
   gender?: $Enums.GenderType | null
   phone: string
   avatarUrl?: string | null
+  position?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type StaffUncheckedCreateWithoutUserInput = {
@@ -426,8 +472,10 @@ export type StaffUncheckedCreateWithoutUserInput = {
   gender?: $Enums.GenderType | null
   phone: string
   avatarUrl?: string | null
+  position?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type StaffCreateOrConnectWithoutUserInput = {
@@ -452,8 +500,10 @@ export type StaffUpdateWithoutUserInput = {
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type StaffUncheckedUpdateWithoutUserInput = {
@@ -462,8 +512,10 @@ export type StaffUncheckedUpdateWithoutUserInput = {
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -475,9 +527,11 @@ export type StaffSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   gender?: boolean
   phone?: boolean
   avatarUrl?: boolean
+  position?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  deletedAt?: boolean
+  user?: boolean | Prisma.Staff$userArgs<ExtArgs>
 }, ExtArgs["result"]["staff"]>
 
 export type StaffSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -487,9 +541,11 @@ export type StaffSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   gender?: boolean
   phone?: boolean
   avatarUrl?: boolean
+  position?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  deletedAt?: boolean
+  user?: boolean | Prisma.Staff$userArgs<ExtArgs>
 }, ExtArgs["result"]["staff"]>
 
 export type StaffSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -499,9 +555,11 @@ export type StaffSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   gender?: boolean
   phone?: boolean
   avatarUrl?: boolean
+  position?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  deletedAt?: boolean
+  user?: boolean | Prisma.Staff$userArgs<ExtArgs>
 }, ExtArgs["result"]["staff"]>
 
 export type StaffSelectScalar = {
@@ -511,35 +569,39 @@ export type StaffSelectScalar = {
   gender?: boolean
   phone?: boolean
   avatarUrl?: boolean
+  position?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type StaffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "fullName" | "gender" | "phone" | "avatarUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["staff"]>
+export type StaffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "fullName" | "gender" | "phone" | "avatarUrl" | "position" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["staff"]>
 export type StaffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Staff$userArgs<ExtArgs>
 }
 export type StaffIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Staff$userArgs<ExtArgs>
 }
 export type StaffIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Staff$userArgs<ExtArgs>
 }
 
 export type $StaffPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Staff"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    userId: string
+    userId: string | null
     fullName: string
     gender: $Enums.GenderType | null
     phone: string
     avatarUrl: string | null
+    position: string | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["staff"]>
   composites: {}
 }
@@ -934,7 +996,7 @@ readonly fields: StaffFieldRefs;
  */
 export interface Prisma__StaffClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.Staff$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -970,8 +1032,10 @@ export interface StaffFieldRefs {
   readonly gender: Prisma.FieldRef<"Staff", 'GenderType'>
   readonly phone: Prisma.FieldRef<"Staff", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Staff", 'String'>
+  readonly position: Prisma.FieldRef<"Staff", 'String'>
   readonly createdAt: Prisma.FieldRef<"Staff", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Staff", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Staff", 'DateTime'>
 }
     
 
@@ -1365,6 +1429,25 @@ export type StaffDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Staff to delete.
    */
   limit?: number
+}
+
+/**
+ * Staff.user
+ */
+export type Staff$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

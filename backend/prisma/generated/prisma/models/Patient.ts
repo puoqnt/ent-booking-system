@@ -20,13 +20,24 @@ export type PatientModel = runtime.Types.Result.DefaultSelection<Prisma.$Patient
 
 export type AggregatePatient = {
   _count: PatientCountAggregateOutputType | null
+  _avg: PatientAvgAggregateOutputType | null
+  _sum: PatientSumAggregateOutputType | null
   _min: PatientMinAggregateOutputType | null
   _max: PatientMaxAggregateOutputType | null
+}
+
+export type PatientAvgAggregateOutputType = {
+  totalVisits: number | null
+}
+
+export type PatientSumAggregateOutputType = {
+  totalVisits: number | null
 }
 
 export type PatientMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  patientCode: string | null
   fullName: string | null
   phone: string | null
   email: string | null
@@ -34,9 +45,32 @@ export type PatientMinAggregateOutputType = {
   gender: $Enums.GenderType | null
   address: string | null
   avatarUrl: string | null
+  idCardNumber: string | null
+  phoneSecondary: string | null
+  zaloId: string | null
   healthNotes: string | null
   insuranceNumber: string | null
   insuranceProvider: string | null
+  insuranceExpiry: Date | null
+  bloodType: string | null
+  allergyHistory: string | null
+  chronicDiseases: string | null
+  currentMedications: string | null
+  entSymptoms: string | null
+  hasHearingAid: boolean | null
+  previousEntTreatment: string | null
+  guardianName: string | null
+  guardianPhone: string | null
+  guardianRelationship: string | null
+  guardianIdCard: string | null
+  source: $Enums.AppointmentSource | null
+  status: $Enums.PatientStatus | null
+  firstVisitDate: Date | null
+  lastVisitDate: Date | null
+  totalVisits: number | null
+  internalNotes: string | null
+  gdprConsent: boolean | null
+  consentDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -45,6 +79,7 @@ export type PatientMinAggregateOutputType = {
 export type PatientMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  patientCode: string | null
   fullName: string | null
   phone: string | null
   email: string | null
@@ -52,9 +87,32 @@ export type PatientMaxAggregateOutputType = {
   gender: $Enums.GenderType | null
   address: string | null
   avatarUrl: string | null
+  idCardNumber: string | null
+  phoneSecondary: string | null
+  zaloId: string | null
   healthNotes: string | null
   insuranceNumber: string | null
   insuranceProvider: string | null
+  insuranceExpiry: Date | null
+  bloodType: string | null
+  allergyHistory: string | null
+  chronicDiseases: string | null
+  currentMedications: string | null
+  entSymptoms: string | null
+  hasHearingAid: boolean | null
+  previousEntTreatment: string | null
+  guardianName: string | null
+  guardianPhone: string | null
+  guardianRelationship: string | null
+  guardianIdCard: string | null
+  source: $Enums.AppointmentSource | null
+  status: $Enums.PatientStatus | null
+  firstVisitDate: Date | null
+  lastVisitDate: Date | null
+  totalVisits: number | null
+  internalNotes: string | null
+  gdprConsent: boolean | null
+  consentDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -63,6 +121,7 @@ export type PatientMaxAggregateOutputType = {
 export type PatientCountAggregateOutputType = {
   id: number
   userId: number
+  patientCode: number
   fullName: number
   phone: number
   email: number
@@ -70,9 +129,32 @@ export type PatientCountAggregateOutputType = {
   gender: number
   address: number
   avatarUrl: number
+  idCardNumber: number
+  phoneSecondary: number
+  zaloId: number
   healthNotes: number
   insuranceNumber: number
   insuranceProvider: number
+  insuranceExpiry: number
+  bloodType: number
+  allergyHistory: number
+  chronicDiseases: number
+  currentMedications: number
+  entSymptoms: number
+  hasHearingAid: number
+  previousEntTreatment: number
+  guardianName: number
+  guardianPhone: number
+  guardianRelationship: number
+  guardianIdCard: number
+  source: number
+  status: number
+  firstVisitDate: number
+  lastVisitDate: number
+  totalVisits: number
+  internalNotes: number
+  gdprConsent: number
+  consentDate: number
   createdAt: number
   updatedAt: number
   deletedAt: number
@@ -80,9 +162,18 @@ export type PatientCountAggregateOutputType = {
 }
 
 
+export type PatientAvgAggregateInputType = {
+  totalVisits?: true
+}
+
+export type PatientSumAggregateInputType = {
+  totalVisits?: true
+}
+
 export type PatientMinAggregateInputType = {
   id?: true
   userId?: true
+  patientCode?: true
   fullName?: true
   phone?: true
   email?: true
@@ -90,9 +181,32 @@ export type PatientMinAggregateInputType = {
   gender?: true
   address?: true
   avatarUrl?: true
+  idCardNumber?: true
+  phoneSecondary?: true
+  zaloId?: true
   healthNotes?: true
   insuranceNumber?: true
   insuranceProvider?: true
+  insuranceExpiry?: true
+  bloodType?: true
+  allergyHistory?: true
+  chronicDiseases?: true
+  currentMedications?: true
+  entSymptoms?: true
+  hasHearingAid?: true
+  previousEntTreatment?: true
+  guardianName?: true
+  guardianPhone?: true
+  guardianRelationship?: true
+  guardianIdCard?: true
+  source?: true
+  status?: true
+  firstVisitDate?: true
+  lastVisitDate?: true
+  totalVisits?: true
+  internalNotes?: true
+  gdprConsent?: true
+  consentDate?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -101,6 +215,7 @@ export type PatientMinAggregateInputType = {
 export type PatientMaxAggregateInputType = {
   id?: true
   userId?: true
+  patientCode?: true
   fullName?: true
   phone?: true
   email?: true
@@ -108,9 +223,32 @@ export type PatientMaxAggregateInputType = {
   gender?: true
   address?: true
   avatarUrl?: true
+  idCardNumber?: true
+  phoneSecondary?: true
+  zaloId?: true
   healthNotes?: true
   insuranceNumber?: true
   insuranceProvider?: true
+  insuranceExpiry?: true
+  bloodType?: true
+  allergyHistory?: true
+  chronicDiseases?: true
+  currentMedications?: true
+  entSymptoms?: true
+  hasHearingAid?: true
+  previousEntTreatment?: true
+  guardianName?: true
+  guardianPhone?: true
+  guardianRelationship?: true
+  guardianIdCard?: true
+  source?: true
+  status?: true
+  firstVisitDate?: true
+  lastVisitDate?: true
+  totalVisits?: true
+  internalNotes?: true
+  gdprConsent?: true
+  consentDate?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -119,6 +257,7 @@ export type PatientMaxAggregateInputType = {
 export type PatientCountAggregateInputType = {
   id?: true
   userId?: true
+  patientCode?: true
   fullName?: true
   phone?: true
   email?: true
@@ -126,9 +265,32 @@ export type PatientCountAggregateInputType = {
   gender?: true
   address?: true
   avatarUrl?: true
+  idCardNumber?: true
+  phoneSecondary?: true
+  zaloId?: true
   healthNotes?: true
   insuranceNumber?: true
   insuranceProvider?: true
+  insuranceExpiry?: true
+  bloodType?: true
+  allergyHistory?: true
+  chronicDiseases?: true
+  currentMedications?: true
+  entSymptoms?: true
+  hasHearingAid?: true
+  previousEntTreatment?: true
+  guardianName?: true
+  guardianPhone?: true
+  guardianRelationship?: true
+  guardianIdCard?: true
+  source?: true
+  status?: true
+  firstVisitDate?: true
+  lastVisitDate?: true
+  totalVisits?: true
+  internalNotes?: true
+  gdprConsent?: true
+  consentDate?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -173,6 +335,18 @@ export type PatientAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: PatientAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: PatientSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: PatientMinAggregateInputType
@@ -203,6 +377,8 @@ export type PatientGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: PatientCountAggregateInputType | true
+  _avg?: PatientAvgAggregateInputType
+  _sum?: PatientSumAggregateInputType
   _min?: PatientMinAggregateInputType
   _max?: PatientMaxAggregateInputType
 }
@@ -210,20 +386,46 @@ export type PatientGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type PatientGroupByOutputType = {
   id: string
   userId: string | null
+  patientCode: string
   fullName: string
-  phone: string | null
+  phone: string
   email: string | null
   dateOfBirth: Date
   gender: $Enums.GenderType | null
   address: string | null
   avatarUrl: string | null
+  idCardNumber: string | null
+  phoneSecondary: string | null
+  zaloId: string | null
   healthNotes: string | null
   insuranceNumber: string | null
   insuranceProvider: string | null
+  insuranceExpiry: Date | null
+  bloodType: string | null
+  allergyHistory: string | null
+  chronicDiseases: string | null
+  currentMedications: string | null
+  entSymptoms: string | null
+  hasHearingAid: boolean
+  previousEntTreatment: string | null
+  guardianName: string | null
+  guardianPhone: string | null
+  guardianRelationship: string | null
+  guardianIdCard: string | null
+  source: $Enums.AppointmentSource
+  status: $Enums.PatientStatus
+  firstVisitDate: Date | null
+  lastVisitDate: Date | null
+  totalVisits: number
+  internalNotes: string | null
+  gdprConsent: boolean
+  consentDate: Date | null
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
   _count: PatientCountAggregateOutputType | null
+  _avg: PatientAvgAggregateOutputType | null
+  _sum: PatientSumAggregateOutputType | null
   _min: PatientMinAggregateOutputType | null
   _max: PatientMaxAggregateOutputType | null
 }
@@ -249,16 +451,40 @@ export type PatientWhereInput = {
   NOT?: Prisma.PatientWhereInput | Prisma.PatientWhereInput[]
   id?: Prisma.UuidFilter<"Patient"> | string
   userId?: Prisma.UuidNullableFilter<"Patient"> | string | null
+  patientCode?: Prisma.StringFilter<"Patient"> | string
   fullName?: Prisma.StringFilter<"Patient"> | string
-  phone?: Prisma.StringNullableFilter<"Patient"> | string | null
+  phone?: Prisma.StringFilter<"Patient"> | string
   email?: Prisma.StringNullableFilter<"Patient"> | string | null
   dateOfBirth?: Prisma.DateTimeFilter<"Patient"> | Date | string
   gender?: Prisma.EnumGenderTypeNullableFilter<"Patient"> | $Enums.GenderType | null
   address?: Prisma.StringNullableFilter<"Patient"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Patient"> | string | null
+  idCardNumber?: Prisma.StringNullableFilter<"Patient"> | string | null
+  phoneSecondary?: Prisma.StringNullableFilter<"Patient"> | string | null
+  zaloId?: Prisma.StringNullableFilter<"Patient"> | string | null
   healthNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
   insuranceNumber?: Prisma.StringNullableFilter<"Patient"> | string | null
   insuranceProvider?: Prisma.StringNullableFilter<"Patient"> | string | null
+  insuranceExpiry?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  bloodType?: Prisma.StringNullableFilter<"Patient"> | string | null
+  allergyHistory?: Prisma.StringNullableFilter<"Patient"> | string | null
+  chronicDiseases?: Prisma.StringNullableFilter<"Patient"> | string | null
+  currentMedications?: Prisma.StringNullableFilter<"Patient"> | string | null
+  entSymptoms?: Prisma.StringNullableFilter<"Patient"> | string | null
+  hasHearingAid?: Prisma.BoolFilter<"Patient"> | boolean
+  previousEntTreatment?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianName?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianPhone?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianRelationship?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianIdCard?: Prisma.StringNullableFilter<"Patient"> | string | null
+  source?: Prisma.EnumAppointmentSourceFilter<"Patient"> | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFilter<"Patient"> | $Enums.PatientStatus
+  firstVisitDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  lastVisitDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  totalVisits?: Prisma.IntFilter<"Patient"> | number
+  internalNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
+  gdprConsent?: Prisma.BoolFilter<"Patient"> | boolean
+  consentDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
@@ -270,16 +496,40 @@ export type PatientWhereInput = {
 export type PatientOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
-  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  idCardNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  phoneSecondary?: Prisma.SortOrderInput | Prisma.SortOrder
+  zaloId?: Prisma.SortOrderInput | Prisma.SortOrder
   healthNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   insuranceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   insuranceProvider?: Prisma.SortOrderInput | Prisma.SortOrder
+  insuranceExpiry?: Prisma.SortOrderInput | Prisma.SortOrder
+  bloodType?: Prisma.SortOrderInput | Prisma.SortOrder
+  allergyHistory?: Prisma.SortOrderInput | Prisma.SortOrder
+  chronicDiseases?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentMedications?: Prisma.SortOrderInput | Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
+  hasHearingAid?: Prisma.SortOrder
+  previousEntTreatment?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianName?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianRelationship?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianIdCard?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  firstVisitDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastVisitDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalVisits?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  gdprConsent?: Prisma.SortOrder
+  consentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -291,47 +541,96 @@ export type PatientOrderByWithRelationInput = {
 export type PatientWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
-  patientIdentity?: Prisma.PatientPatientIdentityCompoundUniqueInput
+  patientCode?: string
   AND?: Prisma.PatientWhereInput | Prisma.PatientWhereInput[]
   OR?: Prisma.PatientWhereInput[]
   NOT?: Prisma.PatientWhereInput | Prisma.PatientWhereInput[]
   fullName?: Prisma.StringFilter<"Patient"> | string
-  phone?: Prisma.StringNullableFilter<"Patient"> | string | null
+  phone?: Prisma.StringFilter<"Patient"> | string
   email?: Prisma.StringNullableFilter<"Patient"> | string | null
   dateOfBirth?: Prisma.DateTimeFilter<"Patient"> | Date | string
   gender?: Prisma.EnumGenderTypeNullableFilter<"Patient"> | $Enums.GenderType | null
   address?: Prisma.StringNullableFilter<"Patient"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Patient"> | string | null
+  idCardNumber?: Prisma.StringNullableFilter<"Patient"> | string | null
+  phoneSecondary?: Prisma.StringNullableFilter<"Patient"> | string | null
+  zaloId?: Prisma.StringNullableFilter<"Patient"> | string | null
   healthNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
   insuranceNumber?: Prisma.StringNullableFilter<"Patient"> | string | null
   insuranceProvider?: Prisma.StringNullableFilter<"Patient"> | string | null
+  insuranceExpiry?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  bloodType?: Prisma.StringNullableFilter<"Patient"> | string | null
+  allergyHistory?: Prisma.StringNullableFilter<"Patient"> | string | null
+  chronicDiseases?: Prisma.StringNullableFilter<"Patient"> | string | null
+  currentMedications?: Prisma.StringNullableFilter<"Patient"> | string | null
+  entSymptoms?: Prisma.StringNullableFilter<"Patient"> | string | null
+  hasHearingAid?: Prisma.BoolFilter<"Patient"> | boolean
+  previousEntTreatment?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianName?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianPhone?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianRelationship?: Prisma.StringNullableFilter<"Patient"> | string | null
+  guardianIdCard?: Prisma.StringNullableFilter<"Patient"> | string | null
+  source?: Prisma.EnumAppointmentSourceFilter<"Patient"> | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFilter<"Patient"> | $Enums.PatientStatus
+  firstVisitDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  lastVisitDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  totalVisits?: Prisma.IntFilter<"Patient"> | number
+  internalNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
+  gdprConsent?: Prisma.BoolFilter<"Patient"> | boolean
+  consentDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   appointments?: Prisma.AppointmentListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
-}, "id" | "userId" | "patientIdentity">
+}, "id" | "userId" | "patientCode">
 
 export type PatientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
-  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  idCardNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  phoneSecondary?: Prisma.SortOrderInput | Prisma.SortOrder
+  zaloId?: Prisma.SortOrderInput | Prisma.SortOrder
   healthNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   insuranceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   insuranceProvider?: Prisma.SortOrderInput | Prisma.SortOrder
+  insuranceExpiry?: Prisma.SortOrderInput | Prisma.SortOrder
+  bloodType?: Prisma.SortOrderInput | Prisma.SortOrder
+  allergyHistory?: Prisma.SortOrderInput | Prisma.SortOrder
+  chronicDiseases?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentMedications?: Prisma.SortOrderInput | Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
+  hasHearingAid?: Prisma.SortOrder
+  previousEntTreatment?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianName?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianRelationship?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianIdCard?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  firstVisitDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastVisitDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalVisits?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  gdprConsent?: Prisma.SortOrder
+  consentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PatientCountOrderByAggregateInput
+  _avg?: Prisma.PatientAvgOrderByAggregateInput
   _max?: Prisma.PatientMaxOrderByAggregateInput
   _min?: Prisma.PatientMinOrderByAggregateInput
+  _sum?: Prisma.PatientSumOrderByAggregateInput
 }
 
 export type PatientScalarWhereWithAggregatesInput = {
@@ -340,16 +639,40 @@ export type PatientScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PatientScalarWhereWithAggregatesInput | Prisma.PatientScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Patient"> | string
   userId?: Prisma.UuidNullableWithAggregatesFilter<"Patient"> | string | null
+  patientCode?: Prisma.StringWithAggregatesFilter<"Patient"> | string
   fullName?: Prisma.StringWithAggregatesFilter<"Patient"> | string
-  phone?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  phone?: Prisma.StringWithAggregatesFilter<"Patient"> | string
   email?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   dateOfBirth?: Prisma.DateTimeWithAggregatesFilter<"Patient"> | Date | string
   gender?: Prisma.EnumGenderTypeNullableWithAggregatesFilter<"Patient"> | $Enums.GenderType | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  idCardNumber?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  phoneSecondary?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  zaloId?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   healthNotes?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   insuranceNumber?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   insuranceProvider?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  insuranceExpiry?: Prisma.DateTimeNullableWithAggregatesFilter<"Patient"> | Date | string | null
+  bloodType?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  allergyHistory?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  chronicDiseases?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  currentMedications?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  entSymptoms?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  hasHearingAid?: Prisma.BoolWithAggregatesFilter<"Patient"> | boolean
+  previousEntTreatment?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  guardianName?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  guardianPhone?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  guardianRelationship?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  guardianIdCard?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  source?: Prisma.EnumAppointmentSourceWithAggregatesFilter<"Patient"> | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusWithAggregatesFilter<"Patient"> | $Enums.PatientStatus
+  firstVisitDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Patient"> | Date | string | null
+  lastVisitDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Patient"> | Date | string | null
+  totalVisits?: Prisma.IntWithAggregatesFilter<"Patient"> | number
+  internalNotes?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  gdprConsent?: Prisma.BoolWithAggregatesFilter<"Patient"> | boolean
+  consentDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Patient"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Patient"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Patient"> | Date | string | null
@@ -357,16 +680,40 @@ export type PatientScalarWhereWithAggregatesInput = {
 
 export type PatientCreateInput = {
   id?: string
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -378,16 +725,40 @@ export type PatientCreateInput = {
 export type PatientUncheckedCreateInput = {
   id?: string
   userId?: string | null
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -397,16 +768,40 @@ export type PatientUncheckedCreateInput = {
 
 export type PatientUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -418,16 +813,40 @@ export type PatientUpdateInput = {
 export type PatientUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -438,16 +857,40 @@ export type PatientUncheckedUpdateInput = {
 export type PatientCreateManyInput = {
   id?: string
   userId?: string | null
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -455,16 +898,40 @@ export type PatientCreateManyInput = {
 
 export type PatientUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -473,16 +940,40 @@ export type PatientUpdateManyMutationInput = {
 export type PatientUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -498,14 +989,10 @@ export type PatientNullableScalarRelationFilter = {
   isNot?: Prisma.PatientWhereInput | null
 }
 
-export type PatientPatientIdentityCompoundUniqueInput = {
-  phone: string
-  dateOfBirth: Date | string
-}
-
 export type PatientCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -513,17 +1000,45 @@ export type PatientCountOrderByAggregateInput = {
   gender?: Prisma.SortOrder
   address?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  idCardNumber?: Prisma.SortOrder
+  phoneSecondary?: Prisma.SortOrder
+  zaloId?: Prisma.SortOrder
   healthNotes?: Prisma.SortOrder
   insuranceNumber?: Prisma.SortOrder
   insuranceProvider?: Prisma.SortOrder
+  insuranceExpiry?: Prisma.SortOrder
+  bloodType?: Prisma.SortOrder
+  allergyHistory?: Prisma.SortOrder
+  chronicDiseases?: Prisma.SortOrder
+  currentMedications?: Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrder
+  hasHearingAid?: Prisma.SortOrder
+  previousEntTreatment?: Prisma.SortOrder
+  guardianName?: Prisma.SortOrder
+  guardianPhone?: Prisma.SortOrder
+  guardianRelationship?: Prisma.SortOrder
+  guardianIdCard?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  firstVisitDate?: Prisma.SortOrder
+  lastVisitDate?: Prisma.SortOrder
+  totalVisits?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
+  gdprConsent?: Prisma.SortOrder
+  consentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
 
+export type PatientAvgOrderByAggregateInput = {
+  totalVisits?: Prisma.SortOrder
+}
+
 export type PatientMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -531,9 +1046,32 @@ export type PatientMaxOrderByAggregateInput = {
   gender?: Prisma.SortOrder
   address?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  idCardNumber?: Prisma.SortOrder
+  phoneSecondary?: Prisma.SortOrder
+  zaloId?: Prisma.SortOrder
   healthNotes?: Prisma.SortOrder
   insuranceNumber?: Prisma.SortOrder
   insuranceProvider?: Prisma.SortOrder
+  insuranceExpiry?: Prisma.SortOrder
+  bloodType?: Prisma.SortOrder
+  allergyHistory?: Prisma.SortOrder
+  chronicDiseases?: Prisma.SortOrder
+  currentMedications?: Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrder
+  hasHearingAid?: Prisma.SortOrder
+  previousEntTreatment?: Prisma.SortOrder
+  guardianName?: Prisma.SortOrder
+  guardianPhone?: Prisma.SortOrder
+  guardianRelationship?: Prisma.SortOrder
+  guardianIdCard?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  firstVisitDate?: Prisma.SortOrder
+  lastVisitDate?: Prisma.SortOrder
+  totalVisits?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
+  gdprConsent?: Prisma.SortOrder
+  consentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -542,6 +1080,7 @@ export type PatientMaxOrderByAggregateInput = {
 export type PatientMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -549,12 +1088,39 @@ export type PatientMinOrderByAggregateInput = {
   gender?: Prisma.SortOrder
   address?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  idCardNumber?: Prisma.SortOrder
+  phoneSecondary?: Prisma.SortOrder
+  zaloId?: Prisma.SortOrder
   healthNotes?: Prisma.SortOrder
   insuranceNumber?: Prisma.SortOrder
   insuranceProvider?: Prisma.SortOrder
+  insuranceExpiry?: Prisma.SortOrder
+  bloodType?: Prisma.SortOrder
+  allergyHistory?: Prisma.SortOrder
+  chronicDiseases?: Prisma.SortOrder
+  currentMedications?: Prisma.SortOrder
+  entSymptoms?: Prisma.SortOrder
+  hasHearingAid?: Prisma.SortOrder
+  previousEntTreatment?: Prisma.SortOrder
+  guardianName?: Prisma.SortOrder
+  guardianPhone?: Prisma.SortOrder
+  guardianRelationship?: Prisma.SortOrder
+  guardianIdCard?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  firstVisitDate?: Prisma.SortOrder
+  lastVisitDate?: Prisma.SortOrder
+  totalVisits?: Prisma.SortOrder
+  internalNotes?: Prisma.SortOrder
+  gdprConsent?: Prisma.SortOrder
+  consentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type PatientSumOrderByAggregateInput = {
+  totalVisits?: Prisma.SortOrder
 }
 
 export type PatientCreateNestedOneWithoutAppointmentsInput = {
@@ -585,6 +1151,10 @@ export type PatientUpdateOneWithoutNotificationsNestedInput = {
   delete?: Prisma.PatientWhereInput | boolean
   connect?: Prisma.PatientWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PatientUpdateToOneWithWhereWithoutNotificationsInput, Prisma.PatientUpdateWithoutNotificationsInput>, Prisma.PatientUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type EnumPatientStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PatientStatus
 }
 
 export type PatientCreateNestedOneWithoutUserInput = {
@@ -621,16 +1191,40 @@ export type PatientUncheckedUpdateOneWithoutUserNestedInput = {
 
 export type PatientCreateWithoutAppointmentsInput = {
   id?: string
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -641,16 +1235,40 @@ export type PatientCreateWithoutAppointmentsInput = {
 export type PatientUncheckedCreateWithoutAppointmentsInput = {
   id?: string
   userId?: string | null
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -675,16 +1293,40 @@ export type PatientUpdateToOneWithWhereWithoutAppointmentsInput = {
 
 export type PatientUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -695,16 +1337,40 @@ export type PatientUpdateWithoutAppointmentsInput = {
 export type PatientUncheckedUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -713,16 +1379,40 @@ export type PatientUncheckedUpdateWithoutAppointmentsInput = {
 
 export type PatientCreateWithoutNotificationsInput = {
   id?: string
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -733,16 +1423,40 @@ export type PatientCreateWithoutNotificationsInput = {
 export type PatientUncheckedCreateWithoutNotificationsInput = {
   id?: string
   userId?: string | null
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -767,16 +1481,40 @@ export type PatientUpdateToOneWithWhereWithoutNotificationsInput = {
 
 export type PatientUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -787,16 +1525,40 @@ export type PatientUpdateWithoutNotificationsInput = {
 export type PatientUncheckedUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -805,16 +1567,40 @@ export type PatientUncheckedUpdateWithoutNotificationsInput = {
 
 export type PatientCreateWithoutUserInput = {
   id?: string
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -824,16 +1610,40 @@ export type PatientCreateWithoutUserInput = {
 
 export type PatientUncheckedCreateWithoutUserInput = {
   id?: string
+  patientCode: string
   fullName: string
-  phone?: string | null
+  phone: string
   email?: string | null
   dateOfBirth: Date | string
   gender?: $Enums.GenderType | null
   address?: string | null
   avatarUrl?: string | null
+  idCardNumber?: string | null
+  phoneSecondary?: string | null
+  zaloId?: string | null
   healthNotes?: string | null
   insuranceNumber?: string | null
   insuranceProvider?: string | null
+  insuranceExpiry?: Date | string | null
+  bloodType?: string | null
+  allergyHistory?: string | null
+  chronicDiseases?: string | null
+  currentMedications?: string | null
+  entSymptoms?: string | null
+  hasHearingAid?: boolean
+  previousEntTreatment?: string | null
+  guardianName?: string | null
+  guardianPhone?: string | null
+  guardianRelationship?: string | null
+  guardianIdCard?: string | null
+  source?: $Enums.AppointmentSource
+  status?: $Enums.PatientStatus
+  firstVisitDate?: Date | string | null
+  lastVisitDate?: Date | string | null
+  totalVisits?: number
+  internalNotes?: string | null
+  gdprConsent?: boolean
+  consentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -859,16 +1669,40 @@ export type PatientUpdateToOneWithWhereWithoutUserInput = {
 
 export type PatientUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -878,16 +1712,40 @@ export type PatientUpdateWithoutUserInput = {
 
 export type PatientUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gender?: Prisma.NullableEnumGenderTypeFieldUpdateOperationsInput | $Enums.GenderType | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idCardNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneSecondary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   insuranceProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  insuranceExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allergyHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chronicDiseases?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentMedications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasHearingAid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEntTreatment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianIdCard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAppointmentSourceFieldUpdateOperationsInput | $Enums.AppointmentSource
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  firstVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastVisitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totalVisits?: Prisma.IntFieldUpdateOperationsInput | number
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gdprConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -938,6 +1796,7 @@ export type PatientCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime
 export type PatientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  patientCode?: boolean
   fullName?: boolean
   phone?: boolean
   email?: boolean
@@ -945,9 +1804,32 @@ export type PatientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   gender?: boolean
   address?: boolean
   avatarUrl?: boolean
+  idCardNumber?: boolean
+  phoneSecondary?: boolean
+  zaloId?: boolean
   healthNotes?: boolean
   insuranceNumber?: boolean
   insuranceProvider?: boolean
+  insuranceExpiry?: boolean
+  bloodType?: boolean
+  allergyHistory?: boolean
+  chronicDiseases?: boolean
+  currentMedications?: boolean
+  entSymptoms?: boolean
+  hasHearingAid?: boolean
+  previousEntTreatment?: boolean
+  guardianName?: boolean
+  guardianPhone?: boolean
+  guardianRelationship?: boolean
+  guardianIdCard?: boolean
+  source?: boolean
+  status?: boolean
+  firstVisitDate?: boolean
+  lastVisitDate?: boolean
+  totalVisits?: boolean
+  internalNotes?: boolean
+  gdprConsent?: boolean
+  consentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -960,6 +1842,7 @@ export type PatientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type PatientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  patientCode?: boolean
   fullName?: boolean
   phone?: boolean
   email?: boolean
@@ -967,9 +1850,32 @@ export type PatientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   gender?: boolean
   address?: boolean
   avatarUrl?: boolean
+  idCardNumber?: boolean
+  phoneSecondary?: boolean
+  zaloId?: boolean
   healthNotes?: boolean
   insuranceNumber?: boolean
   insuranceProvider?: boolean
+  insuranceExpiry?: boolean
+  bloodType?: boolean
+  allergyHistory?: boolean
+  chronicDiseases?: boolean
+  currentMedications?: boolean
+  entSymptoms?: boolean
+  hasHearingAid?: boolean
+  previousEntTreatment?: boolean
+  guardianName?: boolean
+  guardianPhone?: boolean
+  guardianRelationship?: boolean
+  guardianIdCard?: boolean
+  source?: boolean
+  status?: boolean
+  firstVisitDate?: boolean
+  lastVisitDate?: boolean
+  totalVisits?: boolean
+  internalNotes?: boolean
+  gdprConsent?: boolean
+  consentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -979,6 +1885,7 @@ export type PatientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type PatientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  patientCode?: boolean
   fullName?: boolean
   phone?: boolean
   email?: boolean
@@ -986,9 +1893,32 @@ export type PatientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   gender?: boolean
   address?: boolean
   avatarUrl?: boolean
+  idCardNumber?: boolean
+  phoneSecondary?: boolean
+  zaloId?: boolean
   healthNotes?: boolean
   insuranceNumber?: boolean
   insuranceProvider?: boolean
+  insuranceExpiry?: boolean
+  bloodType?: boolean
+  allergyHistory?: boolean
+  chronicDiseases?: boolean
+  currentMedications?: boolean
+  entSymptoms?: boolean
+  hasHearingAid?: boolean
+  previousEntTreatment?: boolean
+  guardianName?: boolean
+  guardianPhone?: boolean
+  guardianRelationship?: boolean
+  guardianIdCard?: boolean
+  source?: boolean
+  status?: boolean
+  firstVisitDate?: boolean
+  lastVisitDate?: boolean
+  totalVisits?: boolean
+  internalNotes?: boolean
+  gdprConsent?: boolean
+  consentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -998,6 +1928,7 @@ export type PatientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type PatientSelectScalar = {
   id?: boolean
   userId?: boolean
+  patientCode?: boolean
   fullName?: boolean
   phone?: boolean
   email?: boolean
@@ -1005,15 +1936,38 @@ export type PatientSelectScalar = {
   gender?: boolean
   address?: boolean
   avatarUrl?: boolean
+  idCardNumber?: boolean
+  phoneSecondary?: boolean
+  zaloId?: boolean
   healthNotes?: boolean
   insuranceNumber?: boolean
   insuranceProvider?: boolean
+  insuranceExpiry?: boolean
+  bloodType?: boolean
+  allergyHistory?: boolean
+  chronicDiseases?: boolean
+  currentMedications?: boolean
+  entSymptoms?: boolean
+  hasHearingAid?: boolean
+  previousEntTreatment?: boolean
+  guardianName?: boolean
+  guardianPhone?: boolean
+  guardianRelationship?: boolean
+  guardianIdCard?: boolean
+  source?: boolean
+  status?: boolean
+  firstVisitDate?: boolean
+  lastVisitDate?: boolean
+  totalVisits?: boolean
+  internalNotes?: boolean
+  gdprConsent?: boolean
+  consentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type PatientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "fullName" | "phone" | "email" | "dateOfBirth" | "gender" | "address" | "avatarUrl" | "healthNotes" | "insuranceNumber" | "insuranceProvider" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["patient"]>
+export type PatientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "patientCode" | "fullName" | "phone" | "email" | "dateOfBirth" | "gender" | "address" | "avatarUrl" | "idCardNumber" | "phoneSecondary" | "zaloId" | "healthNotes" | "insuranceNumber" | "insuranceProvider" | "insuranceExpiry" | "bloodType" | "allergyHistory" | "chronicDiseases" | "currentMedications" | "entSymptoms" | "hasHearingAid" | "previousEntTreatment" | "guardianName" | "guardianPhone" | "guardianRelationship" | "guardianIdCard" | "source" | "status" | "firstVisitDate" | "lastVisitDate" | "totalVisits" | "internalNotes" | "gdprConsent" | "consentDate" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["patient"]>
 export type PatientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Patient$userArgs<ExtArgs>
   appointments?: boolean | Prisma.Patient$appointmentsArgs<ExtArgs>
@@ -1037,16 +1991,40 @@ export type $PatientPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string | null
+    patientCode: string
     fullName: string
-    phone: string | null
+    phone: string
     email: string | null
     dateOfBirth: Date
     gender: $Enums.GenderType | null
     address: string | null
     avatarUrl: string | null
+    idCardNumber: string | null
+    phoneSecondary: string | null
+    zaloId: string | null
     healthNotes: string | null
     insuranceNumber: string | null
     insuranceProvider: string | null
+    insuranceExpiry: Date | null
+    bloodType: string | null
+    allergyHistory: string | null
+    chronicDiseases: string | null
+    currentMedications: string | null
+    entSymptoms: string | null
+    hasHearingAid: boolean
+    previousEntTreatment: string | null
+    guardianName: string | null
+    guardianPhone: string | null
+    guardianRelationship: string | null
+    guardianIdCard: string | null
+    source: $Enums.AppointmentSource
+    status: $Enums.PatientStatus
+    firstVisitDate: Date | null
+    lastVisitDate: Date | null
+    totalVisits: number
+    internalNotes: string | null
+    gdprConsent: boolean
+    consentDate: Date | null
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -1478,6 +2456,7 @@ export interface Prisma__PatientClient<T, Null = never, ExtArgs extends runtime.
 export interface PatientFieldRefs {
   readonly id: Prisma.FieldRef<"Patient", 'String'>
   readonly userId: Prisma.FieldRef<"Patient", 'String'>
+  readonly patientCode: Prisma.FieldRef<"Patient", 'String'>
   readonly fullName: Prisma.FieldRef<"Patient", 'String'>
   readonly phone: Prisma.FieldRef<"Patient", 'String'>
   readonly email: Prisma.FieldRef<"Patient", 'String'>
@@ -1485,9 +2464,32 @@ export interface PatientFieldRefs {
   readonly gender: Prisma.FieldRef<"Patient", 'GenderType'>
   readonly address: Prisma.FieldRef<"Patient", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Patient", 'String'>
+  readonly idCardNumber: Prisma.FieldRef<"Patient", 'String'>
+  readonly phoneSecondary: Prisma.FieldRef<"Patient", 'String'>
+  readonly zaloId: Prisma.FieldRef<"Patient", 'String'>
   readonly healthNotes: Prisma.FieldRef<"Patient", 'String'>
   readonly insuranceNumber: Prisma.FieldRef<"Patient", 'String'>
   readonly insuranceProvider: Prisma.FieldRef<"Patient", 'String'>
+  readonly insuranceExpiry: Prisma.FieldRef<"Patient", 'DateTime'>
+  readonly bloodType: Prisma.FieldRef<"Patient", 'String'>
+  readonly allergyHistory: Prisma.FieldRef<"Patient", 'String'>
+  readonly chronicDiseases: Prisma.FieldRef<"Patient", 'String'>
+  readonly currentMedications: Prisma.FieldRef<"Patient", 'String'>
+  readonly entSymptoms: Prisma.FieldRef<"Patient", 'String'>
+  readonly hasHearingAid: Prisma.FieldRef<"Patient", 'Boolean'>
+  readonly previousEntTreatment: Prisma.FieldRef<"Patient", 'String'>
+  readonly guardianName: Prisma.FieldRef<"Patient", 'String'>
+  readonly guardianPhone: Prisma.FieldRef<"Patient", 'String'>
+  readonly guardianRelationship: Prisma.FieldRef<"Patient", 'String'>
+  readonly guardianIdCard: Prisma.FieldRef<"Patient", 'String'>
+  readonly source: Prisma.FieldRef<"Patient", 'AppointmentSource'>
+  readonly status: Prisma.FieldRef<"Patient", 'PatientStatus'>
+  readonly firstVisitDate: Prisma.FieldRef<"Patient", 'DateTime'>
+  readonly lastVisitDate: Prisma.FieldRef<"Patient", 'DateTime'>
+  readonly totalVisits: Prisma.FieldRef<"Patient", 'Int'>
+  readonly internalNotes: Prisma.FieldRef<"Patient", 'String'>
+  readonly gdprConsent: Prisma.FieldRef<"Patient", 'Boolean'>
+  readonly consentDate: Prisma.FieldRef<"Patient", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Patient", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Patient", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Patient", 'DateTime'>

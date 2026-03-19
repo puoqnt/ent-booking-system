@@ -1,0 +1,51 @@
+import z from "zod";
+
+// Filter & Query
+export const filterUserDto = z.object({
+  roleId: z
+    .string()
+    .optional()
+    .transform((val) => (val ? parseInt(val, 10) : undefined)),
+  isActive: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((val) =>
+      val === "true" ? true : val === "false" ? false : undefined,
+    ),
+  search: z.string().optional(), // tìm theo email hoặc username
+});
+
+// Admin cập nhật user
+export const updateUserDto = z.object({
+  username: z.string().min(3, "Username phải có ít nhất 3 ký tự").optional(),
+  email: z.string().email("Email không hợp lệ").optional(),
+  roleId: z
+    .number()
+    .int()
+    .positive("roleId phải là số nguyên dương")
+    .optional(),
+  isActive: z.boolean().optional(),
+});
+
+// Admin reset mật khẩu trực tiếp
+export const adminResetPasswordDto = z.object({
+  newPassword: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
+});
+
+// User tự cập nhật thông tin tài khoản của mình
+export const updateMyProfileDto = z.object({
+  username: z.string().min(3, "Username phải có ít nhất 3 ký tự").optional(),
+});
+
+// User tự đổi mật khẩu
+export const changePasswordDto = z.object({
+  oldPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại"),
+  newPassword: z.string().min(6, "Mật khẩu mới phải có ít nhất 6 ký tự"),
+});
+
+// Exported types
+export type FilterUserDto = z.infer<typeof filterUserDto>;
+export type UpdateUserDto = z.infer<typeof updateUserDto>;
+export type AdminResetPasswordDto = z.infer<typeof adminResetPasswordDto>;
+export type UpdateMyProfileDto = z.infer<typeof updateMyProfileDto>;
+export type ChangePasswordDto = z.infer<typeof changePasswordDto>;

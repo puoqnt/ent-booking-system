@@ -1,33 +1,64 @@
 model Patient {
-  id String @id @default(uuid()) @db.Uuid
-
-  // Liên kết tài khoản (có thể null nếu staff tạo hộ)
+  id     String  @id @default(uuid()) @db.Uuid
   userId String? @unique @db.Uuid
+
+  patientCode String @unique @db.VarChar(20)
 
   // Thông tin cá nhân
   fullName    String      @db.VarChar(150)
-  phone       String?     @db.VarChar(20)
+  phone       String      @db.VarChar(20)
   email       String?     @db.VarChar(150)
   dateOfBirth DateTime    @db.Date
   gender      GenderType?
   address     String?
   avatarUrl   String?
 
-  // Thông tin sức khoẻ
-  healthNotes       String?
-  insuranceNumber   String? @db.VarChar(50)
-  insuranceProvider String? @db.VarChar(100)
+  idCardNumber String? @db.VarChar(20)
 
-  // Timestamps
+  phoneSecondary String? @db.VarChar(20)
+  zaloId         String? @db.VarChar(50)
+
+  // Thông tin sức khoẻ 
+  healthNotes       String?
+  insuranceNumber   String?   @db.VarChar(50)
+  insuranceProvider String?   @db.VarChar(100)
+  insuranceExpiry   DateTime? @db.Date
+
+  // Thông tin y tế quan trọng
+  bloodType          String? @db.VarChar(5)
+  allergyHistory     String?
+  chronicDiseases    String?
+  currentMedications String?
+
+  // Đặc thù TMH
+  entSymptoms          String?
+  hasHearingAid        Boolean @default(false)
+  previousEntTreatment String?
+
+  // Người giám hộ
+  guardianName         String? @db.VarChar(150)
+  guardianPhone        String? @db.VarChar(20)
+  guardianRelationship String? @db.VarChar(50)
+  guardianIdCard       String? @db.VarChar(20)
+
+  source         AppointmentSource @default(online)
+  status         PatientStatus     @default(active)
+  firstVisitDate DateTime?         @db.Date
+  lastVisitDate  DateTime?         @db.Date
+  totalVisits    Int               @default(0)
+
+  internalNotes String?
+
+  gdprConsent Boolean   @default(false)
+  consentDate DateTime?
+
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  // Relationships
   user          User?          @relation(fields: [userId], references: [id])
   appointments  Appointment[]
   notifications Notification[]
 
-  @@unique([phone, dateOfBirth], name: "patientIdentity")
   @@map("patients")
 }

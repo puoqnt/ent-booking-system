@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
-import { SPECIALTIES } from "@/types/specialty";
 import { DOCTORS } from "@/types/doctor";
 import DoctorCarousel from "@/components/doctor-carousel";
 
@@ -73,125 +72,6 @@ function ServiceMenu() {
   );
 }
 
-// ─── SpecialtyCarousel ────
-function SpecialtyCarousel() {
-  const [currentPage, setCurrentPage] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const ITEMS_PER_PAGE = 4;
-  const AUTO_PLAY_MS = 3000;
-  const totalPages = Math.ceil(SPECIALTIES.length / ITEMS_PER_PAGE);
-
-  const startAutoPlay = () => {
-    intervalRef.current = setInterval(() => {
-      setCurrentPage((prev) => (prev + 1) % totalPages);
-    }, AUTO_PLAY_MS);
-  };
-
-  const stopAutoPlay = () => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-  };
-
-  useEffect(() => {
-    startAutoPlay();
-    return () => stopAutoPlay();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalPages]);
-
-  const goToPage = (index: number) => {
-    setCurrentPage(index);
-    stopAutoPlay();
-    startAutoPlay();
-  };
-
-  return (
-    <div className="w-full mt-6">
-      {/* Slider track */}
-      <div className="overflow-hidden">
-        <div
-          className="flex transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${currentPage * 100}%)` }}
-        >
-          {Array.from({ length: totalPages }).map((_, pageIdx) => (
-            <div key={pageIdx} className="flex min-w-full gap-4 px-1">
-              {SPECIALTIES.slice(
-                pageIdx * ITEMS_PER_PAGE,
-                (pageIdx + 1) * ITEMS_PER_PAGE,
-              ).map((specialty) => (
-                <div
-                  key={specialty.name}
-                  className="relative w-1/4 h-80 rounded-sm overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 group cursor-pointer"
-                  onMouseEnter={stopAutoPlay}
-                  onMouseLeave={startAutoPlay}
-                >
-                  {/* Full-size image */}
-                  <Image
-                    src={specialty.image}
-                    alt={specialty.name}
-                    fill
-                    className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
-                  />
-                  {/* Dark gradient overlay for readability */}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-transparent" />
-                  {/* Text & button — pinned to bottom */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-transparent px-4 pb-5 text-center">
-                    <h3 className="text-base font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                      {specialty.name}
-                    </h3>
-                    <p className="text-sm text-white/90 leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
-                      {specialty.description}
-                    </p>
-                    <Link
-                      href={specialty.href}
-                      className="mt-1 w-fit text-sm font-medium text-white border border-white rounded-lg px-4 py-1.5 hover:bg-white hover:text-gray-800 transition-colors duration-200"
-                    >
-                      Xem chi tiết
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Dots */}
-      <div className="flex justify-center gap-2 mt-5">
-        {Array.from({ length: totalPages }).map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goToPage(i)}
-            aria-label={`Trang ${i + 1}`}
-            className={`rounded-full transition-all duration-300 ${
-              i === currentPage
-                ? "w-6 h-3 bg-blue-500"
-                : "w-3 h-3 bg-gray-300 hover:bg-gray-400"
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ─── Specialty section ──────
-function Specialty() {
-  return (
-    <div className="py-8">
-      <div className="w-full text-center space-y-3">
-        <h1 className="text-4xl">Chuyên khoa</h1>
-        <a
-          href={ROUTES.SPECIALTIES}
-          className="text-blue-500 uppercase text-lg"
-        >
-          Xem tất cả
-        </a>
-      </div>
-      <SpecialtyCarousel />
-    </div>
-  );
-}
-
 // ─── Doctor team section ──────
 function DoctorTeam() {
   return (
@@ -214,7 +94,6 @@ export default function Home() {
     <div>
       <CarouselApp />
       <ServiceMenu />
-      <Specialty />
       <DoctorTeam />
     </div>
   );

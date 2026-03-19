@@ -55,10 +55,12 @@ export const ModelName = {
   Doctor: 'Doctor',
   AuditLog: 'AuditLog',
   EmailLog: 'EmailLog',
+  SmsLog: 'SmsLog',
   MedicalRecord: 'MedicalRecord',
   Notification: 'Notification',
   AppointmentReminder: 'AppointmentReminder',
   Patient: 'Patient',
+  Payment: 'Payment',
   Role: 'Role',
   DoctorRecurringSchedule: 'DoctorRecurringSchedule',
   DoctorWorkDayException: 'DoctorWorkDayException',
@@ -90,6 +92,9 @@ export const AppointmentScalarFieldEnum = {
   patientId: 'patientId',
   timeSlotId: 'timeSlotId',
   doctorId: 'doctorId',
+  appointmentCode: 'appointmentCode',
+  source: 'source',
+  bookingType: 'bookingType',
   status: 'status',
   symptoms: 'symptoms',
   patientNotes: 'patientNotes',
@@ -169,9 +174,28 @@ export const EmailLogScalarFieldEnum = {
 export type EmailLogScalarFieldEnum = (typeof EmailLogScalarFieldEnum)[keyof typeof EmailLogScalarFieldEnum]
 
 
+export const SmsLogScalarFieldEnum = {
+  id: 'id',
+  phone: 'phone',
+  message: 'message',
+  status: 'status',
+  provider: 'provider',
+  referenceId: 'referenceId',
+  paymentId: 'paymentId',
+  sentAt: 'sentAt',
+  deliveredAt: 'deliveredAt',
+  errorMessage: 'errorMessage',
+  retryCount: 'retryCount',
+  createdAt: 'createdAt'
+} as const
+
+export type SmsLogScalarFieldEnum = (typeof SmsLogScalarFieldEnum)[keyof typeof SmsLogScalarFieldEnum]
+
+
 export const MedicalRecordScalarFieldEnum = {
   id: 'id',
   appointmentId: 'appointmentId',
+  recordCode: 'recordCode',
   diagnosis: 'diagnosis',
   icd10Code: 'icd10Code',
   prescription: 'prescription',
@@ -179,6 +203,9 @@ export const MedicalRecordScalarFieldEnum = {
   followUpDate: 'followUpDate',
   notes: 'notes',
   treatmentPlan: 'treatmentPlan',
+  entSymptoms: 'entSymptoms',
+  hearingTestResult: 'hearingTestResult',
+  endoscopyResult: 'endoscopyResult',
   isDispensed: 'isDispensed',
   dispensedById: 'dispensedById',
   dispensedAt: 'dispensedAt',
@@ -229,6 +256,7 @@ export type AppointmentReminderScalarFieldEnum = (typeof AppointmentReminderScal
 export const PatientScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  patientCode: 'patientCode',
   fullName: 'fullName',
   phone: 'phone',
   email: 'email',
@@ -236,15 +264,68 @@ export const PatientScalarFieldEnum = {
   gender: 'gender',
   address: 'address',
   avatarUrl: 'avatarUrl',
+  idCardNumber: 'idCardNumber',
+  phoneSecondary: 'phoneSecondary',
+  zaloId: 'zaloId',
   healthNotes: 'healthNotes',
   insuranceNumber: 'insuranceNumber',
   insuranceProvider: 'insuranceProvider',
+  insuranceExpiry: 'insuranceExpiry',
+  bloodType: 'bloodType',
+  allergyHistory: 'allergyHistory',
+  chronicDiseases: 'chronicDiseases',
+  currentMedications: 'currentMedications',
+  entSymptoms: 'entSymptoms',
+  hasHearingAid: 'hasHearingAid',
+  previousEntTreatment: 'previousEntTreatment',
+  guardianName: 'guardianName',
+  guardianPhone: 'guardianPhone',
+  guardianRelationship: 'guardianRelationship',
+  guardianIdCard: 'guardianIdCard',
+  source: 'source',
+  status: 'status',
+  firstVisitDate: 'firstVisitDate',
+  lastVisitDate: 'lastVisitDate',
+  totalVisits: 'totalVisits',
+  internalNotes: 'internalNotes',
+  gdprConsent: 'gdprConsent',
+  consentDate: 'consentDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type PatientScalarFieldEnum = (typeof PatientScalarFieldEnum)[keyof typeof PatientScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  appointmentId: 'appointmentId',
+  amount: 'amount',
+  method: 'method',
+  status: 'status',
+  vnpTxnRef: 'vnpTxnRef',
+  vnpTransactionNo: 'vnpTransactionNo',
+  vnpBankCode: 'vnpBankCode',
+  vnpPayDate: 'vnpPayDate',
+  vnpResponseCode: 'vnpResponseCode',
+  paymentUrl: 'paymentUrl',
+  expiredAt: 'expiredAt',
+  refundedAt: 'refundedAt',
+  refundedById: 'refundedById',
+  refundReason: 'refundReason',
+  refundAmount: 'refundAmount',
+  receivedById: 'receivedById',
+  receivedAt: 'receivedAt',
+  referenceNote: 'referenceNote',
+  smsSentAt: 'smsSentAt',
+  smsSentTo: 'smsSentTo',
+  smsRetryCount: 'smsRetryCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -294,8 +375,10 @@ export const StaffScalarFieldEnum = {
   gender: 'gender',
   phone: 'phone',
   avatarUrl: 'avatarUrl',
+  position: 'position',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type StaffScalarFieldEnum = (typeof StaffScalarFieldEnum)[keyof typeof StaffScalarFieldEnum]

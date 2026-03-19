@@ -1,7 +1,6 @@
-import express from "express";
+import "dotenv/config";
+import app from "./app";
 import { prisma } from "./config/config.database";
-
-const app = express();
 
 const PORT = process.env.PORT || 3000;
 

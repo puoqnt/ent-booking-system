@@ -388,10 +388,12 @@ export const ModelName = {
   Doctor: 'Doctor',
   AuditLog: 'AuditLog',
   EmailLog: 'EmailLog',
+  SmsLog: 'SmsLog',
   MedicalRecord: 'MedicalRecord',
   Notification: 'Notification',
   AppointmentReminder: 'AppointmentReminder',
   Patient: 'Patient',
+  Payment: 'Payment',
   Role: 'Role',
   DoctorRecurringSchedule: 'DoctorRecurringSchedule',
   DoctorWorkDayException: 'DoctorWorkDayException',
@@ -415,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appointment" | "doctor" | "auditLog" | "emailLog" | "medicalRecord" | "notification" | "appointmentReminder" | "patient" | "role" | "doctorRecurringSchedule" | "doctorWorkDayException" | "staff" | "timeSlot" | "passwordResetToken" | "refreshToken" | "user"
+    modelProps: "appointment" | "doctor" | "auditLog" | "emailLog" | "smsLog" | "medicalRecord" | "notification" | "appointmentReminder" | "patient" | "payment" | "role" | "doctorRecurringSchedule" | "doctorWorkDayException" | "staff" | "timeSlot" | "passwordResetToken" | "refreshToken" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -715,6 +717,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SmsLog: {
+      payload: Prisma.$SmsLogPayload<ExtArgs>
+      fields: Prisma.SmsLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SmsLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SmsLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>
+        }
+        findFirst: {
+          args: Prisma.SmsLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SmsLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>
+        }
+        findMany: {
+          args: Prisma.SmsLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>[]
+        }
+        create: {
+          args: Prisma.SmsLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>
+        }
+        createMany: {
+          args: Prisma.SmsLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SmsLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>[]
+        }
+        delete: {
+          args: Prisma.SmsLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>
+        }
+        update: {
+          args: Prisma.SmsLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.SmsLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SmsLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SmsLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.SmsLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsLogPayload>
+        }
+        aggregate: {
+          args: Prisma.SmsLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSmsLog>
+        }
+        groupBy: {
+          args: Prisma.SmsLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmsLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SmsLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmsLogCountAggregateOutputType> | number
+        }
+      }
+    }
     MedicalRecord: {
       payload: Prisma.$MedicalRecordPayload<ExtArgs>
       fields: Prisma.MedicalRecordFieldRefs
@@ -1008,6 +1084,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PatientCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PatientCountAggregateOutputType> | number
+        }
+      }
+    }
+    Payment: {
+      payload: Prisma.$PaymentPayload<ExtArgs>
+      fields: Prisma.PaymentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        update: {
+          args: Prisma.PaymentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePayment>
+        }
+        groupBy: {
+          args: Prisma.PaymentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentCountAggregateOutputType> | number
         }
       }
     }
@@ -1647,6 +1797,9 @@ export const AppointmentScalarFieldEnum = {
   patientId: 'patientId',
   timeSlotId: 'timeSlotId',
   doctorId: 'doctorId',
+  appointmentCode: 'appointmentCode',
+  source: 'source',
+  bookingType: 'bookingType',
   status: 'status',
   symptoms: 'symptoms',
   patientNotes: 'patientNotes',
@@ -1726,9 +1879,28 @@ export const EmailLogScalarFieldEnum = {
 export type EmailLogScalarFieldEnum = (typeof EmailLogScalarFieldEnum)[keyof typeof EmailLogScalarFieldEnum]
 
 
+export const SmsLogScalarFieldEnum = {
+  id: 'id',
+  phone: 'phone',
+  message: 'message',
+  status: 'status',
+  provider: 'provider',
+  referenceId: 'referenceId',
+  paymentId: 'paymentId',
+  sentAt: 'sentAt',
+  deliveredAt: 'deliveredAt',
+  errorMessage: 'errorMessage',
+  retryCount: 'retryCount',
+  createdAt: 'createdAt'
+} as const
+
+export type SmsLogScalarFieldEnum = (typeof SmsLogScalarFieldEnum)[keyof typeof SmsLogScalarFieldEnum]
+
+
 export const MedicalRecordScalarFieldEnum = {
   id: 'id',
   appointmentId: 'appointmentId',
+  recordCode: 'recordCode',
   diagnosis: 'diagnosis',
   icd10Code: 'icd10Code',
   prescription: 'prescription',
@@ -1736,6 +1908,9 @@ export const MedicalRecordScalarFieldEnum = {
   followUpDate: 'followUpDate',
   notes: 'notes',
   treatmentPlan: 'treatmentPlan',
+  entSymptoms: 'entSymptoms',
+  hearingTestResult: 'hearingTestResult',
+  endoscopyResult: 'endoscopyResult',
   isDispensed: 'isDispensed',
   dispensedById: 'dispensedById',
   dispensedAt: 'dispensedAt',
@@ -1786,6 +1961,7 @@ export type AppointmentReminderScalarFieldEnum = (typeof AppointmentReminderScal
 export const PatientScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  patientCode: 'patientCode',
   fullName: 'fullName',
   phone: 'phone',
   email: 'email',
@@ -1793,15 +1969,68 @@ export const PatientScalarFieldEnum = {
   gender: 'gender',
   address: 'address',
   avatarUrl: 'avatarUrl',
+  idCardNumber: 'idCardNumber',
+  phoneSecondary: 'phoneSecondary',
+  zaloId: 'zaloId',
   healthNotes: 'healthNotes',
   insuranceNumber: 'insuranceNumber',
   insuranceProvider: 'insuranceProvider',
+  insuranceExpiry: 'insuranceExpiry',
+  bloodType: 'bloodType',
+  allergyHistory: 'allergyHistory',
+  chronicDiseases: 'chronicDiseases',
+  currentMedications: 'currentMedications',
+  entSymptoms: 'entSymptoms',
+  hasHearingAid: 'hasHearingAid',
+  previousEntTreatment: 'previousEntTreatment',
+  guardianName: 'guardianName',
+  guardianPhone: 'guardianPhone',
+  guardianRelationship: 'guardianRelationship',
+  guardianIdCard: 'guardianIdCard',
+  source: 'source',
+  status: 'status',
+  firstVisitDate: 'firstVisitDate',
+  lastVisitDate: 'lastVisitDate',
+  totalVisits: 'totalVisits',
+  internalNotes: 'internalNotes',
+  gdprConsent: 'gdprConsent',
+  consentDate: 'consentDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type PatientScalarFieldEnum = (typeof PatientScalarFieldEnum)[keyof typeof PatientScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  appointmentId: 'appointmentId',
+  amount: 'amount',
+  method: 'method',
+  status: 'status',
+  vnpTxnRef: 'vnpTxnRef',
+  vnpTransactionNo: 'vnpTransactionNo',
+  vnpBankCode: 'vnpBankCode',
+  vnpPayDate: 'vnpPayDate',
+  vnpResponseCode: 'vnpResponseCode',
+  paymentUrl: 'paymentUrl',
+  expiredAt: 'expiredAt',
+  refundedAt: 'refundedAt',
+  refundedById: 'refundedById',
+  refundReason: 'refundReason',
+  refundAmount: 'refundAmount',
+  receivedById: 'receivedById',
+  receivedAt: 'receivedAt',
+  referenceNote: 'referenceNote',
+  smsSentAt: 'smsSentAt',
+  smsSentTo: 'smsSentTo',
+  smsRetryCount: 'smsRetryCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -1851,8 +2080,10 @@ export const StaffScalarFieldEnum = {
   gender: 'gender',
   phone: 'phone',
   avatarUrl: 'avatarUrl',
+  position: 'position',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type StaffScalarFieldEnum = (typeof StaffScalarFieldEnum)[keyof typeof StaffScalarFieldEnum]
@@ -1991,6 +2222,34 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'AppointmentSource'
+ */
+export type EnumAppointmentSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentSource'>
+    
+
+
+/**
+ * Reference to a field of type 'AppointmentSource[]'
+ */
+export type ListEnumAppointmentSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentSource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingType'
+ */
+export type EnumBookingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingType'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingType[]'
+ */
+export type ListEnumBookingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingType[]'>
+    
+
+
+/**
  * Reference to a field of type 'AppointmentStatus'
  */
 export type EnumAppointmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AppointmentStatus'>
@@ -2068,6 +2327,34 @@ export type ListEnumEmailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'SmsStatus'
+ */
+export type EnumSmsStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SmsStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SmsStatus[]'
+ */
+export type ListEnumSmsStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SmsStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'NotificationType'
  */
 export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType'>
@@ -2110,16 +2397,44 @@ export type ListEnumReminderStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
- * Reference to a field of type 'Int'
+ * Reference to a field of type 'PatientStatus'
  */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+export type EnumPatientStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PatientStatus'>
     
 
 
 /**
- * Reference to a field of type 'Int[]'
+ * Reference to a field of type 'PatientStatus[]'
  */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+export type ListEnumPatientStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PatientStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentMethod'
+ */
+export type EnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentMethod[]'
+ */
+export type ListEnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentStatus'
+ */
+export type EnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentStatus[]'
+ */
+export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus[]'>
     
 
 
@@ -2263,10 +2578,12 @@ export type GlobalOmitConfig = {
   doctor?: Prisma.DoctorOmit
   auditLog?: Prisma.AuditLogOmit
   emailLog?: Prisma.EmailLogOmit
+  smsLog?: Prisma.SmsLogOmit
   medicalRecord?: Prisma.MedicalRecordOmit
   notification?: Prisma.NotificationOmit
   appointmentReminder?: Prisma.AppointmentReminderOmit
   patient?: Prisma.PatientOmit
+  payment?: Prisma.PaymentOmit
   role?: Prisma.RoleOmit
   doctorRecurringSchedule?: Prisma.DoctorRecurringScheduleOmit
   doctorWorkDayException?: Prisma.DoctorWorkDayExceptionOmit

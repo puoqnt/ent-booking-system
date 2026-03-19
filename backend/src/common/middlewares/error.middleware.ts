@@ -1,0 +1,49 @@
+import { Request, Response, NextFunction } from "express";
+
+// Custom AppError class for business logic errors
+export class AppError extends Error {
+  statusCode: number;
+  constructor(message: string, statusCode: number = 400) {
+    super(message);
+    this.statusCode = statusCode;
+    this.name = "AppError";
+  }
+}
+
+export const errorHandler = (
+  err: Error,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+) => {
+  console.error(`[ERROR] ${err.name}: ${err.message}`);
+
+  // 1. Business logic errors
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({ message: err.message });
+  }
+
+  // 2. Prisma known errors
+  if (err.name === "PrismaClientKnownRequestError") {
+    const prismaErr = err as any;
+    if (prismaErr.code === "P2002") {
+      const fields = prismaErr.meta?.target?.join(", ") || "unknown";
+      return res.status(409).json({
+        message: `Dữ liệu bị trùng lặp: ${fields} đã tồn tại trong hệ thống`,
+      });
+    }
+    if (prismaErr.code === "P2025") {
+      return res.status(404).json({
+        message: "Không tìm thấy bản ghi yêu cầu",
+      });
+    }
+  }
+
+  // 3. Validation / JSON parse errors
+  if (err.name === "SyntaxError") {
+    return res.status(400).json({ message: "Request body không hợp lệ" });
+  }
+
+  // 4. Fallback — unknown errors
+  return res.status(500).json({ message: "Lỗi hệ thống nội bộ" });
+};

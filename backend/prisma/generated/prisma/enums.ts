@@ -50,13 +50,68 @@ export const AppointmentStatus = {
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]
 
 
+export const AppointmentSource = {
+  online: 'online',
+  phone: 'phone',
+  walk_in: 'walk_in',
+  referral: 'referral'
+} as const
+
+export type AppointmentSource = (typeof AppointmentSource)[keyof typeof AppointmentSource]
+
+
+export const BookingType = {
+  new_patient: 'new_patient',
+  follow_up: 'follow_up',
+  emergency: 'emergency'
+} as const
+
+export type BookingType = (typeof BookingType)[keyof typeof BookingType]
+
+
+export const PaymentStatus = {
+  pending: 'pending',
+  paid: 'paid',
+  failed: 'failed',
+  expired: 'expired',
+  refunded: 'refunded',
+  waived: 'waived'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const PaymentMethod = {
+  vnpay: 'vnpay',
+  cash: 'cash',
+  bank_transfer: 'bank_transfer',
+  momo: 'momo',
+  zalopay: 'zalopay'
+} as const
+
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
+
+
+export const PatientStatus = {
+  active: 'active',
+  inactive: 'inactive',
+  blacklisted: 'blacklisted'
+} as const
+
+export type PatientStatus = (typeof PatientStatus)[keyof typeof PatientStatus]
+
+
 export const NotificationType = {
   appointment_confirmed: 'appointment_confirmed',
   appointment_reminder: 'appointment_reminder',
   appointment_cancelled: 'appointment_cancelled',
   medical_record_ready: 'medical_record_ready',
   account_verified: 'account_verified',
-  review_request: 'review_request'
+  review_request: 'review_request',
+  payment_pending: 'payment_pending',
+  payment_success: 'payment_success',
+  payment_failed: 'payment_failed',
+  payment_refunded: 'payment_refunded'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -88,3 +143,13 @@ export const EmailStatus = {
 } as const
 
 export type EmailStatus = (typeof EmailStatus)[keyof typeof EmailStatus]
+
+
+export const SmsStatus = {
+  pending: 'pending',
+  sent: 'sent',
+  failed: 'failed',
+  delivered: 'delivered'
+} as const
+
+export type SmsStatus = (typeof SmsStatus)[keyof typeof SmsStatus]

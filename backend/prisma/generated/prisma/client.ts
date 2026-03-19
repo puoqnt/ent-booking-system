@@ -60,6 +60,11 @@ export type AuditLog = Prisma.AuditLogModel
  */
 export type EmailLog = Prisma.EmailLogModel
 /**
+ * Model SmsLog
+ * 
+ */
+export type SmsLog = Prisma.SmsLogModel
+/**
  * Model MedicalRecord
  * 
  */
@@ -79,6 +84,11 @@ export type AppointmentReminder = Prisma.AppointmentReminderModel
  * 
  */
 export type Patient = Prisma.PatientModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
 /**
  * Model Role
  * 
