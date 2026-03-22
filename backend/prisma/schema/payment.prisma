@@ -4,7 +4,7 @@ model Payment {
   appointmentId String @unique @db.Uuid // 1 lịch hẹn - 1 bản ghi payment
 
   // Thông tin thanh toán
-  amount Int // Số tiền cọc (VND, đơn vị đồng)
+  amount Int // Số tiền cọc 
   method PaymentMethod @default(vnpay)
   status PaymentStatus @default(pending)
 
@@ -25,8 +25,8 @@ model Payment {
   refundReason String?
   refundAmount Int? 
 
-  // Thu thủ công (cash/bank_transfer)
-  receivedById  String?   @db.Uuid // Staff xác nhận thu tiền mặt
+  // Thu thủ công 
+  receivedById  String?   @db.Uuid // lễ tân thu tiền mặt
   receivedAt    DateTime?
   referenceNote String?   @db.VarChar(255) // Số biên lai, mã chuyển khoản...
 

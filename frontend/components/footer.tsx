@@ -1,256 +1,200 @@
 "use client";
 
-/* ─── data ─── */
-const quickLinks1 = [
-  { name: "Dành cho bệnh nhân", href: "#" },
-  { name: "Chuyên khoa", href: "#" },
-  { name: "Đội ngũ chuyên gia", href: "#" },
-  { name: "Ban hội chúng tôi trả lời", href: "#" },
-  { name: "Nội bộ", href: "#" },
+import Link from "next/link";
+import { ROUTES } from "@/routes/nav.routes";
+import {
+  Phone,
+  MapPin,
+  Mail,
+  ChevronRight,
+} from "lucide-react";
+import { textInfo } from "@/constants/text-info";
+
+const quickLinks = [
+  { name: "Về chúng tôi", href: ROUTES.ABOUTS },
+  { name: "Đội ngũ chuyên gia", href: ROUTES.DOCTORS },
+  { name: "Quy trình khám bệnh", href: ROUTES.HOW_TO_BOOK },
+  { name: "Cẩm nang y tế", href: "#" },
+  { name: "Liên hệ Hotline", href: ROUTES.CONTACTS },
 ];
 
-const quickLinks2 = [
-  { name: "Tin tức", href: "#" },
-  { name: "Video clip", href: "#" },
-  { name: "Liên hệ", href: "#" },
-  { name: "Dành cho học viên", href: "#" },
-  { name: "Hỏa đơn điện tử", href: "#" },
+const services = [
+  { name: "Đặt lịch khám trực tuyến", href: ROUTES.BOOKING },
+  { name: "Tra cứu kết quả y tế", href: ROUTES.RESULTS },
+  { name: "Hướng dẫn đặt lịch", href: ROUTES.HOW_TO_BOOK },
+  { name: "Dịch vụ nội soi Tai Mũi Họng", href: "#" },
+  { name: "Bảng giá dịch vụ", href: "#" },
 ];
 
-/* ─── footer component ─── */
 export default function Footer() {
   return (
-    <div className="bg-slate-100 flex flex-col justify-end">
-      {/* ════════ FOOTER MAIN ════════ */}
-      <footer className="bg-white border-t border-slate-200">
-        <div className="max-w-6xl mx-auto px-6 py-10">
-          <div className="grid grid-cols-4 gap-8">
-            {/* ── Col 1: Hotline + Stats + Social ── */}
-            <div className="flex flex-col gap-5">
-              {/* hotline box */}
-              <div className="border-2 border-sky-700 rounded-lg px-4 py-3 flex items-center gap-3">
-                <PhoneIcon />
-                <div className="flex flex-col leading-tight">
-                  <span className="text-slate-600 text-xs">Hotline</span>
-                  <span className="text-red-600 font-bold text-xl tracking-wide">
-                    1900 561 500
-                  </span>
+    <footer className="bg-slate-50 text-slate-600 pt-16 pb-8 border-t border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-12">
+          {/* Column 1: Brand */}
+          <div className="space-y-6">
+            <div>
+              <Link href={ROUTES.HOME} className="flex flex-col">
+                <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                  ENT<span className="text-blue-600">Kham</span>
+                </span>
+                <span className="text-blue-600 text-[11px] font-bold uppercase tracking-widest mt-1">
+                  Phòng Khám Chuyên Khoa
+                </span>
+              </Link>
+            </div>
+            <p className="text-slate-600 text-sm leading-relaxed">
+              Phát triển chuyên sâu - Đầu ngành Tai Mũi Họng. Đem lại sự an tâm
+              tuyệt đối cho sức khỏe của bạn và gia đình với đội ngũ chuyên gia
+              tuyến Trung ương.
+            </p>
+            <div className="flex items-center gap-3">
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-[#1877F2] hover:text-white hover:border-transparent transition-all duration-300 hover:-translate-y-1"
+                aria-label="Facebook"
+              >
+                <svg className="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103l-.06 3.623c-.4-.01-1.014-.01-1.42 0-1.748.06-2.074.885-2.074 2.127v1.7h3.694l-.27 3.668h-3.424v7.98H9.101Z"/></svg>
+              </a>
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-black hover:text-white hover:border-transparent transition-all duration-300 hover:-translate-y-1"
+                aria-label="X (Twitter)"
+              >
+                <svg className="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+              </a>
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-[#FF0000] hover:text-white hover:border-transparent transition-all duration-300 hover:-translate-y-1"
+                aria-label="YouTube"
+              >
+                <svg className="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </a>
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-linear-to-tr hover:from-yellow-500 hover:via-pink-500 hover:to-purple-600 hover:text-white hover:border-transparent transition-all duration-300 hover:-translate-y-1"
+                aria-label="Instagram"
+              >
+                <svg className="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558a5.83 5.83 0 0 0 2.126-1.384 5.83 5.83 0 0 0 1.384-2.126c.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913a5.83 5.83 0 0 0-1.384-2.126 5.83 5.83 0 0 0-2.126-1.384c-.765-.296-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.359 1.058.415 2.228.054 1.265.07 1.646.07 4.85s-.015 3.585-.07 4.85c-.055 1.169-.251 1.806-.415 2.228-.217.562-.477.96-.896 1.382-.42.419-.819.679-1.381.896-.422.164-1.058.359-2.228.415-1.265.054-1.646.07-4.85.07-3.204 0-3.586-.015-4.85-.07-1.17-.055-1.806-.25-2.228-.415a3.834 3.834 0 0 1-1.382-.896 3.834 3.834 0 0 1-.896-1.382c-.164-.422-.359-1.058-.415-2.228-.054-1.265-.07-1.646-.07-4.85 0-3.204.015-3.586.07-4.85.055-1.17.25-1.806.415-2.228a3.834 3.834 0 0 1 .896-1.382 3.834 3.834 0 0 1 1.382-.896c.422-.164 1.058-.359 2.228-.415 1.265-.054 1.646-.07 4.85-.07zM12 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm3.98-10.375a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          {/* Column 2: Liên kết nhanh */}
+          <div>
+            <h3 className="text-slate-900 text-lg font-bold mb-6 relative inline-block">
+              Liên kết nhanh
+              <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-blue-600 rounded-full"></span>
+            </h3>
+            <ul className="space-y-4">
+              {quickLinks.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center group text-slate-600 hover:text-blue-600 transition-colors"
+                  >
+                    <ChevronRight
+                      size={16}
+                      className="text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all mr-2"
+                    />
+                    <span className="text-sm font-medium">{link.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Dịch vụ */}
+          <div>
+            <h3 className="text-slate-900 text-lg font-bold mb-6 relative inline-block">
+              Dịch vụ nổi bật
+              <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-blue-600 rounded-full"></span>
+            </h3>
+            <ul className="space-y-4">
+              {services.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center group text-slate-600 hover:text-blue-600 transition-colors"
+                  >
+                    <ChevronRight
+                      size={16}
+                      className="text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all mr-2"
+                    />
+                    <span className="text-sm font-medium">{link.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Contact */}
+          <div>
+            <h3 className="text-slate-900 text-lg font-bold mb-6 relative inline-block">
+              Thông tin liên hệ
+              <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-blue-600 rounded-full"></span>
+            </h3>
+            <ul className="space-y-5">
+              <li className="flex items-start gap-4 group cursor-pointer">
+                <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-blue-600 shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <MapPin size={20} />
                 </div>
-              </div>
-
-              {/* online / tổng lượt */}
-              {/* <div className="flex flex-col gap-0.5">
-                <p className="text-sm text-slate-600">
-                  Online: <span className="font-bold text-slate-800">8</span>
-                </p>
-                <p className="text-sm text-slate-600">
-                  Tổng lượt:{" "}
-                  <span className="font-bold text-slate-800">4,849,432</span>
-                </p>
-              </div> */}
-
-              {/* social icons */}
-              <div className="flex items-center gap-2">
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full border border-sky-700 flex items-center justify-center text-sky-700 hover:bg-sky-700 hover:text-white transition-colors duration-200"
-                >
-                  <FacebookIcon />
-                </a>
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full border border-sky-700 flex items-center justify-center text-sky-700 hover:bg-sky-700 hover:text-white transition-colors duration-200"
-                >
-                  <GoogleIcon />
-                </a>
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full border border-sky-700 flex items-center justify-center text-sky-700 hover:bg-sky-700 hover:text-white transition-colors duration-200"
-                >
-                  <TwitterIcon />
-                </a>
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full border border-sky-700 flex items-center justify-center text-sky-700 hover:bg-sky-700 hover:text-white transition-colors duration-200"
-                >
-                  <YoutubeIcon />
-                </a>
-              </div>
-            </div>
-
-            {/* ── Col 2: Địa chỉ ── */}
-            <div className="flex flex-col gap-4">
-              <h4 className="text-slate-800 font-bold text-sm">
-                Địa chỉ duy nhất:
-              </h4>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Số 78 Đường Giải Phóng - Phường Kim Liên - Thành phố Hà Nội
-              </p>
-              <div className="flex flex-col gap-2 mt-2">
-                <div className="flex items-start gap-3">
-                  <span className="text-slate-500 text-sm w-24 shrink-0">
-                    Điện thoại:
-                  </span>
-                  <span className="text-slate-700 text-sm font-medium">
-                    (84-24) 3868 6050
-                  </span>
+                <div>
+                  <h4 className="text-slate-900 text-sm font-semibold mb-1">
+                    Địa chỉ
+                  </h4>
+                  <p className="text-slate-600 text-sm leading-relaxed group-hover:text-slate-900 transition-colors">
+                    {textInfo.address}
+                  </p>
                 </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-slate-500 text-sm w-24 shrink-0">
-                    Fax:
-                  </span>
-                  <span className="text-slate-700 text-sm font-medium">
-                    (84-24) 3868 6522
-                  </span>
+              </li>
+              <li className="flex items-start gap-4 group cursor-pointer">
+                <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-emerald-600 shrink-0 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                  <Phone size={20} />
                 </div>
-              </div>
-            </div>
-
-            {/* ── Col 3: Quick links 1 ── */}
-            <div className="flex flex-col gap-3">
-              <ul className="flex flex-col gap-3">
-                {quickLinks1.map((link) => (
-                  <li key={link.name}>
-                    <a
-                      href={link.href}
-                      className="text-slate-600 text-sm hover:text-sky-700 transition-colors duration-200"
-                    >
-                      {link.name}
-                      <ArrowIcon />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* ── Col 4: Quick links 2 ── */}
-            <div className="flex flex-col gap-3">
-              <ul className="flex flex-col gap-3">
-                {quickLinks2.map((link) => (
-                  <li key={link.name}>
-                    <a
-                      href={link.href}
-                      className="text-slate-600 text-sm hover:text-sky-700 transition-colors duration-200"
-                    >
-                      {link.name}
-                      <ArrowIcon />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                <div>
+                  <h4 className="text-slate-900 text-sm font-semibold mb-1">
+                    Hotline 24/7
+                  </h4>
+                  <p className="text-slate-600 text-sm font-medium group-hover:text-slate-900 transition-colors">
+                    {textInfo.hotline}
+                  </p>
+                </div>
+              </li>
+              <li className="flex items-start gap-4 group cursor-pointer">
+                <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-amber-500 shrink-0 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                  <Mail size={20} />
+                </div>
+                <div>
+                  <h4 className="text-slate-900 text-sm font-semibold mb-1">
+                    Email CSKH
+                  </h4>
+                  <p className="text-slate-600 text-sm group-hover:text-slate-900 transition-colors">
+                    {textInfo.email}
+                  </p>
+                </div>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* ════════ BOTTOM BAR ════════ */}
-        <div className="bg-slate-900 flex items-center justify-center px-6 py-3">
-          {/* register button */}
-          {/* <a
-            href="#"
-            className="inline-flex items-center bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold px-4 py-2 rounded transition-colors duration-200"
-          >
-            <EditIcon />
-            ĐĂNG KÝ KHÁM
-          </a> */}
-
-          {/* copyright */}
-          <p className="text-slate-400 text-sm">Bệnh viện Tai Mũi Họng TW. </p>
+        {/* Bottom Bar */}
+        <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+          <p className="text-slate-500 text-sm font-medium">
+            © {new Date().getFullYear()} Phòng Khám Tai Mũi Họng. Giữ toàn
+            quyền.
+          </p>
+          <div className="flex items-center gap-6 text-sm font-medium text-slate-500">
+            <Link href="#" className="hover:text-blue-600 transition-colors">
+              Chính sách bảo mật
+            </Link>
+            <span className="w-1 h-1 rounded-full bg-slate-300"></span>
+            <Link href="#" className="hover:text-blue-600 transition-colors">
+              Điều khoản sử dụng
+            </Link>
+          </div>
         </div>
-      </footer>
-    </div>
-  );
-}
-
-/* ─── icons ─── */
-function PhoneIcon() {
-  return (
-    <svg
-      className="w-7 h-7 text-slate-900"
-      fill="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
-    </svg>
-  );
-}
-
-function FacebookIcon() {
-  return (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
-    </svg>
-  );
-}
-
-function GoogleIcon() {
-  return (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-      <path
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-        fill="#4285F4"
-      />
-      <path
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-        fill="#34A853"
-      />
-      <path
-        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-        fill="#FBBC05"
-      />
-      <path
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
-}
-
-function TwitterIcon() {
-  return (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
-    </svg>
-  );
-}
-
-function YoutubeIcon() {
-  return (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z" />
-      <polygon points="9.75,15.02 15.5,11.75 9.75,8.48" fill="white" />
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg
-      className="w-3 h-3 inline ml-1"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      viewBox="0 0 24 24"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12h14M12 5l7 7-7 7" />
-    </svg>
-  );
-}
-
-function EditIcon() {
-  return (
-    <svg
-      className="w-4 h-4 inline mr-1"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      viewBox="0 0 24 24"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-    </svg>
+      </div>
+    </footer>
   );
 }

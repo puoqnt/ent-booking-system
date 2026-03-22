@@ -21,13 +21,11 @@ export const userService = {
         ...(search && {
           OR: [
             { email: { contains: search, mode: "insensitive" } },
-            { username: { contains: search, mode: "insensitive" } },
           ],
         }),
       },
       select: {
         id: true,
-        username: true,
         email: true,
         isActive: true,
         isVerified: true,
@@ -66,7 +64,6 @@ export const userService = {
       where: { id, deletedAt: null },
       select: {
         id: true,
-        username: true,
         email: true,
         isActive: true,
         isVerified: true,
@@ -108,7 +105,6 @@ export const userService = {
       data,
       select: {
         id: true,
-        username: true,
         email: true,
         isActive: true,
         role: { select: { id: true, name: true } },
@@ -148,7 +144,6 @@ export const userService = {
       where: { id: userId, deletedAt: null },
       select: {
         id: true,
-        username: true,
         email: true,
         isActive: true,
         isVerified: true,
@@ -180,14 +175,13 @@ export const userService = {
     return user;
   },
 
-  // [User] Cập nhật username
+  // [User] Cập nhật profile
   updateMyProfile: async (userId: string, data: UpdateMyProfileDto) => {
     const user = await prisma.user.update({
       where: { id: userId },
-      data: { username: data.username },
+      data,
       select: {
         id: true,
-        username: true,
         email: true,
         updatedAt: true,
       },

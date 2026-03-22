@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 
 import doctorRoutes from "./modules/doctor/doctor.routes";
@@ -26,7 +27,11 @@ app.use(
     contentSecurityPolicy: false,
   }),
 );
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:3000",
+  credentials: true,
+}));
+app.use(cookieParser());
 app.use(express.json());
 
 // Swagger UI (/api-docs)

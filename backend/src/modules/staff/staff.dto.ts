@@ -3,7 +3,6 @@ import { z } from "zod";
 export const createStaffDto = z
   .object({
     // Thông tin user (Optional - nếu không truyền sẽ không tạo tài khoản)
-    username: z.string().min(3, "Username phải có ít nhất 3 ký tự").optional(),
     email: z.string().email("Email không hợp lệ").optional(),
     password: z.string().min(6, "Password phải có ít nhất 6 ký tự").optional(),
     roleId: z.number().int().positive("roleId không hợp lệ").optional(),
@@ -16,15 +15,15 @@ export const createStaffDto = z
   })
   .refine(
     (data) => {
-      // Nếu có nhập username (muốn tạo tài khoản) thì BẮT BUỘC phải nhập đủ email, password, roleId
-      if (data.username) {
-        return !!data.email && !!data.password && !!data.roleId;
+      // Nếu có nhập email (muốn tạo tài khoản) thì BẮT BUỘC phải nhập đủ password và roleId
+      if (data.email) {
+        return !!data.password && !!data.roleId;
       }
       return true;
     },
     {
       message: "Nếu muốn tạo tài khoản, phải cung cấp đủ email, password và roleId",
-      path: ["username"], // Đặt lỗi ở trường username
+      path: ["email"],
     },
   );
 

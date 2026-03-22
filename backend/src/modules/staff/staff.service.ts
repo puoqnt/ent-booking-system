@@ -1,6 +1,5 @@
 import { Prisma } from "../../../prisma/generated/prisma/client";
 import { prisma } from "../../config/config.database";
-// TODO: Add bcrypt before production
 import {
   CreateStaffDto,
   UpdateStaffDto,
@@ -20,29 +19,21 @@ export const staffService = {
     }
 
     // 2. Nhánh 1: TẠO STAFF + USER (Cấp tài khoản)
-    if (data.username && data.email && data.password && data.roleId) {
-      // Kiểm tra username, email exist ko?
+    if (data.email && data.password && data.roleId) {
       const existUser = await prisma.user.findFirst({
-        where: {
-          OR: [{ username: data.username }, { email: data.email }],
-        },
+        where: { email: data.email },
       });
 
       if (existUser) {
-        if (existUser.email === data.email) {
-          return { data: null, error: "Email đã tồn tại trong hệ thống" };
-        }
-        return { data: null, error: "Username đã tồn tại" };
+        return { data: null, error: "Email đã tồn tại trong hệ thống" };
       }
 
-      // TODO: Add bcrypt.hash here before production
       try {
         const result = await prisma.$transaction(async (tx) => {
           const user = await tx.user.create({
             data: {
-              username: data.username as string,
               email: data.email as string,
-              password: data.password as string, // Plain text - DEV ONLY
+              password: data.password as string,
               roleId: data.roleId as number,
             },
           });
@@ -61,7 +52,7 @@ export const staffService = {
         });
 
         return { data: result, error: null };
-      } catch (e) {
+      } catch {
         return { data: null, error: "Lỗi hệ thống khi tạo tài khoản Staff" };
       }
     }
@@ -77,7 +68,7 @@ export const staffService = {
         },
       });
       return { data: { staff }, error: null };
-    } catch (e) {
+    } catch {
       return { data: null, error: "Lỗi hệ thống khi tạo hồ sơ nhân sự" };
     }
   },
@@ -90,7 +81,7 @@ export const staffService = {
           { fullName: { contains: query.search, mode: "insensitive" } },
           { phone: { contains: query.search } },
           {
-            user: { username: { contains: query.search, mode: "insensitive" } },
+            user: { email: { contains: query.search, mode: "insensitive" } },
           },
         ],
       }),
@@ -107,7 +98,6 @@ export const staffService = {
         user: {
           select: {
             id: true,
-            username: true,
             email: true,
             isActive: true,
             role: { select: { id: true, name: true } },
@@ -128,7 +118,6 @@ export const staffService = {
         user: {
           select: {
             id: true,
-            username: true,
             email: true,
             isActive: true,
             role: true,
@@ -150,7 +139,6 @@ export const staffService = {
     }
 
     return await prisma.$transaction(async (tx) => {
-      // 1. Cập nhật User nếu có
       if (staff.userId && (data.roleId || data.isActive !== undefined)) {
         await tx.user.update({
           where: { id: staff.userId },
@@ -161,7 +149,6 @@ export const staffService = {
         });
       }
 
-      // 2. Cập nhật Staff
       const updatedStaff = await tx.staff.update({
         where: { id },
         data: {
@@ -172,7 +159,7 @@ export const staffService = {
         },
         include: {
           user: {
-            select: { id: true, username: true, email: true, isActive: true },
+            select: { id: true, email: true, isActive: true },
           },
         },
       });
@@ -181,10 +168,9 @@ export const staffService = {
     });
   },
 
-  // [Self] User tự cập nhật Profile, truyền vào userId không phải staffId
+  // [Self] User tự cập nhật Profile
   updateMyProfile: async (userId: string, data: UpdateStaffProfileDto) => {
-    // 1. Lọc bớt undefined fields
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
     if (data.fullName !== undefined) updateData.fullName = data.fullName;
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.gender !== undefined) updateData.gender = data.gender;

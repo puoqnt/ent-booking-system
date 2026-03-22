@@ -3,19 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Doctor } from "@/types/doctor";
-
+import type { DoctorApi } from "@/types/doctor";
 const ITEMS_PER_VIEW = 4;
 const AUTO_PLAY_MS = 3500;
 
-function DoctorCard({ doctor }: { doctor: Doctor }) {
+function DoctorCard({ doctor }: { doctor: DoctorApi }) {
   return (
     <div className="flex flex-col bg-white rounded-xl overflow-visible shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-300 w-full">
       {/* Image */}
       <div className="relative h-[310px] overflow-hidden rounded-t-xl bg-gray-100">
         <Image
-          src={doctor.image}
-          alt={doctor.name}
+          src={doctor.avatarUrl || "/images/doctor-placeholder.png"}
+          alt={doctor.fullName}
           fill
           className="object-contain"
         />
@@ -24,20 +23,20 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
       {/* Specialty badge */}
       <div className="flex justify-center -mt-4 z-10 relative">
         <span className="bg-blue-600 text-white text-sm font-semibold px-4 py-1.5 rounded-md shadow-md">
-          {doctor.specialty}
+          {doctor.qualification[0]}
         </span>
       </div>
 
       {/* Text area */}
       <div className="flex flex-col items-center text-center px-4 pt-3 pb-0 gap-1">
-        <h3 className="text-md font-bold text-gray-800">{doctor.name}</h3>
-        <p className="text-xs text-blue-500">{doctor.specialty}</p>
+        <h3 className="text-md font-bold text-gray-800">{doctor.fullName}</h3>
+        <p className="text-xs text-blue-500">{doctor.qualification[0]}</p>
       </div>
 
       {/* Button */}
       <div className="mt-3 border-t border-gray-100 px-4 py-3">
         <Link
-          href={doctor.href}
+          href={`/doctors/${doctor.slug}`}
           className="block text-center text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors duration-200"
         >
           Xem chi tiết
@@ -47,7 +46,7 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
   );
 }
 
-export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
+export default function DoctorCarousel({ doctors }: { doctors: DoctorApi[] }) {
   const totalPages = Math.ceil(doctors.length / ITEMS_PER_VIEW);
   const [currentPage, setCurrentPage] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);

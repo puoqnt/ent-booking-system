@@ -1,9 +1,14 @@
 import { z } from "zod";
 
 export const registerDto = z.object({
-  email: z.string().email(),
-  username: z.string().min(3, "Username must be at least 3 characters long"),
-  password: z.string().min(6, "Password must be at least 6 characters long"),
+  email: z.string().email("Email không hợp lệ"),
+  password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự"),
+  fullName: z.string().min(1, "Họ tên không được để trống"),
+  phone: z.string().min(9, "Số điện thoại không hợp lệ"),
+  gender: z.enum(["male", "female", "other"], {
+    message: "Giới tính không hợp lệ",
+  }),
+  dateOfBirth: z.coerce.date({ message: "Ngày sinh không hợp lệ" }),
 });
 
 export const loginDto = z.object({

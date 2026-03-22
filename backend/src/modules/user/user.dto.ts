@@ -12,12 +12,11 @@ export const filterUserDto = z.object({
     .transform((val) =>
       val === "true" ? true : val === "false" ? false : undefined,
     ),
-  search: z.string().optional(), // tìm theo email hoặc username
+  search: z.string().optional(), // tìm theo email
 });
 
 // Admin cập nhật user
 export const updateUserDto = z.object({
-  username: z.string().min(3, "Username phải có ít nhất 3 ký tự").optional(),
   email: z.string().email("Email không hợp lệ").optional(),
   roleId: z
     .number()
@@ -33,9 +32,7 @@ export const adminResetPasswordDto = z.object({
 });
 
 // User tự cập nhật thông tin tài khoản của mình
-export const updateMyProfileDto = z.object({
-  username: z.string().min(3, "Username phải có ít nhất 3 ký tự").optional(),
-});
+export const updateMyProfileDto = z.object({});
 
 // User tự đổi mật khẩu
 export const changePasswordDto = z.object({

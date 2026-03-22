@@ -37,7 +37,6 @@ export const doctorService = {
       orderBy: { fullName: "asc" },
     });
 
-    // Trả về thẳng danh sách 1-2 bác sĩ kèm số năm kinh nghiệm
     return doctors.map((doc) => ({
       ...doc,
       experienceYears: doc.practiceStartDate
@@ -62,7 +61,6 @@ export const doctorService = {
     };
   },
 
-  // Tạo mới hồ sơ bác sĩ (Không cấp tài khoản đăng nhập)
   create: async (data: CreateDoctorDto) => {
     // 1. Kiểm tra chứng chỉ hành nghề không được trùng
     if (data.licenseNumber) {
@@ -106,7 +104,6 @@ export const doctorService = {
         throw new Error("Số chứng chỉ hành nghề đã được sử dụng");
     }
 
-    // 2. Update an toàn
     const { practiceStartDate, userId, ...rest } = data;
 
     return await prisma.doctor.update({
@@ -124,7 +121,7 @@ export const doctorService = {
   softDelete: async (id: string) => {
     return await prisma.doctor.update({
       where: { id },
-      data: { deletedAt: new Date() }, // Cập nhật deletedAt thay vì xóa vĩnh viễn
+      data: { deletedAt: new Date() },
     });
   },
 };

@@ -17,6 +17,12 @@
 - **Khôi phục mật khẩu:** Quản lý vòng đời token (`expiresAt`, trạng thái `used`)
 - **Xác minh tài khoản:** Kiểm tra trạng thái `isVerified`
 
+**Danh sách API (CRUD):**
+- `POST /api/auth/register`: Đăng ký tài khoản bệnh nhân.
+- `POST /api/auth/login`: Đăng nhập & lấy JWT Token.
+- `POST /api/auth/logout`: Đăng xuất (thu hồi Refresh Token).
+- `GET /api/auth/me`: Lấy thông tin tài khoản đang đăng nhập.
+
 ---
 
 ### 2. Module `user` — Quản trị Hệ thống Tài khoản & Phân quyền
@@ -28,6 +34,17 @@
 - **Liên kết Định danh:** Một `User` có thể đóng vai `Patient`, `Doctor` HOẶC `Staff` (1-1 relationship)
 - **Trạng thái tài khoản:** `isActive`, soft delete (`deletedAt`), ghi nhận `lastLoginAt`
 
+**Danh sách API (CRUD):**
+- `GET /api/users`: [Admin] Liệt kê danh sách người dùng (filter theo role, status).
+- `GET /api/users/:id`: [Admin] Chi tiết người dùng.
+- `PATCH /api/users/:id`: [Admin] Cập nhật thông tin (role, status).
+- `DELETE /api/users/:id`: [Admin] Xóa mềm tài khoản.
+- `PATCH /api/users/:id/reset-password`: [Admin] Reset mật khẩu trực tiếp.
+- `GET /api/users/profile/me`: [User] Xem profile cá nhân.
+- `PATCH /api/users/profile/me`: [User] Cập nhật profile cá nhân.
+- `GET /api/users/roles`: [Admin] Lấy danh sách các vai trò (roles).
+- `PATCH /api/users/change-password`: [User] Tự đổi mật khẩu.
+
 ---
 
 ### 3. Module `staff` — Quản trị Nhân sự & Giám sát Hệ thống
@@ -37,6 +54,13 @@
 **Chức năng:**
 - **Hồ sơ nhân viên:** Quản lý Lễ tân, Dược sĩ, Quản lý (họ tên, SĐT, ảnh đại diện)
 - **Truy vết thao tác (Audit):** Đọc `AuditLog` để biết `userId` đã thực hiện `action` gì, sửa bảng nào (`tableName`), xem `oldValues` / `newValues`
+
+**Danh sách API (CRUD):**
+- `POST /api/staff`: [Admin] Tạo mới hồ sơ nhân viên & cấp tài khoản.
+- `GET /api/staff`: [Admin] Danh sách nhân sự.
+- `GET /api/staff/:id`: [Admin] Chi tiết nhân sự.
+- `PATCH /api/staff/:id`: [Admin] Cập nhật thông tin nhân sự.
+- `PATCH /api/staff/profile/me`: [Staff] Nhân viên tự cập nhật profile.
 
 ---
 
@@ -49,6 +73,13 @@
 - **Xử lý chuyên môn:** Lưu `licenseNumber`, dùng `practiceStartDate` để tự tính số năm kinh nghiệm
 - **Trạng thái làm việc:** Cờ `isAcceptingPatients` — nếu `false`, bệnh nhân không được đặt lịch
 
+**Danh sách API (CRUD):**
+- `GET /api/doctors`: Lấy danh sách bác sĩ công khai.
+- `GET /api/doctors/:slug`: Chi tiết bác sĩ theo slug (SEO).
+- `POST /api/doctors`: [Admin] Thêm bác sĩ mới.
+- `PATCH /api/doctors/:id`: [Admin] Cập nhật thông tin bác sĩ.
+- `DELETE /api/doctors/:id`: [Admin] Xóa mềm bác sĩ.
+
 ---
 
 ### 5. Module `patient` — Hồ sơ Bệnh nhân & Y tế cơ bản
@@ -60,6 +91,14 @@
 - **Bệnh nhân vãng lai:** `userId` được phép `null` — nhân viên có thể tạo hồ sơ cho người chưa đăng ký tài khoản
 - **Bảo hiểm y tế:** `insuranceNumber`, `insuranceProvider`, `healthNotes`
 
+**Danh sách API (CRUD):**
+- `POST /api/patients`: Tạo mới hồ sơ bệnh nhân.
+- `GET /api/patients/search`: Tìm bệnh nhân theo số điện thoại (trả về danh sách).
+- `GET /api/patients`: [Admin] Danh sách bệnh nhân.
+- `GET /api/patients/:id`: Chi tiết hồ sơ bệnh nhân (kèm lịch sử khám).
+- `PATCH /api/patients/:id`: Cập nhật hồ sơ bệnh nhân.
+- `DELETE /api/patients/:id`: [Admin] Xóa mềm hồ sơ bệnh nhân.
+
 ---
 
 ### 6. Module `schedule` — Thuật toán Xếp lịch & Khung giờ
@@ -70,6 +109,15 @@
 - **Lịch lặp lại:** Lịch trực cố định hàng tuần (`dayOfWeek`, `session`)
 - **Ngoại lệ:** Ngày nghỉ phép / làm thêm (`exceptionDate`, `isAvailable`, `reason`)
 - **Sinh ca khám:** Từ 2 bảng trên sinh ra `TimeSlot` với `startTime`, `endTime`, `maxPatients`, `bookedCount`, `status` (`available`/`booked`/`blocked`)
+
+**Danh sách API (CRUD):**
+- `GET /api/schedules/recurring`: Lấy lịch trực cố định của bác sĩ.
+- `POST /api/schedules/recurring`: Thiết lập lịch trực cố định.
+- `PATCH /api/schedules/recurring/:id`: Sửa lịch trực cố định.
+- `DELETE /api/schedules/recurring/:id`: Xóa lịch trực cố định.
+- `GET /api/schedules/exceptions`: Danh sách các ngày nghỉ/làm thêm.
+- `POST /api/schedules/exceptions`: Thêm ngày nghỉ/làm thêm.
+- `DELETE /api/schedules/exceptions/:id`: Hủy ngày ngoại lệ.
 
 ---
 
@@ -83,6 +131,17 @@
 - **Tracking thời gian thực:** `checkedInAt`, `actualStartTime`, `actualEndTime`
 - **Xử lý hủy:** `cancellationReason`, `noShowReason`, `cancelledBy`
 
+**Danh sách API (CRUD):**
+- `POST /api/appointments`: Đặt lịch khám mới (hỗ trợ cả Guest & User).
+- `GET /api/appointments/search`: [Admin] Tìm lịch khám theo SĐT/Ngày/Trạng thái.
+- `GET /api/appointments/:id`: Chi tiết ca khám.
+- `GET /api/appointments/my`: [Patient] Xem danh sách lịch đã đặt.
+- `GET /api/appointments/stats/today`: [Staff] Thống kê nhanh tình hình khám hôm nay.
+- `PATCH /api/appointments/:id/check-in`: [Admin] Xác nhận bệnh nhân đã đến.
+- `PATCH /api/appointments/:id/start`: [Nurse] Bắt đầu ca khám.
+- `PATCH /api/appointments/:id/complete`: [Nurse] Hoàn thành ca khám.
+- `PATCH /api/appointments/:id/cancel`: Hủy ca khám (nhả slot tự động).
+
 ---
 
 ### 8. Module `medical-record` — Bệnh án Điện tử & Nghiệp vụ Dược
@@ -93,6 +152,13 @@
 - **Chẩn đoán:** `diagnosis`, `icd10Code`, `treatmentPlan`, `vitalSigns` (JSON linh hoạt)
 - **Kết quả cận lâm sàng:** `labResults`, `attachments` (ảnh X-quang, MRI...)
 - **Cấp phát thuốc:** `prescription` từ bác sĩ → Dược sĩ xác nhận: `isDispensed`, `dispensedById`, `dispensedAt`
+
+**Danh sách API (CRUD):**
+- `POST /api/medical-records`: [Nurse] Tạo bệnh án & đơn thuốc (sau khi khám xong).
+- `GET /api/medical-records`: [Admin] Danh sách bệnh án kèm bộ lọc.
+- `GET /api/medical-records/:recordCode`: Tra cứu bệnh án theo mã (dùng tại quầy thuốc).
+- `GET /api/medical-records/patient/:patientId`: Lịch sử bệnh án của 1 bệnh nhân.
+- `PATCH /api/medical-records/:id/dispense`: [Admin] Xác nhận đã cấp phát thuốc.
 
 ---
 
@@ -105,7 +171,31 @@
 - **Nhắc lịch (Cronjob):** Tự động gửi SMS/Email/Push trước giờ khám (`scheduledAt`), ghi lỗi (`attempts`, `errorMessage`)
 - **Log Email:** Tracking toàn bộ lịch sử gửi, `openedAt`, `clickedAt`
 
+**Danh sách API (CRUD):**
+- `GET /api/notifications`: Danh sách thông báo cá nhân (có phân trang).
+- `GET /api/notifications/unread-count`: Số lượng thông báo chưa đọc.
+- `PATCH /api/notifications/:id/read`: Đánh dấu đã đọc 1 thông báo.
+- `PATCH /api/notifications/read-all`: Đánh dấu đã đọc tất cả.
+
 ---
+ 
+### 10. Module `timeslot` — Quản lý Khung giờ khám thực tế
+
+**Bảng quản lý:** `TimeSlot`
+
+**Chức năng:**
+- **Đơn vị vận hành:** Là thực thể cuối cùng để bệnh nhân chọn khi đặt lịch.
+- **Trạng thái:** `available` (trống), `booked` (đã đầy), `blocked` (tạm khóa).
+- **Giới hạn:** Mỗi slot có `maxPatients` (mặc định 1) và `bookedCount` để kiểm soát số lượng.
+
+**Danh sách API (CRUD):**
+- `POST /api/timeslots/generate`: [Admin] Tự động sinh hàng loạt TimeSlot từ lịch định kỳ và ngoại lệ.
+- `GET /api/timeslots`: Lấy danh sách khung giờ (filter theo bác sĩ, ngày, trạng thái).
+- `PATCH /api/timeslots/:id`: [Admin] Cập nhật trạng thái slot hoặc ghi chú/giới hạn.
+- `DELETE /api/timeslots/:id`: [Admin] Xóa khung giờ (chỉ khi chưa có người đặt).
+
+---
+
 
 ## Phần 2: Vòng đời Schedule → TimeSlot → Appointment
 

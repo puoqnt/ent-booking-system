@@ -1,23 +1,32 @@
 import React from "react";
-import { CheckCircle2, CalendarDays, UserSquare2, PhoneCall } from "lucide-react";
+import {
+  CheckCircle2,
+  CalendarDays,
+  UserSquare2,
+  PhoneCall,
+} from "lucide-react";
 import Link from "next/link";
 import { ROUTES } from "@/routes/nav.routes";
+import { textInfo } from "@/constants/text-info";
 
 const steps = [
   {
     icon: <UserSquare2 className="w-8 h-8 text-blue-500" />,
     title: "Bước 1: Đăng nhập / Đăng ký",
-    description: "Tạo tài khoản hoặc đăng nhập để quản lý hồ sơ và lịch hẹn của bạn dễ dàng hơn.",
+    description:
+      "Tạo tài khoản hoặc đăng nhập để quản lý hồ sơ và lịch hẹn của bạn dễ dàng hơn.",
   },
   {
     icon: <CalendarDays className="w-8 h-8 text-blue-500" />,
     title: "Bước 2: Chọn bác sĩ & thời gian",
-    description: "Lựa chọn bác sĩ chuyên khoa phù hợp và khung giờ trống mong muốn.",
+    description:
+      "Lựa chọn bác sĩ chuyên khoa phù hợp và khung giờ trống mong muốn.",
   },
   {
     icon: <CheckCircle2 className="w-8 h-8 text-blue-500" />,
     title: "Bước 3: Xác nhận & Nhận mã",
-    description: "Nhận mã xác nhận qua email/tin nhắn. Vui lòng đến trước 15 phút để hoàn tất thủ tục.",
+    description:
+      "Nhận mã xác nhận qua email/tin nhắn. Vui lòng đến trước 15 phút để hoàn tất thủ tục.",
   },
 ];
 
@@ -31,7 +40,8 @@ export default function HowToBookPage() {
             Hướng Dẫn Đặt Lịch Khám
           </h1>
           <p className="text-blue-100 max-w-2xl mx-auto text-lg">
-            Quy trình đặt lịch nhanh chóng, tiện lợi, giúp bạn chủ động thời gian khi đến khám tại Bệnh viện Tai Mũi Họng.
+            Quy trình đặt lịch nhanh chóng, tiện lợi, giúp bạn chủ động thời
+            gian khi đến khám tại Bệnh viện Tai Mũi Họng.
           </p>
         </div>
       </div>
@@ -66,8 +76,12 @@ export default function HowToBookPage() {
             <div className="flex items-center gap-4 bg-gray-50 px-6 py-4 rounded-xl flex-1 justify-center">
               <PhoneCall className="w-10 h-10 text-red-500" />
               <div>
-                <p className="text-sm text-gray-500 font-medium uppercase tracking-wider">Tổng đài CSKH</p>
-                <p className="text-2xl font-bold text-gray-800">1900 561 500</p>
+                <p className="text-sm text-gray-500 font-medium uppercase tracking-wider">
+                  Tổng đài CSKH
+                </p>
+                <p className="text-2xl font-bold text-gray-800">
+                  {textInfo.hotline}
+                </p>
               </div>
             </div>
           </div>

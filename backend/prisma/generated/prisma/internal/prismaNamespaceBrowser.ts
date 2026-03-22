@@ -431,7 +431,6 @@ export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[k
 
 export const UserScalarFieldEnum = {
   id: 'id',
-  username: 'username',
   password: 'password',
   email: 'email',
   roleId: 'roleId',

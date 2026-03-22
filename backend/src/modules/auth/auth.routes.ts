@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { register, login } from "./auth.controller";
+import { register, login, logout, getMe } from "./auth.controller";
+import { authMiddleware } from "../../common/middlewares/auth.middleware";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import { registerDto, loginDto } from "./auth.dto";
 
@@ -60,5 +61,48 @@ authRouter.post("/register", validateData(registerDto), register);
  *       401: { description: Sai email hoặc mật khẩu }
  */
 authRouter.post("/login", validateData(loginDto), login);
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Đăng xuất và thu hồi Refresh Token
+ *     description: |
+ *       Thu hồi Refresh Token trong Database (đánh dấu `revoked = true`).
+ *       Luôn trả về 200 OK để frontend có thể tiến hành xóa state cục bộ.
+ *       Idempotent — gọi nhiều lần không gây lỗi.
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *                 description: Refresh Token cần thu hồi (có thể bỏ trống)
+ *     responses:
+ *       200:
+ *         description: Đăng xuất thành công
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message: { type: string, example: "Đăng xuất thành công" }
+ */
+authRouter.post("/logout", logout);
+
+/**
+ * @swagger
+ * /api/auth/me:
+ *   get:
+ *     tags: [Auth]
+ *     summary: Lấy thông tin người dùng hiện tại
+ *     responses:
+ *       200: { description: Lấy thông tin thành công }
+ *       401: { description: Chưa xác thực }
+ */
+authRouter.get("/me", authMiddleware, getMe);
 
 export default authRouter;
