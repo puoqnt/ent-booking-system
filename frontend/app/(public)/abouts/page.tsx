@@ -1,36 +1,47 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SPECIALTIES } from "@/types/specialty";
+import { ChevronRight } from "lucide-react";
 import { STATS, CORE_VALUES } from "@/types/about";
 import { ROUTES } from "@/routes/nav.routes";
 
-// ─── 1. Hero ──────────────────────────────────────────────────────────────────
+// ─── 1. Hero
 function HeroSection() {
   return (
-    <div className="relative w-full h-56 bg-linear-to-r from-blue-900 to-cyan-700 flex flex-col items-center justify-center text-white overflow-hidden">
-      <div className="absolute -top-10 -left-10 w-48 h-48 rounded-full bg-white/10" />
-      <div className="absolute -bottom-12 -right-8 w-64 h-64 rounded-full bg-white/10" />
-      <h1 className="text-4xl font-bold tracking-wide z-10">Giới thiệu</h1>
-      <div className="flex items-center gap-2 mt-3 text-sm z-10 text-white/80">
-        <Link href={ROUTES.HOME} className="hover:text-white transition-colors">
-          Trang chủ
-        </Link>
-        <span>/</span>
-        <span className="text-white font-medium">Giới thiệu</span>
+    <div className="relative bg-white border-b border-slate-200 pt-20 pb-24 overflow-hidden">
+      {/*  Background   */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
+
+      <div className="container relative mx-auto px-4 text-center z-10 max-w-3xl flex flex-col items-center">
+        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6 text-slate-800">
+          Giới thiệu{" "}
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-sky-500">
+            Trung tâm
+          </span>
+        </h1>
+        <div className="flex items-center gap-2 text-[13px] font-medium text-slate-500">
+          <Link
+            href={ROUTES.HOME}
+            className="hover:text-blue-600 transition-colors"
+          >
+            Trang chủ
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <span className="text-blue-600">Về chúng tôi</span>
+        </div>
       </div>
     </div>
   );
 }
 
-// ─── 2. Introduction ──────────────────────────────────────────────────────────
+// ─── 2. Introduction
 function IntroSection() {
   return (
     <section className="max-w-6xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
       {/* Image */}
-      <div className="relative h-80 rounded-2xl overflow-hidden shadow-xl">
+      <div className="relative h-80 rounded-2xl overflow-hidden shadow-xl border border-slate-100">
         <Image
-          src="https://picsum.photos/seed/ent-hospital/800/600"
-          alt="Bệnh viện Tai Mũi Họng Trung Ương"
+          src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=800&auto=format&fit=crop"
+          alt="Phòng khám Tai Mũi Họng Chuyên Sâu"
           fill
           className="object-cover"
           priority
@@ -42,32 +53,36 @@ function IntroSection() {
         <p className="text-blue-600 font-semibold uppercase tracking-widest text-sm">
           Về chúng tôi
         </p>
-        <h2 className="text-3xl font-bold text-gray-800 leading-snug">
-          Bệnh viện Tai Mũi Họng Trung Ương
+        <h2 className="text-3xl font-bold text-slate-800 leading-snug">
+          Phòng khám Chuyên khoa <br className="hidden lg:block" />
+          Tai Mũi Họng
         </h2>
-        <p className="text-gray-600 leading-relaxed">
-          Được thành lập năm 1969, Bệnh viện Tai Mũi Họng Trung Ương là cơ sở y
-          tế chuyên khoa hàng đầu Việt Nam trong lĩnh vực Tai – Mũi – Họng. Bệnh
-          viện là đơn vị đầu ngành trong đào tạo, nghiên cứu khoa học và ứng
-          dụng kỹ thuật điều trị chuyên sâu về tai mũi họng và đầu cổ.
+        <p className="text-slate-600 leading-relaxed">
+          Tọa lạc tại khu vực Trâu Quỳ, Gia Lâm,{" "}
+          <strong>Phòng khám Tai Mũi Họng ENT</strong> ra đời với tâm huyết mang
+          đến một tiêu chuẩn chăm sóc sức khỏe hoàn toàn mới:{" "}
+          <em>Riêng tư, Tiện nghi và Chuyên sâu</em>. Chúng tôi vượt qua mô hình
+          khám chữa bệnh truyền thống để hướng tới một trải nghiệm y tế cao cấp
+          thực thụ.
         </p>
-        <p className="text-gray-600 leading-relaxed">
-          <span className="font-semibold text-gray-700">Sứ mệnh:</span> Cung cấp
-          dịch vụ khám, chữa bệnh Tai Mũi Họng chất lượng cao — từ viêm tai,
-          viêm xoang, viêm họng đến các phẫu thuật nội soi phức tạp vùng đầu cổ
-          — với tinh thần tận tâm và chuyên nghiệp.
+        <p className="text-slate-600 leading-relaxed">
+          <span className="font-semibold text-slate-700">Giá trị cốt lõi:</span>{" "}
+          Với sự dẫn dắt của Chuyên gia đầu ngành, hệ thống máy nội soi hiện đại
+          và đặc biệt là quy trình đặt lịch trực tuyến thông minh, chúng tôi cam
+          kết chẩn đoán chính xác tuyệt đối và tiết kiệm tối đa thời gian vàng
+          ngọc của bệnh nhân.
         </p>
-        <p className="text-gray-600 leading-relaxed">
-          <span className="font-semibold text-gray-700">Tầm nhìn:</span> Trở
-          thành trung tâm chuyên khoa Tai Mũi Họng xuất sắc của khu vực, chuẩn
-          hoá quy trình khám chữa bệnh theo tiêu chuẩn quốc tế vào năm 2030.
+        <p className="text-slate-600 leading-relaxed text-[15px] italic">
+          &quot;Người bệnh chưa bao giờ thích việc đến gặp bác sĩ, nhưng chúng
+          tôi sẽ làm cho quá trình đó trở nên nhẹ nhàng, thoải mái và chuyên
+          nghiệp nhất có thể.&quot;
         </p>
       </div>
     </section>
   );
 }
 
-// ─── 3. Stats ─────────────────────────────────────────────────────────────────
+// ─── 3. Stats
 function StatsSection() {
   return (
     <section className="bg-blue-50 py-12">
@@ -102,7 +117,7 @@ function StatsSection() {
   );
 }
 
-// ─── 4. Core Values ───────────────────────────────────────────────────────────
+// ─── 4. Core Values
 function CoreValuesSection() {
   return (
     <section className="max-w-6xl mx-auto px-6 py-16">

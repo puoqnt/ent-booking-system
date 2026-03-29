@@ -32,5 +32,8 @@ model User {
   notifications Notification[]
   auditLogs     AuditLog[]
 
+  // Appointments do User này lên lịch (Bao gồm đặt hộ)
+  bookedAppointments Appointment[] @relation("BookingUser")
+
   @@map("users")
 }

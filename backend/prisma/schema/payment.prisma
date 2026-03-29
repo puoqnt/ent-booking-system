@@ -17,13 +17,13 @@ model Payment {
   paymentUrl       String? // Link thanh toán gửi cho bệnh nhân
 
   // Thời hạn thanh toán
-  expiredAt DateTime? 
+  expiredAt DateTime?
 
   // Hoàn tiền
   refundedAt   DateTime?
   refundedById String?   @db.Uuid
   refundReason String?
-  refundAmount Int? 
+  refundAmount Int?
 
   // Thu thủ công 
   receivedById  String?   @db.Uuid // lễ tân thu tiền mặt

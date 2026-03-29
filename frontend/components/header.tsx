@@ -267,7 +267,7 @@ const Headers = () => {
                           className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"
                         >
                           <Calendar size={16} className="text-gray-400" />
-                          <span className="font-medium">Lịch sử khám</span>
+                          <span className="font-medium">Lịch sử đặt khám</span>
                         </Link>
                         <Link
                           href={ROUTES.RESULTS}

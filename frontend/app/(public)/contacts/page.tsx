@@ -7,17 +7,19 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
       {/* Cố định Header Banner siêu mượt */}
-      <div className="bg-linear-to-r from-sky-900 to-blue-800 text-white relative overflow-hidden pt-20 pb-32">
-        {/* Background Decoration */}
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-white opacity-5 blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-sky-400 opacity-10 blur-2xl"></div>
+      <div className="relative bg-white border-b border-slate-200 overflow-hidden pt-20 pb-36">
+        {/*  Background  */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
 
-        <div className="container lg:max-w-6xl mx-auto px-4 relative z-10 text-center">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-            Liên hệ với chúng tôi
+        <div className="container lg:max-w-6xl mx-auto px-4 relative z-10 text-center flex flex-col items-center">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-800">
+            Liên hệ với{" "}
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-sky-500">
+              chúng tôi
+            </span>
           </h1>
-          <p className="text-sky-100 text-lg md:text-xl max-w-2xl mx-auto">
-            Luôn luôn sẵn sàng lắng nghe và giải đáp mọi thắc mắc của bạn.
+          <p className="text-slate-500 text-lg max-w-2xl mx-auto font-medium">
+            Luôn luôn sẵn sàng lắng nghe và hỗ trợ bệnh nhân mọi lúc mọi nơi.
           </p>
         </div>
       </div>

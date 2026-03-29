@@ -1,7 +1,7 @@
 # ENT Booking System — Business Logic Documentation
 
 > Tài liệu này mô tả toàn bộ nghiệp vụ hệ thống đặt lịch phòng khám.
-> Cập nhật lần cuối: 2026-03-12
+> Cập nhật lần cuối: 2026-03-25
 
 ---
 
@@ -90,6 +90,7 @@
 - **Nhân khẩu học:** `dateOfBirth`, địa chỉ, `fullName`, `gender`
 - **Bệnh nhân vãng lai:** `userId` được phép `null` — nhân viên có thể tạo hồ sơ cho người chưa đăng ký tài khoản
 - **Bảo hiểm y tế:** `insuranceNumber`, `insuranceProvider`, `healthNotes`
+- **Mã bệnh nhân:** `patientCode` là **bắt buộc** (non-nullable `String @unique`) — phải được sinh tự động trước khi INSERT. Có index trên `phone` để tối ưu tra cứu.
 
 **Danh sách API (CRUD):**
 - `POST /api/patients`: Tạo mới hồ sơ bệnh nhân.
@@ -127,9 +128,10 @@
 
 **Chức năng:**
 - **State Machine:** `pending → confirmed → checked_in → in_progress → completed` (hoặc `cancelled`, `no_show`)
-- **Dữ liệu đầu vào:** `symptoms`, `patientNotes`, `confirmationCode`
+- **Dữ liệu đầu vào:** `symptoms` (triệu chứng bệnh nhân cung cấp lúc đặt lịch)
 - **Tracking thời gian thực:** `checkedInAt`, `actualStartTime`, `actualEndTime`
 - **Xử lý hủy:** `cancellationReason`, `noShowReason`, `cancelledBy`
+- **Không lưu:** `doctorId` (bác sĩ được lấy qua `TimeSlot → DoctorRecurringSchedule`), `confirmationCode` (đã bỏ), `patientNotes` / ghi chú bác sĩ trực tiếp trên Appointment (đưa vào `MedicalRecord`)
 
 **Danh sách API (CRUD):**
 - `POST /api/appointments`: Đặt lịch khám mới (hỗ trợ cả Guest & User).
@@ -207,9 +209,12 @@ Giai đoạn 1 — Thiết lập lịch
   + DoctorWorkDayException (nghỉ/OT đột xuất)
           ↓ Cronjob tự động sinh
   TimeSlot (status: available, startTime, endTime, maxPatients, bookedCount=0)
+  TimeSlot liên kết với DoctorRecurringSchedule.doctorId → biết bác sĩ trực
 
 Giai đoạn 2 — Bệnh nhân đặt lịch
   Patient chọn TimeSlot available → Appointment (status: pending)
+  Body gửi: { timeSlotId, symptoms?, patientId? (nếu đăng nhập) | patientInfo (nếu guest) }
+  KHÔNG gửi doctorId (backend lấy qua TimeSlot → DoctorRecurringSchedule)
   TimeSlot.bookedCount++
   Nếu bookedCount == maxPatients → TimeSlot.status = "booked" (khóa)
 
@@ -217,12 +222,13 @@ Giai đoạn 3 — Lễ tân xử lý
   pending → confirmed (lưu confirmedBy, confirmedAt)
   AppointmentReminder gửi nhắc lịch qua SMS/Email (scheduledAt)
   Bệnh nhân đến quầy → checked_in (lưu checkedInAt)
+  Lễ tân tìm bằng số điện thoại, đối chiếu tên / ngày sinh
 
 Giai đoạn 4 — Bác sĩ khám
-  checked_in → in_progress (lưu actualStartTime, bác sĩ ghi doctorNotes)
+  checked_in → in_progress (lưu actualStartTime)
   Khám xong → completed (lưu actualEndTime)
   → Tự động sinh MedicalRecord (@unique với appointmentId)
-  → Bác sĩ nhập diagnosis, icd10Code, prescription
+  → Nhập diagnosis, icd10Code, prescription vào MedicalRecord
   → Dược sĩ xác nhận phát thuốc (isDispensed, dispensedById, dispensedAt)
 
 Giai đoạn 5 — Ngoại lệ
@@ -249,49 +255,58 @@ pending → confirmed → checked_in → in_progress → completed
 | `cancelledBy` lưu lại | Phân biệt: bệnh nhân tự hủy vs phòng khám hủy |
 | `noShowReason` | Nền tảng cho tính năng xếp hạng độ tin cậy về sau |
 | `actualStartTime` / `actualEndTime` | Phân biệt giờ dự kiến (TimeSlot) vs giờ thực tế → KPI |
+| Không có `doctorId` trực tiếp | Bác sĩ truy xuất qua `Appointment → TimeSlot → DoctorRecurringSchedule` |
 
 ---
 
-## Phần 3: Luồng Booking Chi tiết
+## Phần 3: Đặc tả Luồng Đặt Lịch Khám
+
+> **Nguyên tắc cốt lõi:**
+> - Appointment KHÔNG lưu `doctorId` trực tiếp. Backend truy xuất bác sĩ qua chuỗi: `Appointment → TimeSlot → DoctorRecurringSchedule.doctorId`.
+> - Appointment KHÔNG có `confirmationCode` hay `patientNotes` / `doctorNotes`. Ghi chú y tế thuộc về `MedicalRecord`.
+> - Booking form frontend chỉ pre-fill từ profile user, KHÔNG ghi ngược kết quả booking vào profile.
+
+---
 
 ### Luồng 1: User Booking (Bệnh nhân đã đăng nhập)
 
-Request có JWT Token trong header.
+Request có JWT Token trong Cookie (httpOnly).
 
 ```
-Bước 1: auth.middleware.ts verify JWT → trích xuất userId → gắn vào req.user.id
-Bước 2: Truy vấn Patient WHERE userId = req.user.id → lấy patient.id (UUID)
-Bước 3: Tạo Appointment { patientId, doctorId, timeSlotId, symptoms, status: "pending" }
+Bước 1: auth.middleware.ts verify JWT → trích xuất userId → gắn vào req.user
+Bước 2: Backend tự resolve patientId từ Patient WHERE userId = req.user.userId
+Bước 3: Tạo Appointment { patientId, timeSlotId, symptoms?, status: "pending" }
+Bước 4: TimeSlot.bookedCount++ (trong cùng prisma.$transaction)
+        Nếu bookedCount == maxPatients → TimeSlot.status = "booked"
 ```
 
-**Payload từ Frontend (gọn nhẹ):**
+**Payload từ Frontend (gọn nhẹ — không cần doctorId):**
 ```json
 {
   "timeSlotId": "uuid-cua-khung-gio",
-  "doctorId": "uuid-cua-bac-si",
   "symptoms": "Đau đầu, chóng mặt 2 ngày nay"
 }
 ```
 
 ---
 
-### Luồng 2: Guest Booking (Khách vãng lai / Lễ tân tạo hộ)
+### Luồng 2: Guest Booking (Khách vãng lai chưa đăng nhập)
 
 Không có JWT Token.
 
 ```
-Bước 1: Validate toàn bộ thông tin cá nhân + thông tin đặt lịch
+Bước 1: Validate tất cả field trong body (không có token thì patientInfo bắt buộc)
 Bước 2: Tìm Patient WHERE phone = patientInfo.phone AND userId IS NULL
-        → Nếu có: dùng lại hồ sơ cũ (tránh rác DB)
-        → Nếu không: Tạo Patient mới với userId = null
-Bước 3: Tạo Appointment với patientId vừa có
+        → Nếu tìm thấy: dùng lại hồ sơ (tránh tạo rác DB)
+        → Nếu không: sinh patientCode → Tạo Patient mới với userId = null
+Bước 3: Tạo Appointment { patientId, timeSlotId, symptoms?, status: "pending" }
+Bước 4: TimeSlot.bookedCount++ (cùng transaction)
 ```
 
 **Payload từ Frontend (đầy đủ thông tin cá nhân):**
 ```json
 {
   "timeSlotId": "uuid-cua-khung-gio",
-  "doctorId": "uuid-cua-bac-si",
   "symptoms": "Đau đầu, chóng mặt 2 ngày nay",
   "patientInfo": {
     "fullName": "Nguyễn Văn Khách",
@@ -469,11 +484,11 @@ Sau khi đối chiếu và thu tiền, Admin bấm "Xác nhận phát thuốc".
 
 ## Phần 7: Quy trình Vận hành Tiếp nhận (Check-in) & Khám bệnh
 
-> 💡 **Triết lý vận hành:** Ngoài quầy (Lễ tân) dùng **Số điện thoại** để giao tiếp tự nhiên → Trong phòng (Y tá) dùng **Mã ca khám** (`confirmationCode`) để thao tác máy tính cực nhanh.
+> 💡 **Triết lý vận hành:** Ngoài quầy (Lễ tân) dùng **Số điện thoại** để giao tiếp tự nhiên → Trong phòng (Y tá) dùng **Mã lịch hẹn** (`appointmentCode`) để thao tác máy tính cực nhanh.
 
 ### 1. Đặc thù định danh: Số điện thoại KHÔNG Unique
 Trong y tế, việc người nhà dùng chung số điện thoại (VD: mẹ đặt cho con) là cực kỳ phổ biến. Do đó:
-- Hệ thống cho phép nhiều hồ sơ `Patient` dùng chung một số `phone`.
+- Hệ thống cho phép nhiều hồ sơ `Patient` dùng chung một số `phone`. Có `@@index([phone])` để query nhanh.
 - Lễ tân không dùng "Mã bệnh nhân" khô khan mà dùng Số điện thoại để bắt đầu hội thoại.
 
 ### 2. Luồng Tiếp nhận tại Quầy (Lễ tân)
@@ -500,31 +515,27 @@ Bệnh nhân đọc số điện thoại. Lễ tân gõ tìm kiếm.
 Nếu 1 số điện thoại trả về nhiều kết quả (VD: bà mẹ đặt cho 2 con):
 - Lễ tân đối chiếu `fullName` hoặc `dateOfBirth` trên màn hình: *"Dạ mình khám cho bé Nguyễn Văn A hay Nguyễn Văn B ạ?"*
 
-**Bước 3: Check-in & In phiếu**
+**Bước 3: Check-in**
 Lễ tân chọn đúng ca khám → Bấm xác nhận → Status chuyển sang `checked_in`.
-- Hệ thống in **"Phiếu tiếp nhận"** đưa cho bệnh nhân.
-- **Điểm quan trọng:** Trên phiếu này in to mã `confirmationCode` (hoặc QR/Barcode).
+- Hệ thống lưu `confirmedBy` (ID lễ tân), `confirmedAt`, `checkedInAt`.
 
 ### 3. Luồng Vận hành trong Phòng khám (Y tá/Bác sĩ)
 
-Khi bệnh nhân cầm phiếu bước vào phòng:
-- Y tá không cần hỏi lại tên hay SĐT. Chỉ cần gõ hoặc quét mã `confirmationCode` từ phiếu.
-- **Tốc độ:** Ca khám chính xác lập tức mở ra trên máy tính, không có sai sót hay nhầm lẫn hồ sơ.
+Khi bệnh nhân bước vào phòng:
+- Y tá tìm ca khám bằng `appointmentCode` (mã lịch hẹn — autogenerate lúc tạo Appointment, khác với `confirmationCode` đã bỏ).
+- Ca khám chính xác lập tức mở ra, không nhầm lẫn hồ sơ.
 
 ### 4. Quy tắc "Tạo Lịch Hẹn" để vận hành trơn tru
 
-Để việc tìm kiếm theo SĐT luôn hoạt động chính xác, hệ thống áp dụng quy tắc nghiêm ngặt khi tạo mới:
-
-1.  **Bệnh nhân đã có hồ sơ:** Hệ thống chỉ cần gắn `patientId` vào `Appointment`. Prisma sẽ tự động dò ra khi tìm theo SĐT.
-2.  **Khách mới / Vãng lai:** Lễ tân **bắt buộc phải tạo bản ghi `Patient` trước** (nhập `fullName`, `phone`, `dateOfBirth`, `userId` để null). Sau khi có `id` của Patient mới, hệ thống mới tiến hành tạo `Appointment`.
-    > 💡 **Kết luận:** Nhờ quan hệ `patient Patient @relation(...)`, chúng ta có cơ sở dữ liệu hoàn hảo để query lồng mà không cần thay đổi schema.
+1. **Bệnh nhân đã có hồ sơ:** Gắn `patientId` vào `Appointment`. Prisma query lồng qua `patient.phone` để tìm.
+2. **Khách mới / Vãng lai:** Sinh `patientCode` rồi tạo bản ghi `Patient` (userId = null) trước, sau đó tạo `Appointment`.
 
 ### 5. Lợi ích đạt được
 
 | Giai đoạn | Phương thức | Lợi ích |
 |---|---|---|
-| **Tại quầy** | Số điện thoại | Giao tiếp tự nhiên, thân thiện với khách hàng. |
-| **Trong phòng** | `confirmationCode` | Thao tác máy tính cực nhanh, chính xác 100%, không nhầm người. |
+| **Tại quầy** | Số điện thoại + `@@index([phone])` | Giao tiếp tự nhiên, query nhanh. |
+| **Trong phòng** | `appointmentCode` | Thao tác cực nhanh, chính xác 100%, không nhầm người. |
 | **Hệ thống** | Non-unique Phone | Hỗ trợ tốt trường hợp gia đình dùng chung số điện thoại. |
 
 ---
@@ -547,11 +558,11 @@ Trước khi bắt đầu làm việc, quản lý hệ thống cấp tài khoả
 3.  **Check-in:** Xác nhận đến. 
     - Hệ thống lưu ID lễ tân vào `confirmedBy`.
     - Ghi nhận `checkedInAt`, chuyển status thành `checked_in`.
-4.  **In phiếu:** In "Phiếu Tiếp Nhận" có mã `confirmationCode` đưa cho bệnh nhân.
+4.  **Xác nhận xong:** Y tá gọi bệnh nhân vào phòng khám bằng `appointmentCode`.
 
 ### Giai đoạn 3: Y tá hỗ trợ trong phòng khám (Vai trò: Nurse)
 **Quy trình 4 bước:**
-1.  **Gọi bệnh nhân:** Quét/Nhập mã `confirmationCode` trên phiếu để mở nhanh hồ sơ ca khám chính xác.
+1.  **Gọi bệnh nhân:** Nhập `appointmentCode` để mở nhanh hồ sơ ca khám chính xác.
 2.  **Bắt đầu khám:** Bấm bắt đầu → Status thành `in_progress`, lưu `actualStartTime`.
 3.  **Lập bệnh án:** Nhập `diagnosis`, `icd10Code`, `prescription` vào `MedicalRecord` mới theo phác đồ bác sĩ.
 4.  **Lưu vết & In đơn:** 
@@ -681,8 +692,8 @@ Do đó, các module cốt lõi cần được quy hoạch tổ chức và lập
 - **Vấn đề:** Đây là "trái tim" thao tác của hệ thống, nơi Lễ tân và Bệnh nhân tương tác hàng ngày.
 - **Dữ liệu:** Bảng `Appointment`.
 - **Core Logic:** 
-  - API Đặt lịch: Khớp nối `patientId` và `timeSlotId`. Tự động sinh mã `confirmationCode` (Mã in phiếu) và chuyển đổi trạng thái của `TimeSlot` sang `booked`.
-  - API Check-in: Dành cho Lễ tân, tìm lịch theo SĐT (dùng Prisma Relation Filtering lồng qua bảng Patient như trình bày ở Phần 7 & 9) và Confirm ca khám.
+  - API Đặt lịch: Khớp nối `patientId` và `timeSlotId`. Tự động sinh `appointmentCode` duy nhất. Tăng `bookedCount`, chuyển `TimeSlot` sang `booked` khi đầy.
+  - API Check-in: Lễ tân tìm lịch theo SĐT (Prisma Relation Filtering qua `patient.phone`) và Confirm ca khám.
 
 ---
 
@@ -713,20 +724,20 @@ Dưới đây là tài liệu tổng hợp toàn bộ các thay đổi, giải p
 export const createAppointmentDto = z.object({
   timeSlotId: z.string().uuid(),
   symptoms: z.string().optional(),
-  patientNotes: z.string().optional(),
-  
-  // Dành cho User/Lễ tân (Đã có hồ sơ)
-  patientId: z.string().uuid().optional(), 
-  
+  // LƯU Ý: KHÔNG có patientNotes, doctorId — loại bỏ hoàn toàn
+
+  // Dành cho User đã đăng nhập (backend tự resolve từ JWT)
+  // patientId không cần gửi từ frontend — backend lấy qua req.user.userId
+
   // Dành cho Guest (Chưa có hồ sơ)
   patientInfo: z.object({
     fullName: z.string(),
     phone: z.string(),
-    dateOfBirth: z.string(), // Hoặc z.date()
+    dateOfBirth: z.string(),
     gender: z.enum(["male", "female", "other"]).optional(),
   }).optional()
-}).refine(data => data.patientId || data.patientInfo, {
-  message: "Phải cung cấp patientId hoặc thông tin bệnh nhân (patientInfo)",
+}).refine(data => /* req.user tồn tại */ true || data.patientInfo, {
+  message: "Phải cung cấp thông tin bệnh nhân (patientInfo) nếu chưa đăng nhập",
 });
 ```
 
@@ -736,12 +747,12 @@ Tầng Service sử dụng `prisma.$transaction` để gom nhóm các thao tác,
 **Logic cốt lõi trong appointmentService.create:**
 1.  **Kiểm tra TimeSlot:** Đảm bảo status là `available` và `bookedCount < maxPatients`.
 2.  **Giải quyết định danh Patient:**
-    *   **Trường hợp Guest (Gửi patientInfo):** Gọi `prisma.patient.create` để tạo mới hồ sơ bệnh nhân. Lợi dụng việc trường phone của bảng Patient không bắt buộc unique (cho phép người nhà dùng chung SĐT). `userId` để null. Lấy id mới tạo làm `finalPatientId`.
-    *   **Trường hợp User (Gửi patientId):** Lấy trực tiếp ID này làm `finalPatientId`.
+    *   **Trường hợp User (có req.user):** Truy vấn `Patient WHERE userId = req.user.userId` → lấy `finalPatientId`.
+    *   **Trường hợp Guest (Gửi patientInfo):** Tìm Patient theo phone + userId IS NULL. Nếu không có → sinh `patientCode` → tạo Patient mới. Lấy id làm `finalPatientId`.
 3.  **Xử lý Logic Đặt lịch:**
-    *   Sinh mã `confirmationCode` ngẫu nhiên (VD: "ABC123") và kiểm tra đảm bảo tính duy nhất.
-    *   Tăng `bookedCount` của `TimeSlot` lên 1. Nếu chạm mốc `maxPatients`, chuyển trạng thái `TimeSlot` thành `booked`.
-    *   Khởi tạo bản ghi `Appointment` với `patientId` (final), `timeSlotId`, `doctorId` và trạng thái `pending`.
+    *   Sinh mã `appointmentCode` ngẫu nhiên duy nhất (VD: `APT-250325-X8K2`).
+    *   Tăng `bookedCount` của `TimeSlot` lên 1. Nếu chạm `maxPatients` → `TimeSlot.status = "booked"`.
+    *   Tạo `Appointment { patientId, timeSlotId, symptoms, appointmentCode, status: "pending" }` — **KHÔNG có `doctorId`**.
 
 ### 4. TÍCH HỢP LUỒNG ADMIN / LỄ TÂN (SEARCH & CHECK-IN)
 Lễ tân thao tác trực tiếp tại quầy, cần 2 API được bảo vệ nghiêm ngặt:
@@ -786,6 +797,6 @@ export default router;
 
 ---
 🎯 **TÓM TẮT WORKFLOW THỰC TẾ**
-*   **Guest (Khách vãng lai):** Khách lên web -> Bỏ qua đăng nhập -> Chọn giờ -> Điền thông tin (Tên, SĐT) -> Middleware cho qua -> Backend tự khởi tạo bảng Patient ẩn danh -> Trả về mã confirmationCode.
-*   **User (Người có tài khoản):** Khách đăng nhập -> Gọi API gửi kèm Token -> Middleware giải mã token -> Khách chọn hồ sơ của mình -> Backend lấy patientId có sẵn để tạo lịch -> Trả về mã confirmationCode.
-*   **Lễ tân (Khách đến quầy):** Lễ tân hỏi số điện thoại -> Tìm kiếm ra danh sách -> Bấm Check-in ca khớp tên -> Hệ thống lưu ID của Lễ tân vào `confirmedBy`, đổi trạng thái sang `checked_in` -> Bệnh nhân vào phòng chờ Y tá gọi tên.
+*   **Guest (Khách vãng lai):** Khách lên web → Bỏ qua đăng nhập → Chọn giờ → Điền thông tin (Tên, SĐT) → Middleware cho qua → Backend tạo Patient + Appointment → Trả về `appointmentCode`.
+*   **User (Người có tài khoản):** Đăng nhập → Form booking pre-fill từ profile → Chọn giờ → Gửi `{ timeSlotId, symptoms? }` → Backend resolve `patientId` từ JWT → Tạo Appointment → Trả về `appointmentCode`.
+*   **Lễ tân (Khách đến quầy):** Hỏi số điện thoại → Tìm kiếm qua `patient.phone` → Bấm Check-in ca khớp tên → Hệ thống lưu `confirmedBy`, đổi trạng thái `checked_in` → Y tá dùng `appointmentCode` gọi bệnh nhân.

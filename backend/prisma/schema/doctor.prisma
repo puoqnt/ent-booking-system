@@ -35,7 +35,6 @@ model Doctor {
   recurringSchedules DoctorRecurringSchedule[]
   workDayExceptions  DoctorWorkDayException[]
   timeSlots          TimeSlot[]
-  appointments       Appointment[]
 
   @@map("doctors")
 }

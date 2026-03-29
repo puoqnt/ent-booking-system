@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import instance from "@/config/axiosClient";
 import type { AuthUser } from "@/types/auth";
 
 export async function getSession(): Promise<AuthUser | null> {
@@ -7,17 +8,11 @@ export async function getSession(): Promise<AuthUser | null> {
     const token = cookieStore.get("token")?.value;
     if (!token) return null;
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080/api"}/auth/me`,
-      {
-        headers: { Cookie: `token=${token}` },
-        cache: "no-store",
-      },
-    );
+    const res = await instance.get("/auth/me", {
+      headers: { Cookie: `token=${token}` },
+    });
 
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json.data?.user || null;
+    return res.data?.data?.user || null;
   } catch (error) {
     console.error("Lỗi lấy session từ Server:", error);
     return null;

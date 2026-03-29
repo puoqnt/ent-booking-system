@@ -177,17 +177,41 @@ export const userService = {
 
   // [User] Cập nhật profile
   updateMyProfile: async (userId: string, data: UpdateMyProfileDto) => {
-    const user = await prisma.user.update({
-      where: { id: userId },
-      data,
-      select: {
-        id: true,
-        email: true,
-        updatedAt: true,
-      },
+    const patient = await prisma.patient.findUnique({ where: { userId } });
+
+    if (!patient) {
+      return { error: "Không tìm thấy hồ sơ bệnh nhân", data: null };
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      // 1. Update Patient
+      const updatedPatient = await tx.patient.update({
+        where: { id: patient.id },
+        data: {
+          ...(data.fullName && { fullName: data.fullName }),
+          ...(data.phone && { phone: data.phone }),
+          ...(data.dateOfBirth && { dateOfBirth: new Date(data.dateOfBirth) }),
+          ...(data.gender && { gender: data.gender as any }),
+          ...(data.email !== undefined && { email: data.email || null }),
+          ...(data.address !== undefined && { address: data.address }),
+          ...(data.healthNotes !== undefined && { healthNotes: data.healthNotes }),
+          ...(data.insuranceNumber !== undefined && { insuranceNumber: data.insuranceNumber }),
+          ...(data.insuranceProvider !== undefined && { insuranceProvider: data.insuranceProvider }),
+        },
+      });
+
+      // 2. Nếu email thay đổi → sync sang User.email (dùng để đăng nhập)
+      if (data.email && data.email !== patient.email) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { email: data.email },
+        });
+      }
+
+      return updatedPatient;
     });
 
-    return user;
+    return { data: updated, error: null };
   },
 
   // [Admin] Lấy toàn bộ danh sách roles

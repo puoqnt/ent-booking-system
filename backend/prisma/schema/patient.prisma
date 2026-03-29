@@ -2,7 +2,7 @@ model Patient {
   id     String  @id @default(uuid()) @db.Uuid
   userId String? @unique @db.Uuid
 
-  patientCode String? @unique @db.VarChar(20)
+  patientCode String @unique @db.VarChar(20)
 
   // Thông tin cá nhân
   fullName    String      @db.VarChar(150)
@@ -60,5 +60,6 @@ model Patient {
   appointments  Appointment[]
   notifications Notification[]
 
+  @@index([phone])
   @@map("patients")
 }

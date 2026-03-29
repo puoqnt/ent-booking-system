@@ -70,11 +70,16 @@ export const userController = {
         });
       }
 
-      const user = await userService.updateMyProfile(
+      const result = await userService.updateMyProfile(
         req.user.userId,
         parsed.data,
       );
-      res.json(user);
+
+      if (result.error) {
+        return res.status(404).json({ message: result.error });
+      }
+
+      res.json({ message: "Cập nhật hồ sơ thành công", data: result.data });
     } catch (error) {
       res.status(500).json({ message: "Lỗi server" });
     }

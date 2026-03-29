@@ -17,7 +17,6 @@ instance.interceptors.response.use(
     const status = error.response?.status;
     const url = error.config?.url || "";
 
-    // Không redirect khi gọi /auth/me (vì 401 là "chưa đăng nhập", không phải lỗi)
     if (status === 401 && !url.includes("/auth/me")) {
       if (typeof window !== "undefined") {
         window.location.href = "/auth/login";

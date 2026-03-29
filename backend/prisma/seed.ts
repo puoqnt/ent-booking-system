@@ -1,11 +1,12 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/client";
+import { PrismaClient, NotificationType } from "./generated/prisma/client";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const SEED_PASSWORD = "123456"; // TODO: Replace with bcrypt in production
+// Password lưu plain text vì auth.service dùng plain text compare (dev only)
+const SEED_PASSWORD = "123456";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
@@ -414,51 +415,49 @@ async function main() {
   });
 
   // 1 bệnh nhân vãng lai (không có tài khoản)
-  let patient5 = await prisma.patient.findFirst({
+  const patient5 = await prisma.patient.upsert({
     where: { patientCode: "BN2025005" },
+    update: {},
+    create: {
+      patientCode: "BN2025005",
+      fullName: "Nguyễn Thị Bé Năm",
+      phone: "0967111005",
+      dateOfBirth: new Date("2019-02-14"),
+      gender: "female",
+      address: "99 Bùi Viện, Q1, TP.HCM",
+      guardianName: "Nguyễn Thị Mẹ",
+      guardianPhone: "0967111005",
+      guardianRelationship: "Mẹ",
+    },
   });
-  if (!patient5) {
-    patient5 = await prisma.patient.create({
-      data: {
-        patientCode: "BN2025005",
-        fullName: "Nguyễn Thị Bé Năm",
-        phone: "0967111005",
-        dateOfBirth: new Date("2019-02-14"),
-        gender: "female",
-        address: "99 Bùi Viện, Q1, TP.HCM",
-        guardianName: "Nguyễn Thị Mẹ",
-        guardianPhone: "0967111005",
-        guardianRelationship: "Mẹ",
-      },
-    });
-  }
 
-  console.log("   ✅ 5 patients (3 có tài khoản + 1 có TK + 1 vãng lai)\n");
+  console.log("   ✅ 5 patients (4 có tài khoản, 1 vãng lai)\n");
 
   // ==============================
-  // 7. TIMESLOTS (Sinh tự động cho tuần hiện tại)
+  // 7. TIMESLOTS (Sinh tự động cho 14 ngày tới)
   // ==============================
-  console.log("🕐 Sinh TimeSlots cho tuần này...");
+  console.log("🕐 Sinh TimeSlots cho 14 ngày tới...");
 
   const SESSION_HOURS: Record<string, { start: number; end: number }> = {
     morning: { start: 8, end: 12 },
-    afternoon: { start: 13, end: 17 },
+    afternoon: { start: 14, end: 18 },
   };
   const SLOT_DURATION = 30; // minutes
 
-  // Tính ngày thứ 2 của tuần này
+  // Sinh từ hôm nay → 14 ngày tới
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
 
   const slots: any[] = [];
-  for (let i = 0; i < 5; i++) {
-    // Thứ 2 → Thứ 6
-    const dayDate = new Date(monday);
-    dayDate.setDate(monday.getDate() + i);
-    const dayOfWeek = dayDate.getDay(); // 1-5
+  for (let i = 0; i < 14; i++) {
+    const dayDate = new Date(today);
+    dayDate.setDate(today.getDate() + i);
+    const dayOfWeek = dayDate.getDay(); // 0=CN, 6=T7
 
+    // Bỏ qua Chủ nhật (0) và Thứ 7 (6)
+    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+
+    // BS Hùng: Sáng T2-T6, Chiều T2/T4/T6 (dayOfWeek 1,3,5)
     const sessions = ["morning", ...(dayOfWeek % 2 === 1 ? ["afternoon"] : [])];
     for (const session of sessions) {
       const { start, end } = SESSION_HOURS[session];
@@ -489,7 +488,7 @@ async function main() {
     data: slots as any,
     skipDuplicates: true,
   });
-  console.log(`   ✅ Đã sinh ${createdSlots.count} timeslots cho tuần này\n`);
+  console.log(`   ✅ Đã sinh ${createdSlots.count} timeslots cho 14 ngày tới\n`);
 
   // ==============================
   // 8. APPOINTMENTS (5 lịch hẹn)
@@ -505,36 +504,26 @@ async function main() {
 
   let appointment1: any, appointment2: any, appointment3: any;
 
-  // Sinh mã lịch hẹn unique
+  // Sinh mã appointmentCode unique (LH + 6 ký tự random)
   const genCode = () =>
     Math.random().toString(36).substring(2, 8).toUpperCase();
+  const genAppCode = async (): Promise<string> => {
+    let code = "LH" + genCode();
+    while (await prisma.appointment.findUnique({ where: { appointmentCode: code } })) {
+      code = "LH" + genCode();
+    }
+    return code;
+  };
 
   if (availableSlots.length >= 3) {
-    // Appointment 1: pending
-    let confirmCode1 = genCode();
-    while (
-      await prisma.appointment.findUnique({
-        where: { confirmationCode: confirmCode1 },
-      })
-    )
-      confirmCode1 = genCode();
-    let appCode1 = "LH" + genCode();
-    while (
-      await prisma.appointment.findUnique({
-        where: { appointmentCode: appCode1 },
-      })
-    )
-      appCode1 = "LH" + genCode();
-
+    // Appointment 1: pending — Phạm Minh Tuấn
     appointment1 = await prisma.appointment.create({
       data: {
         patientId: patient1.id,
         timeSlotId: availableSlots[0].id,
-        doctorId: doctor.id,
+        appointmentCode: await genAppCode(),
         symptoms: "Đau họng 3 ngày, khó nuốt",
         status: "pending",
-        confirmationCode: confirmCode1,
-        appointmentCode: appCode1,
         source: "online",
       },
     });
@@ -543,33 +532,16 @@ async function main() {
       data: { bookedCount: { increment: 1 } },
     });
 
-    // Appointment 2: checked_in
-    let confirmCode2 = genCode();
-    while (
-      await prisma.appointment.findUnique({
-        where: { confirmationCode: confirmCode2 },
-      })
-    )
-      confirmCode2 = genCode();
-    let appCode2 = "LH" + genCode();
-    while (
-      await prisma.appointment.findUnique({
-        where: { appointmentCode: appCode2 },
-      })
-    )
-      appCode2 = "LH" + genCode();
-
+    // Appointment 2: checked_in — Lê Thị Thu
     appointment2 = await prisma.appointment.create({
       data: {
         patientId: patient2.id,
         timeSlotId: availableSlots[1].id,
-        doctorId: doctor.id,
+        appointmentCode: await genAppCode(),
         symptoms: "Ù tai, nghe kém",
         status: "checked_in",
         checkedInAt: new Date(),
         confirmedAt: new Date(),
-        confirmationCode: confirmCode2,
-        appointmentCode: appCode2,
         source: "walk_in",
       },
     });
@@ -578,35 +550,18 @@ async function main() {
       data: { bookedCount: { increment: 1 } },
     });
 
-    // Appointment 3: completed (để tạo medical record)
-    let confirmCode3 = genCode();
-    while (
-      await prisma.appointment.findUnique({
-        where: { confirmationCode: confirmCode3 },
-      })
-    )
-      confirmCode3 = genCode();
-    let appCode3 = "LH" + genCode();
-    while (
-      await prisma.appointment.findUnique({
-        where: { appointmentCode: appCode3 },
-      })
-    )
-      appCode3 = "LH" + genCode();
-
+    // Appointment 3: completed — Nguyễn Văn Nam (để tạo medical record)
     appointment3 = await prisma.appointment.create({
       data: {
         patientId: patient3.id,
         timeSlotId: availableSlots[2].id,
-        doctorId: doctor.id,
+        appointmentCode: await genAppCode(),
         symptoms: "Nghẹt mũi mãn tính, mất ngủ vì khó thở",
         status: "completed",
         checkedInAt: new Date(),
         confirmedAt: new Date(),
         actualStartTime: new Date(),
         actualEndTime: new Date(),
-        confirmationCode: confirmCode3,
-        appointmentCode: appCode3,
         source: "phone",
       },
     });
@@ -616,30 +571,18 @@ async function main() {
     });
   }
 
-  // Appointments 4, 5: pending
+  // Appointments 4, 5: pending — Trần Thị Hương & Nguyễn Thị Bé Năm
   if (availableSlots.length >= 5) {
-    for (let idx of [3, 4]) {
-      let cc = genCode();
-      while (
-        await prisma.appointment.findUnique({ where: { confirmationCode: cc } })
-      )
-        cc = genCode();
-      let ac = "LH" + genCode();
-      while (
-        await prisma.appointment.findUnique({ where: { appointmentCode: ac } })
-      )
-        ac = "LH" + genCode();
+    for (const idx of [3, 4]) {
       const pat = idx === 3 ? patient4 : patient5;
       await prisma.appointment.create({
         data: {
           patientId: pat.id,
           timeSlotId: availableSlots[idx].id,
-          doctorId: doctor.id,
+          appointmentCode: await genAppCode(),
           symptoms:
             idx === 3 ? "Đau tai phải sau khi bơi" : "Viêm họng tái phát",
           status: "pending",
-          confirmationCode: cc,
-          appointmentCode: ac,
           source: "online",
         },
       });
@@ -650,7 +593,31 @@ async function main() {
     }
   }
 
-  console.log(`   ✅ Đã tạo appointments (pending/checked_in/completed)\n`);
+  // ==============================
+  // 8b. UPDATE PATIENT STATS
+  // ==============================
+  // Cập nhật thống kê cho patients có appointment
+  const now = new Date();
+  const pastDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // 7 ngày trước
+
+  await prisma.patient.update({
+    where: { id: patient3.id },
+    data: {
+      totalVisits: 1,
+      firstVisitDate: pastDate,
+      lastVisitDate: pastDate,
+    },
+  });
+  await prisma.patient.update({
+    where: { id: patient2.id },
+    data: {
+      totalVisits: 1,
+      firstVisitDate: now,
+      lastVisitDate: now,
+    },
+  });
+
+  console.log(`   ✅ Đã tạo appointments và cập nhật patient stats\n`);
 
   // ==============================
   // 9. MEDICAL RECORDS (3 bệnh án)
@@ -730,52 +697,47 @@ async function main() {
   // ==============================
   console.log("🔔 Tạo Notifications...");
 
-  const notifData = [
-    {
-      userId: patUser1.id,
-      type: "appointment_reminder",
-      title: "Nhắc nhở lịch khám",
-      message:
-        "Bạn có lịch khám vào ngày mai lúc 08:30. Vui lòng đến đúng giờ.",
-      isRead: false,
-    },
-    {
-      userId: patUser2.id,
-      type: "appointment_confirmed",
-      title: "Lịch khám đã xác nhận",
-      message:
-        "Lịch khám #" +
-        (appointment2?.confirmationCode ?? "N/A") +
-        " đã được xác nhận.",
-      isRead: false,
-    },
-    {
-      userId: patUser3.id,
-      type: "medical_record_ready",
-      title: "Bệnh án đã sẵn sàng",
-      message: "Bệnh án khám ngày hôm nay đã được cập nhật. Vui lòng kiểm tra.",
-      isRead: true,
-      readAt: new Date(),
-    },
-    {
-      userId: patUser4.id,
-      type: "appointment_reminder",
-      title: "Nhắc nhở lịch khám",
-      message: "Lịch khám của bạn sắp diễn ra. Vui lòng chuẩn bị hồ sơ BHYT.",
-      isRead: false,
-    },
-    {
-      userId: adminUser.id,
-      type: "account_verified",
-      title: "Ca khám mới cần xử lý",
-      message: "Có 2 bệnh nhân đang chờ check-in tại phòng khám.",
-      isRead: false,
-    },
-  ];
-
-  for (const n of notifData) {
-    await prisma.notification.create({ data: n as any });
-  }
+  await prisma.notification.createMany({
+    data: [
+      {
+        userId: patUser1.id,
+        type: NotificationType.appointment_reminder,
+        title: "Nhắc nhở lịch khám",
+        message: "Bạn có lịch khám vào ngày mai lúc 08:30. Vui lòng đến đúng giờ.",
+        isRead: false,
+      },
+      {
+        userId: patUser2.id,
+        type: NotificationType.appointment_confirmed,
+        title: "Lịch khám đã xác nhận",
+        message: "Lịch khám của bạn đã được xác nhận. Vui lòng đến đúng giờ.",
+        isRead: false,
+      },
+      {
+        userId: patUser3.id,
+        type: NotificationType.medical_record_ready,
+        title: "Bệnh án đã sẵn sàng",
+        message: "Bệnh án khám ngày hôm nay đã được cập nhật. Vui lòng kiểm tra.",
+        isRead: true,
+        readAt: new Date(),
+      },
+      {
+        userId: patUser4.id,
+        type: NotificationType.appointment_reminder,
+        title: "Nhắc nhở lịch khám",
+        message: "Lịch khám của bạn sắp diễn ra. Vui lòng chuẩn bị hồ sơ BHYT.",
+        isRead: false,
+      },
+      {
+        userId: adminUser.id,
+        type: NotificationType.account_verified,
+        title: "Ca khám mới cần xử lý",
+        message: "Có 2 bệnh nhân đang chờ check-in tại phòng khám.",
+        isRead: false,
+      },
+    ],
+    skipDuplicates: false,
+  });
 }
 
 main()

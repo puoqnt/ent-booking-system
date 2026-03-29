@@ -386,7 +386,7 @@ export type PatientGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type PatientGroupByOutputType = {
   id: string
   userId: string | null
-  patientCode: string | null
+  patientCode: string
   fullName: string
   phone: string
   email: string | null
@@ -451,7 +451,7 @@ export type PatientWhereInput = {
   NOT?: Prisma.PatientWhereInput | Prisma.PatientWhereInput[]
   id?: Prisma.UuidFilter<"Patient"> | string
   userId?: Prisma.UuidNullableFilter<"Patient"> | string | null
-  patientCode?: Prisma.StringNullableFilter<"Patient"> | string | null
+  patientCode?: Prisma.StringFilter<"Patient"> | string
   fullName?: Prisma.StringFilter<"Patient"> | string
   phone?: Prisma.StringFilter<"Patient"> | string
   email?: Prisma.StringNullableFilter<"Patient"> | string | null
@@ -496,7 +496,7 @@ export type PatientWhereInput = {
 export type PatientOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
-  patientCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -589,7 +589,7 @@ export type PatientWhereUniqueInput = Prisma.AtLeast<{
 export type PatientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
-  patientCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  patientCode?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -639,7 +639,7 @@ export type PatientScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PatientScalarWhereWithAggregatesInput | Prisma.PatientScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Patient"> | string
   userId?: Prisma.UuidNullableWithAggregatesFilter<"Patient"> | string | null
-  patientCode?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  patientCode?: Prisma.StringWithAggregatesFilter<"Patient"> | string
   fullName?: Prisma.StringWithAggregatesFilter<"Patient"> | string
   phone?: Prisma.StringWithAggregatesFilter<"Patient"> | string
   email?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
@@ -680,7 +680,7 @@ export type PatientScalarWhereWithAggregatesInput = {
 
 export type PatientCreateInput = {
   id?: string
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -725,7 +725,7 @@ export type PatientCreateInput = {
 export type PatientUncheckedCreateInput = {
   id?: string
   userId?: string | null
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -768,7 +768,7 @@ export type PatientUncheckedCreateInput = {
 
 export type PatientUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -813,7 +813,7 @@ export type PatientUpdateInput = {
 export type PatientUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -857,7 +857,7 @@ export type PatientUncheckedUpdateInput = {
 export type PatientCreateManyInput = {
   id?: string
   userId?: string | null
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -898,7 +898,7 @@ export type PatientCreateManyInput = {
 
 export type PatientUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -940,7 +940,7 @@ export type PatientUpdateManyMutationInput = {
 export type PatientUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1191,7 +1191,7 @@ export type PatientUncheckedUpdateOneWithoutUserNestedInput = {
 
 export type PatientCreateWithoutAppointmentsInput = {
   id?: string
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -1235,7 +1235,7 @@ export type PatientCreateWithoutAppointmentsInput = {
 export type PatientUncheckedCreateWithoutAppointmentsInput = {
   id?: string
   userId?: string | null
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -1293,7 +1293,7 @@ export type PatientUpdateToOneWithWhereWithoutAppointmentsInput = {
 
 export type PatientUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1337,7 +1337,7 @@ export type PatientUpdateWithoutAppointmentsInput = {
 export type PatientUncheckedUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1379,7 +1379,7 @@ export type PatientUncheckedUpdateWithoutAppointmentsInput = {
 
 export type PatientCreateWithoutNotificationsInput = {
   id?: string
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -1423,7 +1423,7 @@ export type PatientCreateWithoutNotificationsInput = {
 export type PatientUncheckedCreateWithoutNotificationsInput = {
   id?: string
   userId?: string | null
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -1481,7 +1481,7 @@ export type PatientUpdateToOneWithWhereWithoutNotificationsInput = {
 
 export type PatientUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1525,7 +1525,7 @@ export type PatientUpdateWithoutNotificationsInput = {
 export type PatientUncheckedUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1567,7 +1567,7 @@ export type PatientUncheckedUpdateWithoutNotificationsInput = {
 
 export type PatientCreateWithoutUserInput = {
   id?: string
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -1610,7 +1610,7 @@ export type PatientCreateWithoutUserInput = {
 
 export type PatientUncheckedCreateWithoutUserInput = {
   id?: string
-  patientCode?: string | null
+  patientCode: string
   fullName: string
   phone: string
   email?: string | null
@@ -1669,7 +1669,7 @@ export type PatientUpdateToOneWithWhereWithoutUserInput = {
 
 export type PatientUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1712,7 +1712,7 @@ export type PatientUpdateWithoutUserInput = {
 
 export type PatientUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientCode?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1991,7 +1991,7 @@ export type $PatientPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string | null
-    patientCode: string | null
+    patientCode: string
     fullName: string
     phone: string
     email: string | null

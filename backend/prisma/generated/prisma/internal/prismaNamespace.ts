@@ -1796,15 +1796,11 @@ export const AppointmentScalarFieldEnum = {
   id: 'id',
   patientId: 'patientId',
   timeSlotId: 'timeSlotId',
-  doctorId: 'doctorId',
   appointmentCode: 'appointmentCode',
   source: 'source',
   bookingType: 'bookingType',
   status: 'status',
   symptoms: 'symptoms',
-  patientNotes: 'patientNotes',
-  doctorNotes: 'doctorNotes',
-  confirmationCode: 'confirmationCode',
   confirmedBy: 'confirmedBy',
   confirmedAt: 'confirmedAt',
   checkedInAt: 'checkedInAt',
@@ -1817,7 +1813,8 @@ export const AppointmentScalarFieldEnum = {
   reminderSent: 'reminderSent',
   reminderSentAt: 'reminderSentAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  bookedById: 'bookedById'
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]

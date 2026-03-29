@@ -32,7 +32,20 @@ export const adminResetPasswordDto = z.object({
 });
 
 // User tự cập nhật thông tin tài khoản của mình
-export const updateMyProfileDto = z.object({});
+export const updateMyProfileDto = z.object({
+  fullName: z.string().min(1, "Họ tên không được để trống").optional(),
+  phone: z.string().min(8, "Số điện thoại không hợp lệ").optional(),
+  dateOfBirth: z
+    .string()
+    .refine((d) => !isNaN(Date.parse(d)), { message: "Ngày sinh không hợp lệ" })
+    .optional(),
+  gender: z.enum(["male", "female", "other"]).optional(),
+  email: z.string().email("Email không hợp lệ").optional().or(z.literal("")),
+  address: z.string().optional(),
+  healthNotes: z.string().optional(),
+  insuranceNumber: z.string().optional(),
+  insuranceProvider: z.string().optional(),
+});
 
 // User tự đổi mật khẩu
 export const changePasswordDto = z.object({

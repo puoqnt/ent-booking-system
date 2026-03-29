@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   User,
   Mail,
@@ -12,13 +11,12 @@ import {
   Camera,
   Edit2,
 } from "lucide-react";
-import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
+import { useProfile } from "@/hooks/useProfile";
 
 export default function UserProfilePage() {
-  const { user } = useAuthStore();
-  const [isEditing, setIsEditing] = useState(false);
+  const { user, profile, setProfile, isEditing, setIsEditing, handleSave, handleCancel, saving, saveError, saveSuccess } = useProfile();
 
   return (
     <div className="space-y-6">
@@ -91,6 +89,13 @@ export default function UserProfilePage() {
           )}
         </div>
         <div className="p-6 md:p-8">
+          {saveSuccess && (
+            <div className="mb-6 px-4 py-3 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-xl text-[14.5px] font-medium flex items-center gap-3 shadow-sm animate-in fade-in zoom-in duration-300">
+              <ShieldCheck size={20} className="text-emerald-500" />
+              Lưu hồ sơ sức khỏe thành công!
+            </div>
+          )}
+
           <form className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             <div className="space-y-2">
               <label className="text-[14px] font-medium text-slate-600">
@@ -103,22 +108,9 @@ export default function UserProfilePage() {
                 <input
                   disabled={!isEditing}
                   type="text"
-                  defaultValue={user?.fullName || ""}
+                  value={profile.fullName}
+                  onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
                   className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-[14px] font-medium text-slate-600">
-                Mã Bệnh Nhân (PID)
-              </label>
-              <div className="relative overflow-hidden">
-                <input
-                  disabled
-                  type="text"
-                  defaultValue="BN-849302"
-                  className="w-full px-5 py-3 bg-slate-100/80 border border-slate-200/50 rounded-xl text-[15px] font-medium text-slate-500 cursor-not-allowed opacity-80"
                 />
               </div>
             </div>
@@ -134,7 +126,8 @@ export default function UserProfilePage() {
                 <input
                   disabled={!isEditing}
                   type="tel"
-                  defaultValue="0987123456"
+                  value={profile.phone}
+                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
                   className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
                 />
               </div>
@@ -151,7 +144,8 @@ export default function UserProfilePage() {
                 <input
                   disabled={!isEditing}
                   type="email"
-                  defaultValue={user?.email || ""}
+                  value={profile.email}
+                  onChange={(e) => setProfile({ ...profile, email: e.target.value })}
                   className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
                 />
               </div>
@@ -168,7 +162,8 @@ export default function UserProfilePage() {
                 <input
                   disabled={!isEditing}
                   type="date"
-                  defaultValue="1995-10-15"
+                  value={profile.dateOfBirth}
+                  onChange={(e) => setProfile({ ...profile, dateOfBirth: e.target.value })}
                   className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
                 />
               </div>
@@ -180,6 +175,8 @@ export default function UserProfilePage() {
               </label>
               <select
                 disabled={!isEditing}
+                value={profile.gender}
+                onChange={(e) => setProfile({ ...profile, gender: e.target.value })}
                 className="w-full px-5 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all appearance-none cursor-pointer shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
               >
                 <option value="male">Nam</option>
@@ -199,7 +196,8 @@ export default function UserProfilePage() {
                 <input
                   disabled={!isEditing}
                   type="text"
-                  defaultValue="78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội"
+                  value={profile.address}
+                  onChange={(e) => setProfile({ ...profile, address: e.target.value })}
                   className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
                 />
               </div>
@@ -207,10 +205,14 @@ export default function UserProfilePage() {
 
             {isEditing && (
               <div className="md:col-span-2 pt-6 mt-2 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 sm:gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                {saveError && (
+                  <p className="w-full text-sm text-red-500">{saveError}</p>
+                )}
                 <button
                   type="button"
-                  onClick={() => setIsEditing(false)}
-                  className="w-full sm:w-auto px-6 py-2.5 font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors text-sm"
+                  onClick={handleCancel}
+                  disabled={saving}
+                  className="w-full sm:w-auto px-6 py-2.5 font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors text-sm disabled:opacity-50"
                 >
                   Hủy
                 </button>
@@ -218,11 +220,12 @@ export default function UserProfilePage() {
                   type="submit"
                   onClick={(e) => {
                     e.preventDefault();
-                    setIsEditing(false);
+                    handleSave();
                   }}
-                  className="w-full sm:w-auto px-8 py-2.5 font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all active:scale-95 text-[15px] shadow-sm shadow-blue-600/20"
+                  disabled={saving}
+                  className="w-full sm:w-auto px-8 py-2.5 font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all active:scale-95 text-[15px] shadow-sm shadow-blue-600/20 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Lưu hồ sơ
+                  {saving ? "Đang lưu..." : "Lưu hồ sơ"}
                 </button>
               </div>
             )}

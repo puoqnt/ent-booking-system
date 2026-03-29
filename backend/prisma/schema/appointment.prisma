@@ -1,9 +1,8 @@
 model Appointment {
   id String @id @default(uuid()) @db.Uuid
 
-  patientId  String  @db.Uuid
-  timeSlotId String  @db.Uuid
-  doctorId   String? @db.Uuid
+  patientId  String @db.Uuid
+  timeSlotId String @db.Uuid
 
   // Mã lịch hẹn hiển thị
   appointmentCode String? @unique @db.VarChar(20)
@@ -16,14 +15,11 @@ model Appointment {
   status AppointmentStatus @default(pending)
 
   // Thông tin khám
-  symptoms     String?
-  patientNotes String?
-  doctorNotes  String?
+  symptoms String?
 
   // Xác nhận
-  confirmationCode String?   @unique @db.VarChar(10)
-  confirmedBy      String?   @db.Uuid
-  confirmedAt      DateTime?
+  confirmedBy String?   @db.Uuid
+  confirmedAt DateTime?
 
   // Tracking
   checkedInAt     DateTime?
@@ -43,9 +39,11 @@ model Appointment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  patient       Patient               @relation(fields: [patientId], references: [id])
-  timeSlot      TimeSlot              @relation(fields: [timeSlotId], references: [id])
-  doctor        Doctor?               @relation(fields: [doctorId], references: [id])
+  patient  Patient  @relation(fields: [patientId], references: [id])
+  timeSlot TimeSlot @relation(fields: [timeSlotId], references: [id])
+
+  bookedById    String?               @db.Uuid
+  bookedBy      User?                 @relation("BookingUser", fields: [bookedById], references: [id])
   medicalRecord MedicalRecord?
   reminders     AppointmentReminder[]
   notifications Notification[]

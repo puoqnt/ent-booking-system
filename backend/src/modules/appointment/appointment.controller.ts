@@ -10,7 +10,9 @@ export const appointmentController = {
   create: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createAppointmentDto.parse(req.body);
-      const appointment = await appointmentService.create(data);
+      // Truyền userId nếu user đã đăng nhập (từ auth.middleware)
+      const userId = req.user?.userId;
+      const appointment = await appointmentService.create(data, userId);
       res.status(201).json(appointment);
     } catch (error: any) {
       if (error.name === "ZodError") return res.status(400).json({ errors: error.errors });

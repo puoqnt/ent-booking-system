@@ -113,7 +113,7 @@ function FeaturesSection() {
         <ShieldCheck className="w-10 h-10 text-emerald-500" strokeWidth={1.5} />
       ),
       title: "Chất lượng hàng đầu",
-      desc: "Phòng khám chuyên khoa tuyến Trung ương",
+      desc: "Phòng khám chuyên khoa tiêu chuẩn cao cấp",
     },
     {
       icon: (
@@ -172,11 +172,10 @@ function DoctorTeam() {
               <Stethoscope size={14} className="md:w-4 md:h-4" /> Chuyên gia
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
-              Đội ngũ Y Bác sĩ Đầu ngành
+              Chuyên gia Y tế Đầu ngành
             </h2>
             <p className="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed max-w-[90%] mx-auto sm:mx-0">
-              Tự hào quy tụ đội ngũ Giáo sư, Tiến sĩ, Bác sĩ chuyên khoa giàu
-              kinh nghiệm và tận tâm với nghề.
+              Tự hào với sự dẫn dắt của Bác sĩ chuyên khoa giàu kinh nghiệm, tận tâm với nghề và luôn đặt chất lượng thăm khám lên hàng đầu.
             </p>
           </div>
 
@@ -204,8 +203,8 @@ function DoctorTeam() {
 function StatSection() {
   const stats = [
     { value: "15+", label: "Năm Kinh Nghiệm Chuyên Môn" },
-    { value: "1000+", label: "Bệnh Nhân Đã Điều Trị" },
-    { value: "100%", label: "Bác Sĩ Tuyến Trung Ương" },
+    { value: "15K+", label: "Bệnh Nhân Đã Điều Trị" },
+    { value: "100%", label: "Chi Phí Minh Bạch & Rõ Ràng" },
     { value: "100%", label: "Trang Thiết Bị Khám Hiện Đại" },
   ];
 

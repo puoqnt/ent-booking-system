@@ -4,39 +4,17 @@ Tài liệu này tổng hợp các công nghệ và thư viện cốt lõi đư�
 
 ---
 
-## 1. Frontend (Client-side)
-*   **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
-*   **Core Library:** [React 19](https://react.dev/)
-*   **Language:** [TypeScript](https://www.typescriptlang.org/)
-*   **Styling:** 
-    *   [Tailwind CSS 4](https://tailwindcss.com/)
-    *   [Lucide React](https://lucide.dev/) (Icons)
-*   **UI Components:** 
-    *   [Ant Design (antd)](https://ant.design/)
-    *   [Radix UI](https://www.radix-ui.com/)
-*   **State Management:** [Zustand](https://zustand-demo.pmnd.rs/)
-*   **API Client:** [Axios](https://axios-http.com/) (Dùng để kết nối và gọi API từ Backend)
+## 1. Môi trường Frontend (Client-side)
 
----
+- **Core:** Next.js 16 (App Router), React 19, TypeScript.
+- **UI/Styling:** Tailwind CSS 4, Ant Design (antd), Radix UI, Lucide React (Icons).
+- **State & Network:** Zustand (State Management), Axios (API Client).
 
-## 2. Backend (Server-side)
-*   **Framework:** [Express 5](https://expressjs.com/)
-*   **Runtime:** [Node.js](https://nodejs.org/)
-*   **ORM:** [Prisma](https://www.prisma.io/)
-*   **Database:** [PostgreSQL](https://www.postgresql.org/)
-*   **Validation:** [Zod](https://zod.dev/)
-*   **Security:**
-    *   [JSON Web Token (JWT)](https://jwt.io/) (Authentication)
-    *   [Bcryptjs](https://www.npmjs.com/package/bcryptjs) (Password Hashing)
-    *   [Helmet](https://helmetjs.github.io/) (Security Headers)
-    *   [Express-rate-limit](https://www.npmjs.com/package/express-rate-limit) (Chống Brute-force/DDoS)
-*   **Communication:** [Nodemailer](https://nodemailer.com/) (Gửi Email thông báo/xác nhận)
-*   **Utilities:** [Dayjs](https://day.js.org/) (Xử lý thời gian/lịch khám)
+## 2. Môi trường Backend (Server-side)
 
----
-
-## 3. Quy trình kết nối Frontend & Backend
-Hệ thống sử dụng kiến trúc tách biệt giữa Frontend và Backend:
-*   **Frontend** sẽ thực hiện các HTTP Request (GET, POST, PUT, DELETE) tới các Endpoint của **Backend** API thông qua thư viện **Axios**.
-*   Các yêu cầu cần xác thực sẽ đính kèm **JWT Token** trong header `Authorization: Bearer <token>`.
-*   Dữ liệu trao đổi chủ yếu dưới định dạng **JSON**.
+- **Core:** Node.js, Express 5.
+- **Database:** PostgreSQL kết hợp Prisma ORM.
+- **Validation:** Zod (bắt buộc dùng để validate mọi Request Body/Query).
+- **Security & Utils:** - Authentication: JWT (JSON Web Token), Bcryptjs (Hash password).
+  - Protection: Helmet (Security Headers), Express-rate-limit (Chống Brute-force/DDoS).
+  - Utils: Nodemailer (Gửi Email), Dayjs (Xử lý thời gian/múi giờ).

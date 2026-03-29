@@ -1,29 +1,29 @@
-import { Headphones, Stethoscope, Users, Award } from "lucide-react";
+import { Stethoscope, Users, Award, Clock } from "lucide-react";
 
 // Stats
 export const STATS = [
   {
     icon: Award,
-    value: "1969",
-    label: "Năm thành lập",
+    value: "100%",
+    label: "Bác sĩ chuyên khoa",
     color: "#4c7194",
   },
   {
-    icon: Users,
-    value: "150+",
-    label: "Bác sĩ chuyên khoa TMH",
+    icon: Stethoscope,
+    value: "1:1",
+    label: "Tư vấn & Chăm sóc",
     color: "#5faccf",
   },
   {
-    icon: Stethoscope,
-    value: "300K+",
-    label: "Lượt khám mỗi năm",
+    icon: Clock,
+    value: "24/7",
+    label: "Hỗ trợ trực tuyến",
     color: "#ab8cba",
   },
   {
-    icon: Headphones,
-    value: "8",
-    label: "Chuyên khoa TMH",
+    icon: Users,
+    value: "Uy tín",
+    label: "Chất lượng dịch vụ",
     color: "#8db475",
   },
 ];
@@ -31,21 +31,21 @@ export const STATS = [
 // Core Values
 export const CORE_VALUES = [
   {
-    icon: "👂",
-    title: "Chuyên sâu Tai Mũi Họng",
+    icon: "🩺",
+    title: "Khám chữa bệnh Chuyên Sâu",
     description:
-      "Là bệnh viện chuyên khoa đầu ngành, chúng tôi tập trung toàn lực vào lĩnh vực Tai – Mũi – Họng với đội ngũ bác sĩ giàu kinh nghiệm và trang thiết bị hiện đại.",
+      "Tập trung đặc trị các bệnh lý Tai - Mũi - Họng phức tạp. Áp dụng các phác đồ điều trị chuẩn Y khoa quốc tế, cá nhân hóa cho từng bệnh nhân.",
+  },
+  {
+    icon: "⏱️",
+    title: "Trải nghiệm Không Chờ Đợi",
+    description:
+      "Hệ thống đặt lịch thông minh giúp tối ưu hóa thời gian. Bệnh nhân đến đúng giờ được vào khám ngay, xóa bỏ hoàn toàn nỗi ám ảnh xếp hàng.",
   },
   {
     icon: "❤️",
-    title: "Tận tâm vì bệnh nhân",
+    title: "Đồng hành Tận tâm",
     description:
-      "Mỗi bệnh nhân là một cá thể riêng biệt. Chúng tôi lắng nghe, chẩn đoán toàn diện và đưa ra phác đồ điều trị phù hợp nhất cho từng người.",
-  },
-  {
-    icon: "🔬",
-    title: "Công nghệ tiên tiến",
-    description:
-      "Ứng dụng phẫu thuật nội soi, laser, và các kỹ thuật tân tiến nhất trong điều trị bệnh lý Tai Mũi Họng, giúp bệnh nhân hồi phục nhanh và ít đau.",
+      "Không chỉ chữa bệnh, bác sĩ còn là người đồng hành, tư vấn chi tiết về lối sống, cách phòng ngừa để bảo vệ sức khỏe hệ hô hấp lâu dài.",
   },
 ];

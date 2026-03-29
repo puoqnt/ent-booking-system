@@ -8,10 +8,10 @@ import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
 
 const navItems = [
-  { name: "Thông tin cá nhân", href: "/user/profile", icon: UserIcon },
-  { name: "Lịch sử khám", href: "/user/appointments", icon: Calendar },
-  { name: "Kết quả khám bệnh", href: "/user/results", icon: FileText },
-  { name: "Lịch sử thanh toán", href: "/user/payments", icon: CreditCard },
+  { name: "Thông tin cá nhân", href: ROUTES.PROFILE, icon: UserIcon },
+  { name: "Lịch sử đặt khám", href: ROUTES.APPOINTMENTS, icon: Calendar },
+  { name: "Kết quả khám bệnh", href: ROUTES.RESULTS, icon: FileText },
+  { name: "Lịch sử thanh toán", href: ROUTES.PAYMENTS, icon: CreditCard },
 ];
 
 export default function UserDashboardLayout({
