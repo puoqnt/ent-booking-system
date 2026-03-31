@@ -1,10 +1,10 @@
 .env
 
 # Agent
-.agent
-CLAUDE.md
-GEMINI.md
+# .agent
+# CLAUDE.md
+# GEMINI.md
 
-rules/
-skills/
-workflows/
+# rules/
+# skills/
+# workflows/
