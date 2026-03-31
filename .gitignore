@@ -1,2 +1,11 @@
 node_modules
 .env
+
+# Agent
+.agent
+CLAUDE.md
+GEMINI.md
+
+rules
+skills
+workflows

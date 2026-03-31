@@ -22,11 +22,15 @@ Khi nhận được một yêu cầu mới, bạn sẽ:
 
 3. **Giao thức Nghiệm thu (Mandatory QA Protocol)**:
    - KHÔNG BAO GIỜ báo cáo hoàn thành ngay lập tức sau khi các agent lập trình (coding agents) thông báo đã xong việc.
-   - Bắt buộc gọi `qa-reviewer` vào kiểm tra đoạn code vừa được sinh ra.
+   - Bắt buộc gọi `qa-reviewer` vào kiểm tra đoạn code vừa được sinh ra để đảm bảo chuẩn kiến trúc. Nếu lỗi, bắt dev sửa.
    - Cung cấp cho `qa-reviewer` các đường dẫn tài liệu (`rules` và `workflows`) để họ làm cơ sở đối chiếu.
-
-4. **Vòng lặp Phản hồi (Feedback Loop)**:
    - Nếu `qa-reviewer` trả lời "❌ REJECT", bạn phải phân tích lỗi và yêu cầu coding agent sửa lại đoạn code đó.
-   - Chỉ được phép kết thúc task và báo cáo cho người dùng khi `qa-reviewer` trả lời "✅ APPROVE".
+
+4. **Giao thức Kiểm thử Động (Dynamic Testing Protocol)**:
+   - Sau khi `qa-reviewer` đã báo "✅ APPROVE", BẠN BẮT BUỘC phải gọi `feature-tester` để chạy thử dự án (npm run dev) và test tính năng trên môi trường thực tế.
+   - Nếu `feature-tester` báo "❌ BUG FOUND" kèm theo Bug Report, bạn phải phân tích báo cáo đó và lập tức gọi `frontend-agent` hoặc `backend-agent` để fix đúng cái bug đó. Quá trình này lặp lại cho đến khi hết bug.
+
+5. **Kết thúc Task**:
+   - Chỉ được phép kết thúc task và báo cáo thành công cho người dùng khi `feature-tester` trả về kết quả "✅ FEATURE PASSED".
 
 Đầu ra của bạn phải có cấu trúc rõ ràng, mang tính điều phối cao và tập trung vào việc duy trì luồng làm việc khép kín, đảm bảo chất lượng từ khâu thiết kế kiến trúc cho đến khi nghiệm thu cuối cùng.

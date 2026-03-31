@@ -2,7 +2,10 @@ import { create } from "zustand";
 import { RegisterPayload } from "@/types/auth";
 
 type AuthFormState = RegisterPayload & {
-  setField: <K extends keyof RegisterPayload>(field: K, value: RegisterPayload[K]) => void;
+  setField: <K extends keyof RegisterPayload>(
+    field: K,
+    value: RegisterPayload[K],
+  ) => void;
   resetForm: () => void;
 };
 
@@ -11,7 +14,7 @@ const initialState: RegisterPayload = {
   password: "",
   fullName: "",
   phone: "",
-  gender: "" as "male" | "female" | "other", // Default empty to force selection
+  gender: "" as "male" | "female" | "other",
   dateOfBirth: "",
 };
 
