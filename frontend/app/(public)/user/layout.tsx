@@ -29,7 +29,7 @@ export default function UserDashboardLayout({
           {/* Sidebar */}
           <aside className="w-full md:w-72 shrink-0">
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden sticky top-32">
-              {/* User summary card */}
+              {/* User card */}
               <div className="p-8 border-b border-slate-100 flex flex-col items-center text-center bg-linear-to-b from-sky-50/50 to-white">
                 <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg overflow-hidden relative mb-4">
                   {user?.avatarUrl ? (
@@ -85,11 +85,8 @@ export default function UserDashboardLayout({
             </div>
           </aside>
 
-          {/* Main Content Area */}
-          <main className="flex-1 min-w-0">
-            {/* The individual page content renders here */}
-            {children}
-          </main>
+          {/* Main Content */}
+          <main className="flex-1 min-w-0">{children}</main>
         </div>
       </div>
     </div>

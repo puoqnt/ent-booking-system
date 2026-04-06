@@ -25,7 +25,7 @@ function DoctorProfileCard({ doctor }: { doctor: DoctorApi }) {
     <div className="bg-white rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 border border-slate-100 flex flex-col md:flex-row max-w-5xl mx-auto transition-all hover:shadow-2xl hover:shadow-slate-200/60 group">
       {/* Cột Trái: Ảnh Đại Diện */}
       <div className="md:w-2/5 relative h-[350px] md:h-auto bg-slate-50 overflow-hidden shrink-0">
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent z-10 pointer-events-none"></div>
+        <div className="absolute inset-0 bg-linear-to-t from-slate-900/60 via-slate-900/10 to-transparent z-10 pointer-events-none"></div>
         {doctor.avatarUrl ? (
           <Image
             src={doctor.avatarUrl}
@@ -118,11 +118,11 @@ export default function DoctorPage() {
     <div className="min-h-screen bg-slate-50/50 pb-20">
       {/*  Header  */}
       <div className="relative bg-white pt-16 pb-20 lg:pt-20 lg:pb-32 border-b border-slate-200 overflow-hidden mb-10 lg:-mb-16">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-size-[3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
         <div className="container relative mx-auto px-4 text-center z-10 max-w-3xl">
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight mb-4">
             Gặp gỡ{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-cyan-500">
               Chuyên Gia
             </span>
           </h1>

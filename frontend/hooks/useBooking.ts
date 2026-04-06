@@ -4,16 +4,13 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { doctorApi } from "@/services/doctor.service";
 import { timeslotApi } from "@/services/timeslot.service";
 import { appointmentApi } from "@/services/appointment.service";
-import type { CreateAppointmentPayload } from "@/types/booking";
+import type { CreateAppointmentPayload } from "@/types/appointment";
 import instance from "@/config/axiosClient";
 
 export function useBooking() {
   const { user } = useAuthStore();
   const store = useBookingStore();
 
-  // ── Load profile bệnh nhân khi user đã đăng nhập ────────────────────────
-  // Chỉ load 1 lần (profileLoaded guard), điền sẵn form để tiện cho trường hợp
-  // đặt hộ người khác hoặc kiểm tra thông tin
   useEffect(() => {
     if (!user || store.profileLoaded) return;
 
@@ -38,7 +35,7 @@ export function useBooking() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, store.profileLoaded]);
 
-  // ── Load danh sách bác sĩ ───────────────────────────────────────────────
+  //  Load danh sách bác sĩ
   useEffect(() => {
     doctorApi
       .getAll({ isAcceptingPatients: true })
@@ -47,7 +44,7 @@ export function useBooking() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Load timeslots khi chọn bác sĩ + ngày ──────────────────────────────
+  //  Load timeslots
   useEffect(() => {
     const { selectedDoctorId, selectedDate } = store;
     if (!selectedDoctorId || !selectedDate) return;
@@ -62,7 +59,7 @@ export function useBooking() {
         endDate: selectedDate,
         status: "available",
       })
-      .then(store.setSlots)
+      .then((res) => store.setSlots(res.data ?? []))
       .catch(console.error)
       .finally(() => store.setLoadingSlots(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,7 +168,7 @@ export function useBooking() {
       }
 
       const res = await appointmentApi.create(payload);
-      store.setResult(res);
+      store.setResult(res.data);
       store.setStep(3);
     } catch (err: unknown) {
       const e = err as {

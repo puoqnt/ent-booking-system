@@ -29,10 +29,34 @@ router.get("/available", timeslotController.getAll);
 
 /**
  * @swagger
+ * /api/timeslots:
+ *   get:
+ *     tags: [Timeslots]
+ *     summary: Lấy tất cả slots kể cả đã đặt/blocked (Admin)
+ *     parameters:
+ *       - in: query
+ *         name: doctorId
+ *         schema: { type: string }
+ *       - in: query
+ *         name: startDate
+ *         schema: { type: string, format: date }
+ *       - in: query
+ *         name: endDate
+ *         schema: { type: string, format: date }
+ *       - in: query
+ *         name: status
+ *         schema: { type: string, enum: [available, booked, blocked, expired] }
+ *     responses:
+ *       200: { description: Danh sách tất cả timeslots }
+ */
+router.get("/", authGuard, AdminGuard, timeslotController.getAllAdmin);
+
+/**
+ * @swagger
  * /api/timeslots/generate:
  *   post:
  *     tags: [Timeslots]
- *     summary: Tự động sinh timeslot từ lịch định kỳ (Admin)
+ *     summary: Sinh timeslot từ lịch định kỳ theo khoảng ngày (Admin)
  *     requestBody:
  *       required: true
  *       content:
@@ -51,36 +75,33 @@ router.post("/generate", authGuard, AdminGuard, validateData(generateTimeSlotsDt
 
 /**
  * @swagger
- * /api/timeslots/{id}:
- *   patch:
+ * /api/timeslots/generate-3weeks:
+ *   post:
  *     tags: [Timeslots]
- *     summary: Cập nhật slot (block/unblock/maxPatients) (Admin)
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema: { type: string }
+ *     summary: Sinh lịch tự động 3 tuần kế tiếp từ lịch trực định kỳ (Admin)
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [doctorId]
  *             properties:
- *               status: { type: string, enum: [available, blocked] }
- *               maxPatients: { type: number }
+ *               doctorId: { type: string, format: uuid }
  *     responses:
- *       200: { description: Cập nhật thành công }
+ *       201: { description: Sinh lịch thành công, trả về số lượng slot đã tạo }
+ */
+router.post("/generate-3weeks", authGuard, AdminGuard, timeslotController.generateNext3Weeks);
+
+/**
+ * @swagger
+ * /api/timeslots/{id}:
+ *   patch:
+ *     tags: [Timeslots]
+ *     summary: Cập nhật slot (block/unblock/maxPatients) (Admin)
  *   delete:
  *     tags: [Timeslots]
- *     summary: Xóa slot (chỉ khi chưa có booking) (Admin)
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema: { type: string }
- *     responses:
- *       200: { description: Xóa thành công }
+ *     summary: Xóa slot chưa có booking (Admin)
  */
 router.patch("/:id", authGuard, AdminGuard, timeslotController.updateSlot);
 router.delete("/:id", authGuard, AdminGuard, timeslotController.deleteSlot);

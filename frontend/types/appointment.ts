@@ -1,0 +1,55 @@
+import { PatientInfoPayload } from "./booking";
+import { GenderType } from "./enum";
+
+export interface CreateAppointmentByAdminPayload {
+  timeSlotId: string;
+  patientInfo: {
+    fullName: string;
+    phone: string;
+    dateOfBirth: string; // YYYY-MM-DD
+    gender?: GenderType;
+    email?: string;
+  };
+  symptoms?: string;
+  source?: "phone" | "walk_in";
+  // bookForSelf = false khi admin đặt hộ
+}
+
+export type CreateAppointmentPayload = {
+  timeSlotId: string;
+  symptoms?: string;
+  /**
+   * true  → User đặt cho bản thân
+   * false → User đặt hộ người khác
+   */
+  bookForSelf?: boolean;
+  patientInfo?: PatientInfoPayload;
+};
+export type AppointmentResponse = {
+  id: string;
+  appointmentCode: string;
+  status: string;
+  symptoms: string | null;
+  bookedById: string | null;
+  createdAt: string;
+  patient: {
+    id: string;
+    fullName: string;
+    phone: string;
+    patientCode: string | null;
+    email: string | null;
+    address: string | null;
+    dateOfBirth: string | null;
+    gender: string | null;
+  };
+  timeSlot: {
+    slotDate: string;
+    startTime: string;
+    endTime: string;
+    session: string;
+    doctor: {
+      fullName: string;
+      title: string | null;
+    };
+  };
+};

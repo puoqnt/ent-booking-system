@@ -93,7 +93,7 @@ export default function DoctorDetailPage() {
     <div className="min-h-screen relative bg-slate-50/50 pb-20">
       {/* Hero Banner Background */}
       <div className="absolute top-0 left-0 right-0 h-[280px] bg-slate-900 overflow-hidden z-0">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-size-[4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
         <div className="absolute top-0 right-0 w-1/2 h-full bg-blue-500/20 blur-[100px] rounded-full mix-blend-screen pointer-events-none"></div>
       </div>
 
@@ -303,9 +303,9 @@ export default function DoctorDetailPage() {
             )}
 
             {doctor.gender && (
-              <InfoSection icon={Stethoscope} title="Thông tin Thể chất">
+              <InfoSection icon={Stethoscope} title="Thông tin Thêm">
                 <p className="text-[15px] text-slate-600 leading-relaxed">
-                  Giới tính Dược sĩ/Bác sĩ:{" "}
+                  Giới tính Bác sĩ:{" "}
                   <strong>
                     {doctor.gender === "male"
                       ? "Nam"

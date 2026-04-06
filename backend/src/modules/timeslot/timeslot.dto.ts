@@ -6,10 +6,12 @@ const generateTimeSlotsDto = z.object({
   doctorId: z.string().uuid("ID Bác sĩ không hợp lệ"),
   startDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Ngày bắt đầu không hợp lệ",
-  }),
+  }).optional(),
   endDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
     message: "Ngày kết thúc không hợp lệ",
-  }),
+  }).optional(),
+  dates: z.array(z.string()).optional(),
+  sessions: z.array(z.enum(["morning", "afternoon", "evening"])).optional(),
 });
 
 const filterTimeSlotDto = z.object({

@@ -58,9 +58,9 @@ function IntroSection() {
           Tai Mũi Họng
         </h2>
         <p className="text-slate-600 leading-relaxed">
-          Tọa lạc tại khu vực Trâu Quỳ, Gia Lâm,{" "}
-          <strong>Phòng khám Tai Mũi Họng ENT</strong> ra đời với tâm huyết mang
-          đến một tiêu chuẩn chăm sóc sức khỏe hoàn toàn mới:{" "}
+          Tọa lạc tại khu vực Trâu Quỳ, Gia Lâm, Hà Nội,{" "}
+          <strong>Phòng khám Tai Mũi Họng {"(ENTKham)"}</strong> ra đời với tâm
+          huyết mang đến một tiêu chuẩn chăm sóc sức khỏe hoàn toàn mới:{" "}
           <em>Riêng tư, Tiện nghi và Chuyên sâu</em>. Chúng tôi vượt qua mô hình
           khám chữa bệnh truyền thống để hướng tới một trải nghiệm y tế cao cấp
           thực thụ.

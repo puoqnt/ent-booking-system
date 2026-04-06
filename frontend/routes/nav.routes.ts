@@ -8,20 +8,28 @@ const ROUTES = {
   HOW_TO_BOOK: "/patients/how-to-book",
   CONTACTS: "/contacts",
 
-  //-----------------------
+  //---Auth--------------------
   LOGIN: "/auth/login",
   REGISTER: "/auth/register",
 
-  //-----------------------
+  //---User--------------------
   PROFILE: "/user/profile",
   APPOINTMENTS: "/user/appointments",
   RESULTS: "/user/results",
   PAYMENTS: "/user/payments",
 
-  //-----------------------
+  //---Admin--------------------
   ADMIN: "/admin",
+  ADMIN_BOOKING: "/admin/booking",
+  ADMIN_SCHEDULE: "/admin/schedule",
+  ADMIN_PATIENTS: "/admin/patients",
+  ADMIN_DOCTORS: "/admin/doctors",
+  ADMIN_EMR: "/admin/emr",
+  ADMIN_HISTORY: "/admin/history",
+  ADMIN_ACCOUNTS: "/admin/accounts",
+  ADMIN_DEPOSIT: "/admin/deposit",
 
-  //-----------------------
+  //---Assets--------------------
   DEFAULT_AVATAR: "/assets/avatar/user.png",
 };
 

@@ -1,3 +1,5 @@
+import { GenderType } from "./enum";
+
 // Auth API Payloads
 export type LoginPayload = {
   email: string;
@@ -9,7 +11,7 @@ export type RegisterPayload = {
   password: string;
   fullName: string;
   phone: string;
-  gender: "male" | "female" | "other";
+  gender: GenderType;
   dateOfBirth: string; // ISO date string (YYYY-MM-DD)
 };
 

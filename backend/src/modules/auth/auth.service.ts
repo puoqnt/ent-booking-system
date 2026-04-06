@@ -1,10 +1,27 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import { prisma } from "../../config/config.database";
 import { RegisterDto, LoginDto } from "./auth.dto";
+import { generatePatientCode } from "../patient/patient.service";
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
+const ACCESS_TOKEN_TTL = "1h";
+const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 ngày
+
+//  Helper: Sinh accessToken
+function generateAccessToken(payload: {
+  userId: string;
+  role: string;
+  email: string;
+  patientId: string | null;
+  doctorId: string | null;
+  staffId: string | null;
+}) {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: ACCESS_TOKEN_TTL });
+}
 
 export const authService = {
+  //  REGISTER
   async register({
     email,
     password,
@@ -14,11 +31,9 @@ export const authService = {
     dateOfBirth,
   }: RegisterDto) {
     try {
-      // 1. Kiểm tra email đã tồn tại chưa
       const existing = await prisma.user.findUnique({ where: { email } });
       if (existing) return { data: null, error: "Email đã được đăng ký" };
 
-      // 2. Lấy Role "Patient"
       const patientRole = await prisma.role.findFirst({
         where: { name: "Patient" },
       });
@@ -28,15 +43,12 @@ export const authService = {
           error: "Role Patient không tồn tại trong hệ thống",
         };
 
-      // 3. Transaction: tạo User + Patient cùng lúc
       const result = await prisma.$transaction(async (tx) => {
         const user = await tx.user.create({
-          data: {
-            email,
-            password, // Plain text — chưa hash
-            roleId: patientRole.id,
-          },
+          data: { email, password, roleId: patientRole.id },
         });
+
+        const patientCode = await generatePatientCode();
 
         const patient = await tx.patient.create({
           data: {
@@ -46,7 +58,7 @@ export const authService = {
             gender,
             dateOfBirth,
             email,
-            // patientCode: null → để lại, sinh khi đặt lịch
+            patientCode,
           },
         });
 
@@ -67,7 +79,12 @@ export const authService = {
     }
   },
 
-  async login({ email, password }: LoginDto) {
+  //  LOGIN
+  async login(
+    { email, password }: LoginDto,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
     try {
       const user = await prisma.user.findUnique({
         where: { email },
@@ -83,39 +100,61 @@ export const authService = {
         return { data: null, error: "Email hoặc mật khẩu không chính xác" };
       if (!user.isActive)
         return { data: null, error: "Tài khoản đang bị khoá" };
-
-      // Plain text compare — chưa hash
       if (user.password !== password) {
         return { data: null, error: "Email hoặc mật khẩu không chính xác" };
       }
 
-      const token = jwt.sign(
-        {
-          userId: user.id,
-          role: user.role.name,
-          email: user.email,
-          patientId: user.patient?.id ?? null,
-          doctorId: user.doctor?.id ?? null,
-          staffId: user.staff?.id ?? null,
-        },
-        JWT_SECRET,
-        { expiresIn: "7d" },
-      );
+      const tokenPayload = {
+        userId: user.id,
+        role: user.role.name,
+        email: user.email,
+        patientId: user.patient?.id ?? null,
+        doctorId: user.doctor?.id ?? null,
+        staffId: user.staff?.id ?? null,
+      };
 
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { lastLoginAt: new Date() },
-      });
+      // Tạo accessToken JWT ngắn hạn
+      const accessToken = generateAccessToken(tokenPayload);
+
+      // Tạo refreshToken
+      const refreshTokenValue = crypto.randomUUID();
+      const refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+
+      // update lastLoginAt + lưu refreshToken cùng lúc
+      await prisma.$transaction([
+        prisma.user.update({
+          where: { id: user.id },
+          data: { lastLoginAt: new Date() },
+        }),
+        prisma.refreshToken.create({
+          data: {
+            userId: user.id,
+            token: refreshTokenValue,
+            expiresAt: refreshTokenExpiresAt,
+            ipAddress: ipAddress ?? null,
+            userAgent: userAgent ?? null,
+          },
+        }),
+      ]);
 
       return {
         data: {
-          token,
+          accessToken,
+          refreshToken: refreshTokenValue,
           user: {
             id: user.id,
             email: user.email,
             role: user.role.name,
-            fullName: user.patient?.fullName || user.doctor?.fullName || user.staff?.fullName || "Người dùng",
-            avatarUrl: user.patient?.avatarUrl || user.doctor?.avatarUrl || user.staff?.avatarUrl || null,
+            fullName:
+              user.patient?.fullName ||
+              user.doctor?.fullName ||
+              user.staff?.fullName ||
+              "Người dùng",
+            avatarUrl:
+              user.patient?.avatarUrl ||
+              user.doctor?.avatarUrl ||
+              user.staff?.avatarUrl ||
+              null,
             patientId: user.patient?.id ?? null,
             doctorId: user.doctor?.id ?? null,
             staffId: user.staff?.id ?? null,
@@ -129,6 +168,83 @@ export const authService = {
     }
   },
 
+  //  REFRESH TOKEN
+  async refresh(
+    refreshTokenValue: string,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
+    try {
+      // Tìm trong DB + include user info để tạo payload mới
+      const stored = await prisma.refreshToken.findUnique({
+        where: { token: refreshTokenValue },
+        include: {
+          user: {
+            include: {
+              role: { select: { name: true } },
+              patient: { select: { id: true } },
+              doctor: { select: { id: true } },
+              staff: { select: { id: true } },
+            },
+          },
+        },
+      });
+
+      // Validate
+      if (!stored) return { data: null, error: "Refresh token không hợp lệ" };
+      if (stored.revoked)
+        return { data: null, error: "Refresh token đã bị thu hồi" };
+      if (stored.expiresAt < new Date())
+        return { data: null, error: "Refresh token đã hết hạn" };
+      if (!stored.user.isActive)
+        return { data: null, error: "Tài khoản đang bị khoá" };
+
+      const { user } = stored;
+
+      const tokenPayload = {
+        userId: user.id,
+        role: user.role.name,
+        email: user.email,
+        patientId: user.patient?.id ?? null,
+        doctorId: user.doctor?.id ?? null,
+        staffId: user.staff?.id ?? null,
+      };
+
+      // Rotate — revoke cũ + tạo mới trong 1 transaction
+      const newAccessToken = generateAccessToken(tokenPayload);
+      const newRefreshTokenValue = crypto.randomUUID();
+      const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+
+      await prisma.$transaction([
+        prisma.refreshToken.update({
+          where: { id: stored.id },
+          data: { revoked: true, revokedAt: new Date() },
+        }),
+        prisma.refreshToken.create({
+          data: {
+            userId: user.id,
+            token: newRefreshTokenValue,
+            expiresAt: newExpiresAt,
+            ipAddress: ipAddress ?? null,
+            userAgent: userAgent ?? null,
+          },
+        }),
+      ]);
+
+      return {
+        data: {
+          accessToken: newAccessToken,
+          refreshToken: newRefreshTokenValue,
+        },
+        error: null,
+      };
+    } catch (err) {
+      console.error("Lỗi refresh token:", err);
+      return { data: null, error: "Lỗi hệ thống" };
+    }
+  },
+
+  //  LOGOUT
   async logout(refreshToken: string) {
     try {
       const existing = await prisma.refreshToken.findUnique({
@@ -136,15 +252,12 @@ export const authService = {
       });
 
       if (!existing || existing.revoked) {
-        return { success: true };
+        return { success: true }; // Idempotent
       }
 
       await prisma.refreshToken.update({
         where: { token: refreshToken },
-        data: {
-          revoked: true,
-          revokedAt: new Date(),
-        },
+        data: { revoked: true, revokedAt: new Date() },
       });
 
       return { success: true };
@@ -154,6 +267,7 @@ export const authService = {
     }
   },
 
+  //  GET ME
   async getMe(userId: string) {
     try {
       const user = await prisma.user.findUnique({
@@ -167,7 +281,8 @@ export const authService = {
       });
 
       if (!user) return { data: null, error: "Không tìm thấy người dùng" };
-      if (!user.isActive) return { data: null, error: "Tài khoản đang bị khoá" };
+      if (!user.isActive)
+        return { data: null, error: "Tài khoản đang bị khoá" };
 
       return {
         data: {
@@ -175,8 +290,16 @@ export const authService = {
             id: user.id,
             email: user.email,
             role: user.role.name,
-            fullName: user.patient?.fullName || user.doctor?.fullName || user.staff?.fullName || "Người dùng",
-            avatarUrl: user.patient?.avatarUrl || user.doctor?.avatarUrl || user.staff?.avatarUrl || null,
+            fullName:
+              user.patient?.fullName ||
+              user.doctor?.fullName ||
+              user.staff?.fullName ||
+              "Người dùng",
+            avatarUrl:
+              user.patient?.avatarUrl ||
+              user.doctor?.avatarUrl ||
+              user.staff?.avatarUrl ||
+              null,
             patientId: user.patient?.id ?? null,
             doctorId: user.doctor?.id ?? null,
             staffId: user.staff?.id ?? null,

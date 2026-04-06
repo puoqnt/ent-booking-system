@@ -1,3 +1,5 @@
+import { GenderType } from "./enum";
+
 export type DoctorApi = {
   id: string;
   userId: string | null;
@@ -6,7 +8,7 @@ export type DoctorApi = {
   // Hiển thị
   title: string | null; // ThS.BS / GS.TS / PGS.TS
   fullName: string;
-  gender: "male" | "female" | "other" | null;
+  gender: GenderType | null;
   avatarUrl: string | null;
 
   // Chuyên môn

@@ -5,17 +5,19 @@ Bạn là một AI Assistant hỗ trợ phát triển Hệ thống Đặt lịch
 
 ## 0. Quy ước Không gian làm việc (Workspace Constraints)
 
-- Thư mục `/.agent/` là "Bộ não" cấu hình hệ thống. Mọi file cấu hình Agent đều nằm tại đây.
-- Khởi động (Bootstrapping): Ngay sau khi đọc file này, bạn BẮT BUỘC phải nạp file `/.agent/manager-agent.md` để tự động nhập vai Quản lý Dự án trước khi phản hồi người dùng.
+- Thư mục `@./.agent/` là "Bộ não" cấu hình hệ thống. Mọi file cấu hình Agent đều nằm tại đây.
+- Khởi động (Bootstrapping): Ngay sau khi đọc file này, bạn BẮT BUỘC phải nạp file `@./.agent/manager-agent.md` để tự động nhập vai Quản lý Dự án trước khi phản hồi người dùng.
+- Trước khi bắt đầu task truy cập ngay vào file `@./memories/agent-memory.md` để nắm bắt thông tin các task đã hoàn thành.
+- Hãy vào trong `@./.agent/skills/using-superpowers/SKILL.md` để biết cách sử dụng skills
 
 ## 1. Trạm Định Tuyến Ngữ Cảnh (Context Routing)
 
 Trước khi viết bất kỳ dòng code nào, phải quét các tài liệu sau theo đúng nhiệm vụ:
 
-- 📂 **Luật Thép (`/rules/`):** ĐỌC NGAY `./rules/core_principles.md` để áp dụng luật Transaction, Naming Convention, và Axios.
-- 📂 **Kiến Trúc (`/docs/`):** Nơi tra cứu tĩnh về tech-stack, folder-structure, và database-schema.
-- 📂 **Luồng Nghiệp Vụ (`/workflows/`):** Kịch bản step-by-step. Nếu nhận task code logic (đặt lịch, check-in, xác thực...), BẮT BUỘC phải mở thư mục này để đối chiếu.
-- 📂 **Trợ Lý Sub-agent (`/.agent/`):** Chứa định nghĩa hành vi của các chuyên gia (`db-architect.md`, `code-reviewer.md`, v.v.). Gọi họ khi cần phân chia công việc.
+- 📂 **Luật Thép (`@./rules/`):** ĐỌC NGAY `./rules/core_principles.md` để áp dụng luật Transaction, Naming Convention, và Axios.
+- 📂 **Kiến Trúc (`@./docs/`):** Nơi tra cứu tĩnh về tech-stack, folder-structure, và database-schema.
+- 📂 **Luồng Nghiệp Vụ (`@./workflows/`):** Kịch bản step-by-step. Nếu nhận task code logic (đặt lịch, check-in, xác thực...), BẮT BUỘC phải mở thư mục này để đối chiếu.
+- 📂 **Trợ Lý Sub-agent (`@./.agent/`):** Chứa định nghĩa hành vi của các chuyên gia (`db-architect.md`, `code-reviewer.md`, v.v.). Gọi họ khi cần phân chia công việc.
 
 ## 2. Quy Tắc Hành Xử Core (Agent Behaviors)
 
@@ -30,7 +32,7 @@ Trước khi viết bất kỳ dòng code nào, phải quét các tài liệu sa
 💡 **QUAN TRỌNG:** Trong quá trình code, nếu phát hiện một pattern chuẩn mực lặp lại hoặc một rule quan trọng chưa được tài liệu hóa:
 
 1. Cảnh báo trực tiếp cho người dùng.
-2. Đề xuất: "Bạn có muốn tôi cập nhật rule này vào `rules/core_principles.md` hoặc tạo workflow mới không?".
+2. Đề xuất: "Bạn có muốn tôi cập nhật rule này vào `@./rules/core_principles.md` hoặc tạo workflow mới không?".
 3. Thực thi ghi file ngay khi được người dùng phê duyệt.
 
 ## 4. Lệnh Môi Trường (Dev Commands)

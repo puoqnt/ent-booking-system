@@ -72,6 +72,14 @@ export const appointmentController = {
     } catch (e) { next(e); }
   },
 
+  confirm: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+      const appointment = await appointmentService.confirm(req.params.id as string, req.user.userId);
+      res.json({ message: "Xác nhận lịch hẹn thành công", data: appointment });
+    } catch (e) { next(e); }
+  },
+
   cancel: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = cancelAppointmentDto.parse(req.body);

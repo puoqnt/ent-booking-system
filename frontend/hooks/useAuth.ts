@@ -2,6 +2,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/services/auth.service";
 import type { LoginPayload, RegisterPayload } from "@/types/auth";
+import { AxiosError } from "axios";
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof AxiosError) {
+    return err.response?.data?.message ?? fallback;
+  }
+  return fallback;
+}
 
 export function useLogin() {
   const router = useRouter();
@@ -13,11 +21,10 @@ export function useLogin() {
     setError(null);
     try {
       await authApi.login(payload);
+
       router.push("/");
-    } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || "Đăng nhập thất bại");
-    } finally {
+    } catch (err) {
+      setError(extractErrorMessage(err, "Đăng nhập thất bại"));
       setLoading(false);
     }
   };
@@ -36,10 +43,8 @@ export function useRegister() {
     try {
       await authApi.register(payload);
       router.push("/auth/login");
-    } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || "Đăng ký thất bại");
-    } finally {
+    } catch (err) {
+      setError(extractErrorMessage(err, "Đăng ký thất bại"));
       setLoading(false);
     }
   };

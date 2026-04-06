@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { register, login, logout, getMe } from "./auth.controller";
+import { register, login, logout, getMe, refresh } from "./auth.controller";
 import { authMiddleware } from "../../common/middlewares/auth.middleware";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import { registerDto, loginDto } from "./auth.dto";
@@ -103,6 +103,8 @@ authRouter.post("/logout", logout);
  *       200: { description: Lấy thông tin thành công }
  *       401: { description: Chưa xác thực }
  */
+authRouter.post("/refresh", refresh);
+
 authRouter.get("/me", authMiddleware, getMe);
 
 export default authRouter;

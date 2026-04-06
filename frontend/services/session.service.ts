@@ -5,11 +5,11 @@ import type { AuthUser } from "@/types/auth";
 export async function getSession(): Promise<AuthUser | null> {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
+    const token = cookieStore.get("access_token")?.value;
     if (!token) return null;
 
     const res = await instance.get("/auth/me", {
-      headers: { Cookie: `token=${token}` },
+      headers: { Cookie: `access_token=${token}` },
     });
 
     return res.data?.data?.user || null;

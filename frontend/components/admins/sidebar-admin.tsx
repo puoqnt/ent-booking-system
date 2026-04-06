@@ -1,250 +1,170 @@
 "use client";
-import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import SidebarHeader from "@/components/admins/sidebar-header";
-import SidebarMenu from "@/components/admins/sidebar-menu";
-import {
-  menuItems,
-  submenuData,
-  SubmenuData,
-  SubmenuKey,
-} from "@/types/menu-item-sidebar";
 import SidebarFooter from "@/components/admins/sidebar-footer";
 import { useSidebar } from "@/context/SidebarContext";
+import { adminNavItems } from "@/routes/admin.routes";
+import { AdminNavItem } from "@/types/menu-item-sidebar";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-const SubmenuPopup: React.FC<{
-  data: SubmenuData;
-  position: { top: number; left: number };
-  onClose: () => void;
-}> = ({ data, position, onClose }) => {
-  const [expandedSections, setExpandedSections] = useState<number[]>([0]);
-  const Icon = data.icon;
+// ─── Single Nav Item
+const NavItem: React.FC<{
+  item: AdminNavItem;
+  isCollapsed: boolean;
+  isActive: boolean;
+}> = ({ item, isCollapsed, isActive }) => {
+  const Icon = item.icon;
 
-  const toggleSection = (index: number) => {
-    setExpandedSections((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
-    );
-  };
+  const badgeClasses =
+    item.badgeVariant === "danger"
+      ? "bg-red-500 text-white"
+      : item.badgeVariant === "warning"
+        ? "bg-amber-400 text-gray-800"
+        : "bg-blue-400 text-white";
 
   return (
-    <div
-      className="fixed bg-white rounded-2xl shadow-2xl z-50 overflow-hidden border border-gray-200 animate-slideIn"
-      style={{
-        top: `${Math.min(position.top, window.innerHeight - 650)}px`,
-        left: `${position.left + 20}px`,
-        width: "440px",
-        maxHeight: "calc(100vh - 40px)",
-      }}
-    >
-      <div className="sticky top-0 bg-linear-to-r from-[#0f4c81] to-[#2d6a9f] px-6 py-5 flex items-center gap-4 z-10 shadow-md">
-        <div className="flex items-center gap-3 flex-1">
-          <div className="w-8 h-8 text-white shrink-0">
-            <Icon className="w-8 h-8" />
-          </div>
-          <h2 className="text-lg font-bold text-white">{data.title}</h2>
-        </div>
-        <button
-          onClick={onClose}
-          className="text-white/80 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-all"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-      <div
-        className="overflow-y-auto popup-scrollbar"
-        style={{ maxHeight: "calc(100vh - 160px)" }}
+    <li className="px-2">
+      <Link
+        href={item.href}
+        title={isCollapsed ? item.title : undefined}
+        className={[
+          "relative flex items-center gap-3 px-3 py-2.5 rounded-xl",
+          "transition-all duration-200 group select-none",
+          isActive
+            ? "bg-white text-[#0f4c81] shadow-md font-semibold"
+            : "text-white/80 hover:bg-white/10 hover:text-white",
+        ].join(" ")}
       >
-        {data.sections.map((section, sectionIndex) => (
-          <div
-            key={sectionIndex}
-            className="border-b border-gray-200 last:border-b-0"
+        {/* Active pill */}
+        {isActive && (
+          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-cyan-400 rounded-r-full" />
+        )}
+
+        {/* Icon */}
+        <span
+          className={`shrink-0 ${isActive ? "text-[#0f4c81]" : "text-white/75 group-hover:text-white"}`}
+        >
+          <Icon className="w-[18px] h-[18px]" />
+        </span>
+
+        {/* Label */}
+        <span
+          className={[
+            "text-sm whitespace-nowrap overflow-hidden transition-all duration-300 flex-1",
+            isCollapsed
+              ? "w-0 opacity-0 pointer-events-none"
+              : "w-auto opacity-100",
+          ].join(" ")}
+        >
+          {item.title}
+        </span>
+
+        {/* Badge (expanded) */}
+        {item.badge !== undefined && !isCollapsed && (
+          <span
+            className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none ${badgeClasses}`}
           >
-            <button
-              onClick={() => toggleSection(sectionIndex)}
-              className="w-full flex items-center gap-3 px-6 py-4 bg-linear-to-r from-gray-50 to-white hover:from-gray-100 hover:to-gray-50 transition-all border-l-4 border-[#0f4c81]"
-            >
-              <span className="text-2xl shrink-0">{section.icon}</span>
-              <span className="flex-1 text-left text-[#0f4c81] font-semibold text-base">
-                {section.title}
+            {item.badge}
+          </span>
+        )}
+
+        {/* Badge dot (collapsed) */}
+        {item.badge !== undefined && isCollapsed && (
+          <span
+            className={`absolute top-1 right-1 w-2 h-2 rounded-full border border-[#0f4c81] ${badgeClasses}`}
+          />
+        )}
+
+        {/* Tooltip (collapsed only) */}
+        {isCollapsed && (
+          <div
+            className={[
+              "absolute left-full ml-3 px-2.5 py-1.5",
+              "bg-gray-900 text-white text-xs rounded-lg shadow-xl",
+              "opacity-0 invisible pointer-events-none whitespace-nowrap z-100",
+              "group-hover:opacity-100 group-hover:visible",
+              "transition-all duration-150",
+            ].join(" ")}
+          >
+            {item.title}
+            {item.badge !== undefined && (
+              <span
+                className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none ${badgeClasses}`}
+              >
+                {item.badge}
               </span>
-              <ChevronRight
-                className={`w-5 h-5 text-[#0f4c81] transition-transform duration-300 ${
-                  expandedSections.includes(sectionIndex) ? "rotate-90" : ""
-                }`}
-              />
-            </button>
-            <ul
-              className={`bg-white overflow-hidden transition-all duration-300 ease-in-out ${
-                expandedSections.includes(sectionIndex)
-                  ? "max-h-500 opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
-              {section.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="border-b border-gray-100 last:border-b-0"
-                >
-                  <button
-                    onClick={() => {
-                      console.log("Navigate to:", item.href);
-                      onClose();
-                    }}
-                    className="w-full text-left py-4 px-6 pl-16 text-gray-700 text-sm hover:bg-blue-50 hover:text-[#0f4c81] hover:pl-18 transition-all relative group"
-                  >
-                    <span className="absolute left-12 top-1/2 -translate-y-1/2 w-2 h-2 bg-gray-400 rounded-full group-hover:bg-[#0f4c81] group-hover:scale-125 transition-all" />
-                    <div className="font-medium">{item.title}</div>
-                    {item.description && (
-                      <div className="text-xs text-gray-500 mt-1">
-                        {item.description}
-                      </div>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            )}
+            {/* Arrow */}
+            <span className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-gray-900 rotate-45" />
           </div>
-        ))}
-      </div>
-    </div>
+        )}
+      </Link>
+    </li>
   );
 };
 
+// ─── Sidebar Admin
 export default function SidebarAdmin() {
   const { isCollapsed, setIsCollapsed } = useSidebar();
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
-  const [popupPosition, setPopupPosition] = useState({ top: 0, left: 0 });
+  const pathname = usePathname();
 
-  const handleMenuClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    menuId: string,
-  ) => {
-    if (menuId === "help") {
-      window.location.href = "#help";
-      return;
-    }
-
-    e.preventDefault();
-    const rect = e.currentTarget.getBoundingClientRect();
-
-    setPopupPosition({
-      top: rect.top,
-      left: isCollapsed ? 80 : 288,
-    });
-
-    if (activeMenu === menuId) {
-      setActiveMenu(null);
-    } else {
-      setActiveMenu(menuId);
-    }
+  const isActive = (href: string) => {
+    if (href === "/admin") return pathname === "/admin";
+    return pathname.startsWith(href);
   };
-
-  const handleToggle = () => {
-    setIsCollapsed(!isCollapsed);
-    setActiveMenu(null);
-  };
-
-  const currentSubmenuData = activeMenu
-    ? submenuData[activeMenu as SubmenuKey]
-    : null;
 
   return (
-    <div className="bg-linear-to-br from-gray-50 via-blue-50 to-cyan-50">
-      <nav
-        className={`fixed top-0 left-0 h-screen bg-linear-to-br from-[#0f4c81] via-[#1565a6] to-[#1a7bc4] shadow-2xl z-50 flex flex-col transition-all duration-500 ease-in-out ${
-          isCollapsed ? "w-20" : "w-72"
-        }`}
+    <nav
+      className={[
+        "fixed top-0 left-0 h-screen flex flex-col z-50",
+        "bg-linear-to-b from-[#0d3d6b] via-[#0f4c81] to-[#155fa0]",
+        "shadow-2xl transition-all duration-300 ease-in-out",
+        isCollapsed ? "w-[68px]" : "w-64",
+      ].join(" ")}
+    >
+      {/* Toggle Button */}
+      <button
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        className={[
+          "absolute -right-3.5 top-7 bg-white rounded-full w-7 h-7",
+          "flex items-center justify-center shadow-lg z-50",
+          "border border-gray-200 hover:shadow-xl hover:scale-110",
+          "transition-all duration-200",
+        ].join(" ")}
+        aria-label="Toggle Sidebar"
       >
-        <button
-          onClick={handleToggle}
-          className="absolute -right-4 top-8 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 z-60 border-2 border-[#0f4c81] group"
-          aria-label="Toggle Sidebar"
-        >
-          {isCollapsed ? (
-            <ChevronRight className="w-5 h-5 text-[#0f4c81] group-hover:text-[#1a7bc4]" />
-          ) : (
-            <ChevronLeft className="w-5 h-5 text-[#0f4c81] group-hover:text-[#1a7bc4]" />
-          )}
-        </button>
+        {isCollapsed ? (
+          <ChevronRight className="w-3.5 h-3.5 text-[#0f4c81]" />
+        ) : (
+          <ChevronLeft className="w-3.5 h-3.5 text-[#0f4c81]" />
+        )}
+      </button>
 
-        <SidebarHeader isCollapsed={isCollapsed} />
-        <SidebarMenu
-          menuItems={menuItems}
-          isCollapsed={isCollapsed}
-          activeMenu={activeMenu}
-          onMenuClick={handleMenuClick}
-        />
-        <SidebarFooter isCollapsed={isCollapsed} />
-      </nav>
+      {/* Header */}
+      <SidebarHeader isCollapsed={isCollapsed} />
 
-      {/* Overlay */}
-      {activeMenu && (
-        <div
-          className="fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 backdrop-blur-sm"
-          style={{ left: `${isCollapsed ? 80 : 288}px` }}
-          onClick={() => setActiveMenu(null)}
-        />
-      )}
+      {/* Navigation */}
+      <ul
+        className="flex-1 py-2 space-y-0.5 overflow-y-auto overflow-x-hidden"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {adminNavItems.map((item) => (
+          <NavItem
+            key={item.id}
+            item={item}
+            isCollapsed={isCollapsed}
+            isActive={isActive(item.href)}
+          />
+        ))}
+      </ul>
 
-      {activeMenu && currentSubmenuData && (
-        <SubmenuPopup
-          data={currentSubmenuData}
-          position={popupPosition}
-          onClose={() => setActiveMenu(null)}
-        />
-      )}
+      {/* Divider */}
+      <div className="mx-4 h-px bg-white/10 mb-2" />
 
-      <style>{`
-        @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateX(-20px) scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0) scale(1);
-          }
-        }
-
-        .animate-slideIn {
-          animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: rgba(255, 255, 255, 0.05);
-          border-radius: 3px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.2);
-          border-radius: 3px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.3);
-        }
-
-        .popup-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-
-        .popup-scrollbar::-webkit-scrollbar-track {
-          background: #f1f5f9;
-        }
-
-        .popup-scrollbar::-webkit-scrollbar-thumb {
-          background: #cbd5e1;
-          border-radius: 3px;
-        }
-
-        .popup-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #94a3b8;
-        }
-      `}</style>
-    </div>
+      {/* Footer */}
+      <SidebarFooter isCollapsed={isCollapsed} />
+    </nav>
   );
 }

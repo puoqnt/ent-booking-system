@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { appointmentApi } from "@/services/appointment.service";
-import type { AppointmentResponse } from "@/types/booking";
+import type { AppointmentResponse } from "@/types/appointment";
 
 export function useBookingHistory() {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
@@ -11,8 +11,8 @@ export function useBookingHistory() {
     setLoading(true);
     setError("");
     try {
-      const data = await appointmentApi.getMyAppointments();
-      setAppointments(data);
+      const res = await appointmentApi.getMyAppointments();
+      setAppointments(res.data);
     } catch (err: unknown) {
       console.error(err);
       setError("Không thể tải lịch sử khám. Vui lòng thử lại sau.");

@@ -195,7 +195,7 @@ export const appointmentService = {
   // SEARCH APPOINTMENT
   search: async (query: SearchAppointmentDto) => {
     const whereCondition: any = {};
-    if (query.phone) whereCondition.patient = { phone: query.phone };
+    if (query.phone) whereCondition.patient = { phone: { contains: query.phone } };
     if (query.date)
       whereCondition.timeSlot = { slotDate: new Date(query.date) };
     if (query.status) whereCondition.status = query.status;
@@ -426,6 +426,24 @@ export const appointmentService = {
           cancelledAt: new Date(),
         },
       });
+    });
+  },
+
+  // CONFIRM APPOINTMENT
+  confirm: async (id: string, confirmedByUserId?: string) => {
+    const appointment = await prisma.appointment.findUnique({ where: { id } });
+    if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
+    if (appointment.status !== "pending") {
+      throw new AppError("Chỉ có thể xác nhận lịch hẹn ở trạng thái chờ");
+    }
+
+    return await prisma.appointment.update({
+      where: { id },
+      data: {
+        status: "confirmed",
+        confirmedBy: confirmedByUserId,
+        confirmedAt: new Date(),
+      },
     });
   },
 };

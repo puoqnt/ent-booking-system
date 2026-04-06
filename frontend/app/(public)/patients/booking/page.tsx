@@ -16,6 +16,7 @@ import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useBooking } from "@/hooks/useBooking";
+import { formatTimeSlot, formatDisplayDate, todayVN } from "@/lib/datetime";
 
 const SESSION_LABELS: Record<string, { label: string; icon: React.ReactNode }> =
   {
@@ -23,15 +24,6 @@ const SESSION_LABELS: Record<string, { label: string; icon: React.ReactNode }> =
     afternoon: { label: "Buổi chiều", icon: <Sunset className="w-4 h-4" /> },
     evening: { label: "Buổi tối", icon: <Moon className="w-4 h-4" /> },
   };
-
-const formatTime = (iso: string) => {
-  const d = new Date(iso);
-  const h = String(d.getUTCHours()).padStart(2, "0");
-  const m = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${h}:${m}`;
-};
-
-const getTodayString = () => new Date().toISOString().split("T")[0];
 
 export default function BookingPage() {
   const { user } = useAuthStore();
@@ -77,10 +69,17 @@ export default function BookingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  React.useEffect(() => {
+    // Tự động gán bác sĩ mặc định (Bác sĩ duy nhất của phòng khám)
+    if (doctors && doctors.length > 0 && !selectedDoctorId) {
+      setSelectedDoctorId(doctors[0].id);
+    }
+  }, [doctors, selectedDoctorId, setSelectedDoctorId]);
+
   return (
     <div className="min-h-screen bg-slate-50 py-12 relative">
       {/* Nền Caro Trắng Glassmorphism */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-size-[3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70 pointer-events-none"></div>
 
       <div className="container mx-auto px-4 max-w-4xl relative z-10">
         <div className="text-center mb-10">
@@ -98,7 +97,6 @@ export default function BookingPage() {
         {/* Bọc Form bằng Glassmorphism Card */}
         <div className="bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-xl shadow-slate-200/60 border border-white overflow-hidden">
           {/* Progress Bar */}
-          {/* Progress Bar Premium */}
           <div className="bg-slate-50/50 border-b border-slate-100 px-8 py-8">
             <div className="flex items-center justify-between relative max-w-2xl mx-auto">
               {/* Background Track */}
@@ -121,7 +119,9 @@ export default function BookingPage() {
                   <div
                     key={s.num}
                     className="relative z-10 flex flex-col items-center gap-3 transition-transform duration-500"
-                    style={{ transform: isCurrent ? "scale(1.05)" : "scale(1)" }}
+                    style={{
+                      transform: isCurrent ? "scale(1.05)" : "scale(1)",
+                    }}
                   >
                     <div
                       className={`w-11 h-11 rounded-full flex items-center justify-center font-bold transition-all duration-500 shadow-sm ${
@@ -130,7 +130,9 @@ export default function BookingPage() {
                           : "bg-white text-slate-300 border-2 border-slate-200"
                       }`}
                     >
-                      <s.icon className={`w-5 h-5 ${isCurrent ? "animate-pulse" : ""}`} />
+                      <s.icon
+                        className={`w-5 h-5 ${isCurrent ? "animate-pulse" : ""}`}
+                      />
                     </div>
                     <span
                       className={`text-[13px] font-bold tracking-wide uppercase transition-colors duration-500 ${
@@ -146,7 +148,7 @@ export default function BookingPage() {
           </div>
 
           <div className="p-8">
-            {/* ==================== STEP 1 ==================== */}
+            {/*  STEP 1  */}
             {step === 1 && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <h2 className="text-xl font-bold text-gray-800 border-b border-gray-100 pb-4">
@@ -181,8 +183,8 @@ export default function BookingPage() {
                         Đối tượng khám bệnh
                       </h3>
                       <p className="text-[13px] text-blue-700/80 mt-1">
-                        {bookForSelf 
-                          ? "Đang đặt cho bản thân. Thông tin tự động đồng bộ từ hồ sơ của bạn." 
+                        {bookForSelf
+                          ? "Đang đặt cho bản thân. Thông tin tự động đồng bộ từ hồ sơ của bạn."
                           : "Đang đặt hộ người khác. Vui lòng nhập thông tin của họ bên dưới."}
                       </p>
                     </div>
@@ -193,7 +195,9 @@ export default function BookingPage() {
                           setProfileLoaded(false); // Refetch to restore user info
                         }}
                         className={`px-5 py-2 text-[13.5px] font-medium rounded-md transition-all ${
-                          bookForSelf ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
+                          bookForSelf
+                            ? "bg-blue-600 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-slate-50"
                         }`}
                       >
                         Bản thân
@@ -208,7 +212,9 @@ export default function BookingPage() {
                           setField("address", "");
                         }}
                         className={`px-5 py-2 text-[13.5px] font-medium rounded-md transition-all ${
-                          !bookForSelf ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
+                          !bookForSelf
+                            ? "bg-blue-600 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-slate-50"
                         }`}
                       >
                         Đặt hộ
@@ -321,7 +327,7 @@ export default function BookingPage() {
               </div>
             )}
 
-            {/* ==================== STEP 2 ==================== */}
+            {/*  STEP 2  */}
             {step === 2 && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <h2 className="text-xl font-bold text-gray-800 border-b border-gray-100 pb-4">
@@ -331,56 +337,45 @@ export default function BookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-3">
                     <label className="text-sm font-bold text-slate-700 uppercase tracking-wide">
-                      1. Bác sĩ phụ trách <span className="text-red-500">*</span>
+                      1. Bác sĩ phụ trách{" "}
+                      <span className="text-red-500">*</span>
                     </label>
-                    
-                    {/* Native Select Dropdown */}
-                    <select
-                      value={selectedDoctorId}
-                      onChange={(e) => setSelectedDoctorId(e.target.value)}
-                      className="w-full border border-slate-300 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-slate-800 shadow-sm transition-colors"
-                    >
-                      <option value="">-- Chọn bác sĩ --</option>
-                      {doctors.map((doc) => (
-                        <option key={doc.id} value={doc.id}>
-                          {doc.title ? `${doc.title} ` : ""}
-                          {doc.fullName}
-                        </option>
-                      ))}
-                    </select>
 
-                    {/* Giữ lại UI Card cho bác sĩ đã chọn */}
+
+                    {/* UI Card bác sĩ  */}
                     {selectedDoctorId && (
                       <div className="mt-3 animate-in fade-in zoom-in-95 duration-300">
-                        {doctors.filter(d => d.id === selectedDoctorId).map(doc => (
-                          <div
-                            key={doc.id}
-                            className="flex items-center gap-4 p-4 rounded-xl border border-blue-200 bg-linear-to-r from-blue-50/50 to-white shadow-sm"
-                          >
-                            <div className="relative w-14 h-14 rounded-full overflow-hidden bg-white border-2 border-white shadow-md shrink-0">
-                              {doc.avatarUrl ? (
-                                <Image
-                                  src={doc.avatarUrl}
-                                  alt={doc.fullName}
-                                  fill
-                                  className="object-cover"
-                                />
-                              ) : (
-                                <User className="w-full h-full p-3 text-slate-400" />
-                              )}
-                            </div>
-                            <div>
-                              <div className="font-bold text-slate-800 text-[16px]">
-                                {doc.title ? `${doc.title} ` : ""}
-                                {doc.fullName}
+                        {doctors
+                          .filter((d) => d.id === selectedDoctorId)
+                          .map((doc) => (
+                            <div
+                              key={doc.id}
+                              className="flex items-center gap-4 p-4 rounded-xl border border-blue-200 bg-linear-to-r from-blue-50/50 to-white shadow-sm"
+                            >
+                              <div className="relative w-14 h-14 rounded-full overflow-hidden bg-white border-2 border-white shadow-md shrink-0">
+                                {doc.avatarUrl ? (
+                                  <Image
+                                    src={doc.avatarUrl}
+                                    alt={doc.fullName}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <User className="w-full h-full p-3 text-slate-400" />
+                                )}
                               </div>
-                              <div className="text-sm font-medium text-blue-600 mt-0.5 flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 fill-blue-100 text-blue-600" />
-                                Theo yêu cầu (Tai Mũi Họng)
+                              <div>
+                                <div className="font-bold text-slate-800 text-[16px]">
+                                  {doc.title ? `${doc.title} ` : ""}
+                                  {doc.fullName}
+                                </div>
+                                <div className="text-sm font-medium text-blue-600 mt-0.5 flex items-center gap-1.5">
+                                  <CheckCircle2 className="w-3.5 h-3.5 fill-blue-100 text-blue-600" />
+                                  Theo yêu cầu (Tai Mũi Họng)
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
                       </div>
                     )}
                   </div>
@@ -393,9 +388,19 @@ export default function BookingPage() {
                       type="date"
                       value={selectedDate}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      min={getTodayString()}
-                      className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      min={todayVN()}
+                      className="w-full mt-3 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                     />
+
+                    {/* UX Helper Box */}
+                    <div className="mt-1 p-3 bg-blue-50/70 border border-blue-100 rounded-xl flex items-start gap-3 shadow-sm">
+                      <div className="bg-white p-1.5 rounded-lg border border-blue-100 shadow-sm shrink-0">
+                        <Calendar className="w-4 h-4 text-blue-600" />
+                      </div>
+                      <p className="text-[12.5px] text-blue-800 leading-relaxed font-medium">
+                        Hệ thống sẽ tự động hiển thị các khung giờ khám còn trống tương ứng với ngày bạn chọn
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -469,8 +474,8 @@ export default function BookingPage() {
                           >
                             <Clock className="w-4 h-4" />
                             <span>
-                              {formatTime(slot.startTime)} -{" "}
-                              {formatTime(slot.endTime)}
+                              {formatTimeSlot(slot.startTime)} -{" "}
+                              {formatTimeSlot(slot.endTime)}
                             </span>
                             {isFull && (
                               <span className="text-xs text-red-400">
@@ -492,7 +497,7 @@ export default function BookingPage() {
               </div>
             )}
 
-            {/* ==================== STEP 3 ==================== */}
+            {/*  STEP 3  */}
             {step === 3 && result && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 text-center py-6">
                 <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -521,16 +526,18 @@ export default function BookingPage() {
                   <div className="flex justify-between">
                     <span className="text-gray-500">Bác sĩ phụ trách:</span>
                     <span className="font-medium text-gray-800">
-                      {result.timeSlot?.doctor?.title ? `${result.timeSlot.doctor.title} ` : ""}
+                      {result.timeSlot?.doctor?.title
+                        ? `${result.timeSlot.doctor.title} `
+                        : ""}
                       {result.timeSlot?.doctor?.fullName}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Thời gian:</span>
                     <span className="font-medium text-gray-800">
-                      {formatTime(result.timeSlot?.startTime)} -{" "}
-                      {formatTime(result.timeSlot?.endTime)} |{" "}
-                      {new Date(result.timeSlot?.slotDate).toLocaleDateString("vi-VN")}
+                      {formatTimeSlot(result.timeSlot?.startTime)} -{" "}
+                      {formatTimeSlot(result.timeSlot?.endTime)} |{" "}
+                      {formatDisplayDate(result.timeSlot?.slotDate)}
                     </span>
                   </div>
                   <div className="flex justify-between">

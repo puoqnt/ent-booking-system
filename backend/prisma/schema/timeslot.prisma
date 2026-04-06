@@ -20,5 +20,6 @@ model TimeSlot {
   doctor       Doctor        @relation(fields: [doctorId], references: [id])
   appointments Appointment[]
 
+  @@unique([doctorId, slotDate, startTime])
   @@map("time_slots")
 }

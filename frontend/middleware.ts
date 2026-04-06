@@ -23,7 +23,7 @@ function decodeJwt(token: string) {
 }
 
 export function middleware(request: NextRequest) {
-  const token = request.cookies.get("token")?.value;
+  const token = request.cookies.get("access_token")?.value;
   const path = request.nextUrl.pathname;
 
   const isAuthRoute =

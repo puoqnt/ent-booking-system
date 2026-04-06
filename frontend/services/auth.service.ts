@@ -15,11 +15,8 @@ export const authApi = {
 
   logout: async () => {
     try {
-      // Gọi API Route same-origin của Next.js
-      // API route này sẽ tự gọi Backend và xoá cookie
-      await fetch("/api/logout", { method: "POST" });
+      await instance.post("/auth/logout");
     } catch {
-      // Fallback: nếu lỗi thì vẫn clear state
     } finally {
       useAuthStore.getState().clearAuth();
     }

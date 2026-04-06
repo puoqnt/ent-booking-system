@@ -28,10 +28,25 @@ const Headers = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      authApi
+        .getMe()
+        .then((res) => {
+          const userData = res.data?.data?.user;
+          if (userData) useAuthStore.getState().setAuth(userData);
+        })
+        .catch(() => {
+          // Không có session hợp lệ — giữ nguyên unauthenticated
+        });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleLogout = async () => {
     setIsDropdownOpen(false);
     await authApi.logout();
-    window.location.reload();
+    window.location.href = "/";
   };
 
   useEffect(() => {
@@ -193,7 +208,7 @@ const Headers = () => {
                   <span className="text-[10px] text-sky-400/80 uppercase tracking-widest font-extrabold">
                     Xin chào
                   </span>
-                  <span className="text-white text-[14px] font-bold truncate max-w-[140px] leading-tight">
+                  <span className="text-white text-[14px] font-bold truncate max-w-[200px] leading-tight">
                     {user.fullName}
                   </span>
                 </div>

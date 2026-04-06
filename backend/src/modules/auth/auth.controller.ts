@@ -2,13 +2,34 @@ import { Request, Response } from "express";
 import { authService } from "./auth.service";
 import { registerDto, loginDto } from "./auth.dto";
 
-const COOKIE_OPTIONS = {
+//  Cookie Options
+const IS_PROD = process.env.NODE_ENV === "production";
+
+const ACCESS_TOKEN_COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: IS_PROD,
   sameSite: "lax" as const,
-  maxAge: 7 * 24 * 60 * 60 * 1000,
+  maxAge: 60 * 60 * 1000, // 1 giờ
   path: "/",
 };
+
+const REFRESH_TOKEN_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: IS_PROD,
+  sameSite: "lax" as const,
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
+  path: "/",
+};
+
+const CLEAR_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: IS_PROD,
+  sameSite: "lax" as const,
+  maxAge: 0,
+  path: "/",
+};
+
+//  Handlers
 
 export const register = async (req: Request, res: Response) => {
   const result = registerDto.safeParse(req.body);
@@ -37,14 +58,26 @@ export const login = async (req: Request, res: Response) => {
     return;
   }
 
-  const { data, error } = await authService.login(result.data);
+  const ipAddress = req.ip ?? req.headers["x-forwarded-for"]?.toString();
+  const userAgent = req.headers["user-agent"];
+
+  const { data, error } = await authService.login(
+    result.data,
+    ipAddress,
+    userAgent,
+  );
 
   if (error) {
     res.status(401).json({ message: error });
     return;
   }
 
-  res.cookie("token", data!.token, COOKIE_OPTIONS);
+  // Set accessToken ngắn hạn + refreshToken dài hạn
+  res.cookie("access_token", data!.accessToken, ACCESS_TOKEN_COOKIE_OPTIONS);
+  res.cookie("refresh_token", data!.refreshToken, REFRESH_TOKEN_COOKIE_OPTIONS);
+
+  // Xóa cookie cũ
+  res.clearCookie("token", { path: "/" });
 
   res.status(200).json({
     message: "Đăng nhập thành công",
@@ -52,20 +85,53 @@ export const login = async (req: Request, res: Response) => {
   });
 };
 
-export const logout = async (req: Request, res: Response) => {
-  const { refreshToken } = req.body as { refreshToken?: string };
+export const refresh = async (req: Request, res: Response) => {
+  // Đọc refreshToken từ cookie httpOnly
+  const refreshTokenValue = req.cookies?.refresh_token as string | undefined;
 
-  if (refreshToken) {
-    await authService.logout(refreshToken);
+  if (!refreshTokenValue) {
+    res.status(401).json({ message: "Không tìm thấy refresh token" });
+    return;
   }
 
-  res.cookie("token", "", {
-    path: "/",
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 0,
-  });
+  const ipAddress = req.ip ?? req.headers["x-forwarded-for"]?.toString();
+  const userAgent = req.headers["user-agent"];
+
+  const { data, error } = await authService.refresh(
+    refreshTokenValue,
+    ipAddress,
+    userAgent,
+  );
+
+  if (error || !data) {
+    // Xóa cả 2 cookies khi refresh thất bại
+    res.cookie("access_token", "", CLEAR_COOKIE_OPTIONS);
+    res.cookie("refresh_token", "", CLEAR_COOKIE_OPTIONS);
+    res
+      .status(401)
+      .json({ message: error || "Không thể làm mới phiên đăng nhập" });
+    return;
+  }
+
+  // Cập nhật cả 2 cookies với token mới
+  res.cookie("access_token", data.accessToken, ACCESS_TOKEN_COOKIE_OPTIONS);
+  res.cookie("refresh_token", data.refreshToken, REFRESH_TOKEN_COOKIE_OPTIONS);
+
+  res.status(200).json({ message: "Làm mới phiên thành công" });
+};
+
+export const logout = async (req: Request, res: Response) => {
+  // Đọc refreshToken từ cookie
+  const refreshTokenValue = req.cookies?.refresh_token as string | undefined;
+
+  if (refreshTokenValue) {
+    await authService.logout(refreshTokenValue);
+  }
+
+  // Xóa cả 2 cookies
+  res.cookie("access_token", "", CLEAR_COOKIE_OPTIONS);
+  res.cookie("refresh_token", "", CLEAR_COOKIE_OPTIONS);
+
   res.status(200).json({ message: "Đăng xuất thành công" });
 };
 

@@ -7,7 +7,7 @@ import {
 } from "./patient.dto";
 
 // Sinh mã mã bệnh nhân: BN + năm + 4 số random
-const generatePatientCode = async (): Promise<string> => {
+export const generatePatientCode = async (): Promise<string> => {
   const yyyy = new Date().getFullYear();
   let patientCode = "";
   let isUnique = false;

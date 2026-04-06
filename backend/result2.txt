@@ -1,0 +1,47 @@
+﻿
+≡ƒöì [DRY RUN] ─É├ú t├¼m thß║Ñy 428 ca kh├ím trong 3 tuß║ºn tß╗¢i (tß║ío gß║ºn ─æ├óy).
+
+≡ƒôä Mß║½u 3 bß║ún ghi ngß║½u nhi├¬n ─æß╗â x├íc minh lß╗ùi Timezone / Chß╗º nhß║¡t:
+[
+  {
+    id: '61f13125-2318-447c-86eb-4a2d8ab27fc5',
+    doctorId: '6e950490-103a-436e-baa9-b565546d4af9',
+    slotDate: 2026-04-06T00:00:00.000Z,
+    session: 'morning',
+    startTime: 1970-01-01T10:00:00.000Z,
+    endTime: 1970-01-01T10:30:00.000Z,
+    maxPatients: 1,
+    bookedCount: 0,
+    status: 'available',
+    createdAt: 2026-04-03T22:07:40.052Z,
+    updatedAt: 2026-04-03T22:07:40.052Z
+  },
+  {
+    id: '7fd85c47-210a-43db-a73c-b921502a2858',
+    doctorId: '6e950490-103a-436e-baa9-b565546d4af9',
+    slotDate: 2026-04-06T00:00:00.000Z,
+    session: 'morning',
+    startTime: 1970-01-01T09:30:00.000Z,
+    endTime: 1970-01-01T10:00:00.000Z,
+    maxPatients: 1,
+    bookedCount: 0,
+    status: 'available',
+    createdAt: 2026-04-03T22:07:40.052Z,
+    updatedAt: 2026-04-03T22:07:40.052Z
+  },
+  {
+    id: 'bf447fb4-0c5d-43ae-a842-66d904cd8190',
+    doctorId: '6e950490-103a-436e-baa9-b565546d4af9',
+    slotDate: 2026-04-06T00:00:00.000Z,
+    session: 'morning',
+    startTime: 1970-01-01T09:00:00.000Z,
+    endTime: 1970-01-01T09:30:00.000Z,
+    maxPatients: 1,
+    bookedCount: 0,
+    status: 'available',
+    createdAt: 2026-04-03T22:07:40.051Z,
+    updatedAt: 2026-04-03T22:07:40.051Z
+  }
+]
+
+≡ƒ¢æ Cß║óNH B├üO: ─Éang chß║íy chß║┐ ─æß╗Ö Dry Run. Lß╗çnh x├│a ch╞░a ─æ╞░ß╗úc thß╗▒c thi.

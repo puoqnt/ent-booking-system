@@ -30,10 +30,10 @@ const getStatusBadge = (status: string) => {
           Đang thực hiện
         </span>
       );
-    case "completed":
+    case "confirmed":
       return (
         <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700">
-          Đã khám xong
+          Đã xác nhận
         </span>
       );
     case "cancelled":
@@ -201,13 +201,13 @@ export default function UserAppointmentsPage() {
                         </>
                       ) : (
                         <>
-                          Xem thông tin gửi đi <ChevronDown size={16} />
+                          Xem thông tin <ChevronDown size={16} />
                         </>
                       )}
                     </button>
                   </div>
 
-                  {/* Khung Chi tiết form data (Mở rộng) */}
+                  {/* Chi tiết */}
                   {expandedId === appt.id && (
                     <div className="mt-4 pt-4 border-t border-dashed border-slate-200 bg-slate-50/70 rounded-xl p-5 text-[13px] text-slate-700 space-y-4 animate-in slide-in-from-top-2 fade-in duration-300">
                       <h4 className="font-semibold text-slate-800 text-[14px]">
@@ -251,9 +251,7 @@ export default function UserAppointmentsPage() {
                           </p>
                         </div>
                         <div>
-                          <p className="text-slate-500 mb-1">
-                            Mã y tế (Hệ thống)
-                          </p>
+                          <p className="text-slate-500 mb-1">Mã bệnh nhân</p>
                           <p className="font-semibold text-blue-600 font-mono">
                             {appt.patient.patientCode || "Chưa cấp"}
                           </p>

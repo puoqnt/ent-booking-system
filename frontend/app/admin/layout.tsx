@@ -13,7 +13,7 @@ function AdminLayoutContent({
     <div className="flex h-screen">
       <SidebarAdmin />
       <main
-        className={`flex-1 transition-all duration-500 p-8 overflow-auto ${isCollapsed ? "ml-20" : "ml-72"}`}
+        className={`flex-1 transition-all duration-300 p-8 overflow-auto ${isCollapsed ? "ml-[68px]" : "ml-64"}`}
       >
         {children}
       </main>

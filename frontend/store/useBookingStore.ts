@@ -1,11 +1,8 @@
 import { create } from "zustand";
 import type { DoctorApi } from "@/types/doctor";
-import {
-  type TimeSlotApi,
-  type AppointmentResponse,
-  type BookingState,
-  initialState,
-} from "@/types/booking";
+import { type BookingState, initialState } from "@/types/booking";
+import { TimeSlotApi } from "@/types/timeslot";
+import { AppointmentResponse } from "@/types/appointment";
 
 type BookingActions = {
   setStep: (step: number) => void;

@@ -170,4 +170,20 @@ router.patch("/:id/complete", authGuard, StaffGuard, appointmentController.compl
  */
 router.patch("/:id/cancel", authGuard, appointmentController.cancel);
 
+/**
+ * @swagger
+ * /api/appointments/{id}/confirm:
+ *   patch:
+ *     tags: [Appointments]
+ *     summary: Xác nhận lịch hẹn (Staff)
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: Xác nhận thành công }
+ */
+router.patch("/:id/confirm", authGuard, StaffGuard, appointmentController.confirm);
+
 export default router;

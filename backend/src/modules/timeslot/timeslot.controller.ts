@@ -1,13 +1,25 @@
 import { Request, Response, NextFunction } from "express";
 import { timeslotService } from "./timeslot.service";
 import { filterTimeSlotDto, generateTimeSlotsDto, updateTimeSlotDto } from "./timeslot.dto";
+import { z } from "zod";
 
 export const timeslotController = {
   generate: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = generateTimeSlotsDto.parse(req.body);
       const result = await timeslotService.generateSlots(data);
-      res.status(201).json({ message: `Đã sinh thành công ${result.count} khung giờ khám` });
+      res.status(201).json({ message: `Đã sinh thành công ${result.count} khung giờ khám`, count: result.count });
+    } catch (error: any) {
+      if (error.name === "ZodError") return res.status(400).json({ errors: error.errors });
+      next(error);
+    }
+  },
+
+  generateNext3Weeks: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { doctorId } = z.object({ doctorId: z.string().uuid() }).parse(req.body);
+      const result = await timeslotService.generateNext3Weeks(doctorId);
+      res.status(201).json({ message: `Đã sinh thành công ${result.count} khung giờ cho 3 tuần tiếp theo`, count: result.count });
     } catch (error: any) {
       if (error.name === "ZodError") return res.status(400).json({ errors: error.errors });
       next(error);
@@ -18,6 +30,18 @@ export const timeslotController = {
     try {
       const filter = filterTimeSlotDto.parse(req.query);
       const slots = await timeslotService.findAll(filter);
+      res.json(slots);
+    } catch (error: any) {
+      if (error.name === "ZodError") return res.status(400).json({ errors: error.errors });
+      next(error);
+    }
+  },
+
+  // Admin: lấy tất cả slots bất kể trạng thái
+  getAllAdmin: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const filter = filterTimeSlotDto.parse(req.query);
+      const slots = await timeslotService.findAllAdmin(filter);
       res.json(slots);
     } catch (error: any) {
       if (error.name === "ZodError") return res.status(400).json({ errors: error.errors });

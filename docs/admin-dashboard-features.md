@@ -4,7 +4,6 @@ Tài liệu này đặc tả các chức năng cần thiết cho giao diện qu�
 
 > **💡 QUY TẮC HIỂN THỊ VÀ TRUY CẬP (RBAC):**
 >
-> - **Role Y Tá (Nurse):** Giao diện trên thanh Sidebar được thiết kế thu gọn. **Chỉ hiển thị riêng** chùm tính năng nghiệp vụ lâm sàng thuộc mục `Phần 8`.
 > - **Role Admin / Lễ Tân:** Có toàn quyền truy cập. Tài khoản `Admin` sẽ nhìn thấy và có thể tương tác với **toàn bộ tính năng từ Phần 1 đến Phần 8** (Bao gồm cả tính năng của Y tá).
 
 ---
@@ -32,10 +31,12 @@ Tài liệu này đặc tả các chức năng cần thiết cho giao diện qu�
   - Hệ thống hỗ trợ sinh lịch tự động định kỳ (Recurring Schedule).
   - Khả năng **Custom Days:** Admin có thể chủ động cấu hình thủ công cho các "Ngày ngoại lệ" (Ví dụ: Thêm ngày OT làm thêm cuối tuần hoặc thiết lập ngày nghỉ lễ).
   - Lịch (Calendar View): Giao diện hiển thị các ngày làm việc. Quản trị viên bấm/chọn vào ngày nào sẽ lập tức xổ ra các ca khám của ngày đó.
+  - Đặc Biệt: Xem thêm luồng hoạt động tại /worksflow/schedule_generation.md để thiết cách luòng hoạt động mà viết ui
 - **Quản lý Timeslots (Khung giờ khám):**
   - **Tự động chia ca (Auto-split):** Khi tạo/điều chỉnh ca làm việc (Session), Admin chỉ cần nhập **Giờ Bắt Đầu** và **Giờ Kết Thúc** (VD: Sáng: 08:00 - 12:00).
   - Hệ thống sẽ dùng thuật toán tự động chia cắt khoảng thời gian này thành các slot nhỏ, **mỗi ca đúng 30 phút** (08:00, 08:30, 09:00...).
   - Cho phép admin can thiệp sửa đổi các khung giờ riêng lẻ (Block slot, đổi trạng thái) nếu cần.
+- Đặc Biệt: Xem thêm luồng hoạt động tại /worksflow/schedule_generation.md để thiết cách luòng hoạt động mà viết ui
 
 ---
 
@@ -78,14 +79,3 @@ _Chức năng này được Lễ tân sử dụng chủ yếu khi người bện
     2. **Email trực tiếp:** Hệ thống tìm kiếm tài khoản theo Số Điện Thoại, lấy ra Email liên kết, và **bắn thẳng bản PDF record medical** vào địa chỉ Email của họ để dễ dàng lưu trữ.
 
 ---
-
-## 8. Chức năng Quản lý dành cho Y tá (Nurse Dashboard)
-
-_Giao diện thiết kế tối ưu hóa cho tốc độ thao tác của Y tá tại phòng chờ/phòng khám._
-
-- **Quản lý & Theo dõi ca khám trong ngày:** Bảng danh sách realtime tình trạng bệnh nhân (Đang chờ, Đã Check-in, Đang khám).
-- **Thống kê nhanh:** Theo dõi thống kê số lượng bệnh nhân mới trong ngày.
-- **Tạo Hồ sơ Bệnh án (Medical Record):**
-  - Người dùng Y tá sẽ thao tác **Khởi tạo Bệnh án mới** (Medical Record) ngay sau khi bác sĩ hoàn tất quá trình khám.
-  - Sau khi Y tá tạo xong, bản Record này sẽ đóng vai trò "căn cứ" tự động đẩy lên màn hình bảng kê ngoài quầy của Admin để tiến hành phát thuốc.
-- **In Hóa đơn & Phiếu khám:** Có nút truy cập nhanh để In phiếu khám / phần hóa đơn (có gắn mã recordCode/barcode) đưa cho bệnh nhân cầm ra quầy Admin.
