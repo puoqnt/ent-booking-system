@@ -22,7 +22,6 @@ enum AppointmentStatus {
   pending
   confirmed
   checked_in
-  in_progress
   completed
   cancelled
   no_show
@@ -43,19 +42,14 @@ enum BookingType {
 
 enum PaymentStatus {
   pending
-  paid
+  success
   failed
-  expired
-  refunded
-  waived
 }
 
 enum PaymentMethod {
   vnpay
   cash
   bank_transfer
-  momo
-  zalopay
 }
 
 enum PatientStatus {

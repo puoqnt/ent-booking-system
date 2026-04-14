@@ -1,4 +1,4 @@
-import { DoctorApi } from "@/types/doctor";
+import { Doctor } from "@/types/doctor";
 import { GenderType } from "@/types/enum";
 import { TimeSlotApi } from "./timeslot";
 import { AppointmentResponse } from "./appointment";
@@ -33,7 +33,7 @@ export type BookingState = {
   bookForSelf: boolean;
 
   // Schedule
-  doctors: DoctorApi[];
+  doctors: Doctor[];
   selectedDoctorId: string;
   selectedDate: string;
   slots: TimeSlotApi[];
@@ -45,6 +45,14 @@ export type BookingState = {
   submitting: boolean;
   result: AppointmentResponse | null;
   error: string;
+
+  // Payment
+  paymentSubmitting: boolean;
+  paymentError: string;
+
+  // Cải tiến UX: theo dõi các trường đã có dữ liệu từ profile để khóa
+  initialDisabledFields: string[];
+  errors: Record<string, string>;
 };
 
 export const initialState: BookingState = {
@@ -68,4 +76,8 @@ export const initialState: BookingState = {
   submitting: false,
   result: null,
   error: "",
+  paymentSubmitting: false,
+  paymentError: "",
+  initialDisabledFields: [],
+  errors: {},
 };

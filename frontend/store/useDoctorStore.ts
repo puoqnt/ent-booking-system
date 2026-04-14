@@ -1,14 +1,14 @@
 import { create } from "zustand";
-import type { DoctorApi } from "@/types/doctor";
+import type { Doctor } from "@/types/doctor";
 
 type DoctorState = {
-  doctors: DoctorApi[];
-  selectedDoctor: DoctorApi | null;
+  doctors: Doctor[];
+  selectedDoctor: Doctor | null;
   loading: boolean;
   error: string | null;
 
-  setDoctors: (doctors: DoctorApi[]) => void;
-  setSelectedDoctor: (doctor: DoctorApi | null) => void;
+  setDoctors: (doctors: Doctor[]) => void;
+  setSelectedDoctor: (doctor: Doctor | null) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
 };

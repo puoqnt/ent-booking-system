@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Calendar,
   UserCircle2,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { useBookingHistory } from "@/hooks/useBookingHistory";
 import { useAuthStore } from "@/store/useAuthStore";
+import { formatTimeSlot, formatDisplayDate } from "@/lib/datetime";
 import dayjs from "dayjs";
 
 const getStatusBadge = (status: string) => {
@@ -56,6 +58,27 @@ export default function UserAppointmentsPage() {
     useBookingHistory();
   const { user } = useAuthStore();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const lastProcessedCode = useRef<string | null>(null);
+
+  useEffect(() => {
+    const code = searchParams.get("code");
+    
+    // Chỉ thực hiện mở rộng nếu có code và code này chưa được xử lý trước đó
+    if (code && appointments.length > 0 && code !== lastProcessedCode.current) {
+      const found = appointments.find((a) => a.appointmentCode === code);
+      if (found) {
+        // Sử dụng setTimeout để đẩy việc setState ra khỏi luồng đồng bộ của Effect
+        // Điều này giúp tránh lỗi "Cascading renders"
+        setTimeout(() => {
+          setExpandedId(found.id);
+        }, 0);
+        
+        // Lưu lại code đã xử lý
+        lastProcessedCode.current = code;
+      }
+    }
+  }, [searchParams, appointments]);
 
   if (loading)
     return (
@@ -119,13 +142,12 @@ export default function UserAppointmentsPage() {
                       <p className="text-[13px] text-slate-500 flex items-center gap-1.5">
                         <Clock size={14} className="text-slate-400" />
                         <span className="font-medium text-slate-700">
-                          Ngày{" "}
-                          {dayjs(appt.timeSlot.slotDate).format("DD/MM/YYYY")}
+                          Ngày {formatDisplayDate(appt.timeSlot.slotDate)}
                         </span>
                         <span className="text-slate-400 px-1">•</span>
                         <span>
-                          {dayjs(appt.timeSlot.startTime).format("HH:mm")} -{" "}
-                          {dayjs(appt.timeSlot.endTime).format("HH:mm")}
+                          {formatTimeSlot(appt.timeSlot.startTime)} -{" "}
+                          {formatTimeSlot(appt.timeSlot.endTime)}
                         </span>
                       </p>
                     </div>

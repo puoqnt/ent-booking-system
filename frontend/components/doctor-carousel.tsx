@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { DoctorApi } from "@/types/doctor";
+import type { Doctor } from "@/types/doctor";
 const ITEMS_PER_VIEW = 4;
 const AUTO_PLAY_MS = 3500;
 
-function DoctorCard({ doctor }: { doctor: DoctorApi }) {
+function DoctorCard({ doctor }: { doctor: Doctor }) {
   return (
     <div className="flex flex-col bg-white rounded-xl overflow-visible shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-300 w-full">
       {/* Image */}
@@ -46,7 +46,7 @@ function DoctorCard({ doctor }: { doctor: DoctorApi }) {
   );
 }
 
-export default function DoctorCarousel({ doctors }: { doctors: DoctorApi[] }) {
+export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
   const totalPages = Math.ceil(doctors.length / ITEMS_PER_VIEW);
   const [currentPage, setCurrentPage] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);

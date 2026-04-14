@@ -1,19 +1,14 @@
 import { ROUTES } from "@/routes/nav.routes";
 import {
   Calendar,
-  Clock,
-  TrendingUp,
   Users,
   UserCog,
   ClipboardList,
-  CheckCircle2,
-  AlertCircle,
   CreditCard,
   ArrowUpRight,
   CalendarPlus,
   Search,
   PhoneCall,
-  FileText,
   Activity,
 } from "lucide-react";
 
@@ -129,7 +124,7 @@ function AdminDashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50/30 to-cyan-50/20">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50/30 to-cyan-50/20 rounded-md p-3">
       {/* Page Header */}
       <div className="mb-8">
         <div className="flex items-start justify-between">
@@ -152,7 +147,7 @@ function AdminDashboard() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         {statCards.map((card, i) => {
           const Icon = card.icon;
           return (
@@ -187,10 +182,10 @@ function AdminDashboard() {
             </div>
           );
         })}
-      </div>
+      </div> */}
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {[
           {
             label: "Quản lý lịch hẹn",
@@ -233,11 +228,10 @@ function AdminDashboard() {
             </a>
           );
         })}
-      </div>
+      </div> */}
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {/* Today Appointments Table */}
+      {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-bold text-gray-800">
@@ -304,7 +298,6 @@ function AdminDashboard() {
           </div>
         </div>
 
-        {/* Today Doctors */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-bold text-gray-800">
@@ -346,7 +339,7 @@ function AdminDashboard() {
             ))}
           </div>
         </div>
-      </div>
+      </div>  */}
 
       {/* EMR Pending Section */}
       {/* <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">

@@ -24,7 +24,7 @@ export default function UserDashboardLayout({
 
   return (
     <div className="min-h-screen bg-slate-50/50 py-10">
-      <div className="container lg:max-w-6xl mx-auto px-4">
+      <div className="container lg:max-w-[1350px] mx-auto px-4">
         <div className="flex flex-col md:flex-row gap-8">
           {/* Sidebar */}
           <aside className="w-full md:w-72 shrink-0">

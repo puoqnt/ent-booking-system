@@ -32,8 +32,10 @@ export type AppointmentResponse = {
   symptoms: string | null;
   bookedById: string | null;
   createdAt: string;
+  updatedAt: string;
   patient: {
     id: string;
+    userId: string | null;
     fullName: string;
     phone: string;
     patientCode: string | null;

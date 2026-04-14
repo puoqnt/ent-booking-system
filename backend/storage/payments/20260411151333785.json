@@ -1,0 +1,15 @@
+{
+  "appointmentData": {
+    "timeSlotId": "3c4309cc-2600-4439-a6b3-5e589f78563e",
+    "symptoms": "Test persistent storage",
+    "bookForSelf": false,
+    "patientInfo": {
+      "fullName": "persistent_test",
+      "phone": "1234567890",
+      "dateOfBirth": "1990-01-01",
+      "gender": "male",
+      "address": "Ha Noi"
+    }
+  },
+  "amount": 50000
+}

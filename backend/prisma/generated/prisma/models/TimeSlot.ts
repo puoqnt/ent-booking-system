@@ -290,6 +290,7 @@ export type TimeSlotOrderByWithRelationInput = {
 
 export type TimeSlotWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  doctorId_slotDate_startTime?: Prisma.TimeSlotDoctorIdSlotDateStartTimeCompoundUniqueInput
   AND?: Prisma.TimeSlotWhereInput | Prisma.TimeSlotWhereInput[]
   OR?: Prisma.TimeSlotWhereInput[]
   NOT?: Prisma.TimeSlotWhereInput | Prisma.TimeSlotWhereInput[]
@@ -305,7 +306,7 @@ export type TimeSlotWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"TimeSlot"> | Date | string
   doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
   appointments?: Prisma.AppointmentListRelationFilter
-}, "id">
+}, "id" | "doctorId_slotDate_startTime">
 
 export type TimeSlotOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -457,6 +458,12 @@ export type TimeSlotListRelationFilter = {
 
 export type TimeSlotOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type TimeSlotDoctorIdSlotDateStartTimeCompoundUniqueInput = {
+  doctorId: string
+  slotDate: Date | string
+  startTime: Date | string
 }
 
 export type TimeSlotCountOrderByAggregateInput = {

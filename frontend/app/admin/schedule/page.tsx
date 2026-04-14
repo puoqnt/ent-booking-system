@@ -6,7 +6,8 @@ import { timeslotApi } from "@/services/timeslot.service";
 import { doctorApi } from "@/services/doctor.service";
 
 import { TimeSlot } from "@/types/timeslot";
-import { DoctorApi } from "@/types/doctor";
+import { TimeSlot } from "@/types/timeslot";
+import { Doctor } from "@/types/doctor";
 import { ScheduleHeader } from "@/components/admins/schedule/ScheduleHeader";
 import { ManualModePanel } from "@/components/admins/schedule/ManualModePanel";
 import { WeekCalendar } from "@/components/admins/schedule/WeekCalendar";
@@ -23,7 +24,7 @@ function getWeekStart(date: Date) {
 }
 
 export default function SchedulePage() {
-  const [doctors, setDoctors] = useState<DoctorApi[]>([]);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>("");
 
   const [weekStart, setWeekStart] = useState<Date>(() =>
@@ -68,11 +69,10 @@ export default function SchedulePage() {
   // Load doctors
   useEffect(() => {
     doctorApi
-      .getAll()
+      .getDoctors()
       .then((list) => {
-        const doctorsList = list as DoctorApi[];
-        setDoctors(doctorsList);
-        if (doctorsList.length > 0) setSelectedDoctorId(doctorsList[0].id);
+        setDoctors(list);
+        if (list.length > 0) setSelectedDoctorId(list[0].id);
       })
       .catch(() => {});
   }, []);

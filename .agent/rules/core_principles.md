@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # LUẬT KIẾN TRÚC LÕI & QUY TẮC PHÁT TRIỂN (CORE PRINCIPLES)
 
 _(Tài liệu này là bộ luật thép áp dụng cho toàn bộ dự án)_
@@ -9,6 +13,7 @@ _(Tài liệu này là bộ luật thép áp dụng cho toàn bộ dự án)_
 **Rule phát hiện Rule mới (Self-Evolving):**
 Khi Agent phát hiện một nguyên tắc quan trọng trong quá trình làm việc, BẮT BUỘC phải làm theo 3 bước:
 
+0. Bắt buộc phải quyét qua các tầng Layered Architecture mà có chức năng liên quan để còn tái sử dụng các thành phần đã có sẵn,tuyệt đối không tạo thêm rác ở trong component trong khi đã có quy định về Layered Architecture
 1. Cảnh báo tới user.
 2. Hỏi ý kiến: "Bạn có muốn lưu rule này vào `core_principles.md` không?"
 3. Nếu user đồng ý → tự động cập nhật file này ngay lập tức.
@@ -22,7 +27,7 @@ Khi Agent phát hiện một nguyên tắc quan trọng trong quá trình làm v
 Mỗi layer có trách nhiệm rõ ràng, tuyệt đối không được trộn lẫn:
 
 - **`types/`**: Khai báo type/interface, không có logic thực thi.
-- **`store/`**: Zustand — chỉ chứa global state + setters thuần túy.
+- **`store/`**: Zustand — chỉ chứa global state (useState()) + setters thuần túy.
 - **`services/`**: Hàm gọi API backend (BẮT BUỘC dùng `instance` Axios cấu hình sẵn).
 - **`hooks/`**: Data fetching, derived state, business logic.
 - **`app/`, `components/`**: UI thuần túy, tuyệt đối không có API call trực tiếp tại đây.

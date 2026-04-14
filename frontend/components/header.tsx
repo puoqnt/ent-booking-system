@@ -37,7 +37,6 @@ const Headers = () => {
           if (userData) useAuthStore.getState().setAuth(userData);
         })
         .catch(() => {
-          // Không có session hợp lệ — giữ nguyên unauthenticated
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -177,14 +176,6 @@ const Headers = () => {
 
           {/* Auth */}
           <div className="flex items-center justify-end gap-3 md:gap-4 shrink-0">
-            {/* <Link
-              href={ROUTES.DOCTORS}
-              className="hidden xl:flex items-center gap-2 rounded-full border-2 border-slate-700 text-slate-300 bg-slate-800 px-5 py-2.5 hover:border-blue-500 hover:text-white transition-all focus:ring-4 focus:ring-blue-900 active:scale-95 text-sm font-bold shadow-sm"
-            >
-              <UserRoundSearch size={18} strokeWidth={2.5} />
-              Tìm bác sĩ
-            </Link> */}
-
             {!isAuthenticated || !user ? (
               <div className="flex items-center gap-2">
                 <Link

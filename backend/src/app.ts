@@ -17,8 +17,15 @@ import notificationRoutes from "./modules/notification/notification.routes";
 import { authMiddleware } from "./common/middlewares/auth.middleware";
 import { errorHandler } from "./common/middlewares/error.middleware";
 import { swaggerSpec } from "./config/swagger.config";
+import paymentRoutes from "./modules/payment/payment.routes";
+import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
 
 const app = express();
+app.use(express.json());
+
+
+// Khởi động cron job dọn dẹp Payment PENDING hết hạn
+startPaymentExpiryJob();
 
 // Security & parsing middleware
 // Helmet must allow inline styles/scripts for Swagger UI
@@ -32,7 +39,6 @@ app.use(cors({
   credentials: true,
 }));
 app.use(cookieParser());
-app.use(express.json());
 
 // Swagger UI (/api-docs)
 app.use(
@@ -49,11 +55,13 @@ app.use(
   }),
 );
 
+
 app.use(authMiddleware);
 
 // API Routes
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/patients", patientRoutes);

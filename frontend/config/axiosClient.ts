@@ -12,7 +12,7 @@ const instance = axios.create({
   },
 });
 
-// ─── Auto-refresh Interceptor ─────────────────────────────────────────────────
+//  Auto-refresh Interceptor 
 // Xử lý racing condition: nhiều request cùng 401 → chỉ refresh 1 lần
 let isRefreshing = false;
 let pendingQueue: Array<{
@@ -35,7 +35,6 @@ instance.interceptors.response.use(
     const status = error.response?.status;
     const url = originalRequest?.url || "";
 
-    // Chỉ xử lý 401 và không phải từ chính endpoint /auth/refresh (tránh loop vô tận)
     const isRefreshEndpoint = url.includes("/auth/refresh");
     const isAuthMeEndpoint = url.includes("/auth/me");
 
@@ -54,14 +53,11 @@ instance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Gọi refresh — cookie refresh_token được gửi tự động (withCredentials: true)
         await instance.post("/auth/refresh");
 
-        // Refresh thành công → xử lý queue + retry request gốc
         processQueue(null);
         return instance(originalRequest);
       } catch (refreshError) {
-        // Refresh thất bại → clear auth + redirect về login
         processQueue(refreshError);
 
         if (typeof window !== "undefined" && !isAuthMeEndpoint) {

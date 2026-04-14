@@ -82,6 +82,23 @@ export const appointmentService = {
             400,
           );
         }
+
+        // Cập nhật thông tin nếu người dùng điền thêm vào các trường trống
+        if (data.patientInfo) {
+          const info = data.patientInfo;
+          await (tx as any).patient.update({
+            where: { id: existingPatient.id },
+            data: {
+              fullName: info.fullName || existingPatient.fullName,
+              phone: info.phone || existingPatient.phone,
+              gender: info.gender || existingPatient.gender,
+              email: info.email || existingPatient.email,
+              address: info.address || existingPatient.address,
+              dateOfBirth: info.dateOfBirth ? new Date(info.dateOfBirth) : existingPatient.dateOfBirth
+            }
+          });
+        }
+        
         finalPatientId = existingPatient.id;
       } else {
         // Tìm theo phone
@@ -104,24 +121,50 @@ export const appointmentService = {
           // Tìm thấy → dùng patientId cũ
           finalPatientId = matchedPatient.id;
         } else {
-          // Không tìm thấy → tạo Patient mới
-          const patientCode = await generatePatientCode(
-            patientInfo.phone,
-            tx as any,
-          );
-
-          const newPatient = await (tx as any).patient.create({
-            data: {
-              patientCode,
-              fullName: patientInfo.fullName,
-              phone: patientInfo.phone,
-              dateOfBirth: new Date(patientInfo.dateOfBirth),
-              gender: patientInfo.gender ?? null,
-              email: patientInfo.email || null,
-              address: patientInfo.address || null,
-            },
+          // GIA CỐ: Kiểm tra lại một lần nữa bằng findFirst để tránh Race Condition
+          const doubleCheck = await (tx as any).patient.findFirst({
+             where: {
+                fullName: patientInfo.fullName,
+                phone: patientInfo.phone,
+                dateOfBirth: new Date(patientInfo.dateOfBirth)
+             }
           });
-          finalPatientId = newPatient.id;
+
+          if (doubleCheck) {
+             finalPatientId = doubleCheck.id;
+          } else {
+            // Không tìm thấy thực sự → tạo Patient mới
+            const patientCode = await generatePatientCode(
+              patientInfo.phone,
+              tx as any,
+            );
+
+            try {
+                const newPatient = await (tx as any).patient.create({
+                  data: {
+                    patientCode,
+                    fullName: patientInfo.fullName,
+                    phone: patientInfo.phone,
+                    dateOfBirth: new Date(patientInfo.dateOfBirth),
+                    gender: patientInfo.gender ?? null,
+                    email: patientInfo.email || null,
+                    address: patientInfo.address || null,
+                  },
+                });
+                finalPatientId = newPatient.id;
+            } catch (error: any) {
+                // Nếu vẫn lỗi P2002 (Unique), thử lấy lại lần cuối
+                if (error.code === 'P2002') {
+                    const lastTry = await (tx as any).patient.findFirst({
+                        where: { phone: patientInfo.phone, fullName: patientInfo.fullName }
+                    });
+                    if (!lastTry) throw error;
+                    finalPatientId = lastTry.id;
+                } else {
+                    throw error;
+                }
+            }
+          }
         }
       }
 
@@ -301,7 +344,7 @@ export const appointmentService = {
 
     const dateFilter = { gte: today, lt: tomorrow };
 
-    const [total, pending, checkedIn, inProgress, completed, cancelled] =
+    const [total, pending, checkedIn, completed, cancelled] =
       await Promise.all([
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter } },
@@ -311,9 +354,6 @@ export const appointmentService = {
         }),
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter }, status: "checked_in" },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "in_progress" },
         }),
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter }, status: "completed" },
@@ -331,7 +371,6 @@ export const appointmentService = {
       total,
       pending,
       checkedIn,
-      inProgress,
       completed,
       cancelled,
       newPatientsToday,
@@ -363,28 +402,10 @@ export const appointmentService = {
     });
   },
 
-  // START EXAM (checked_in → in_progress)
-  startExam: async (id: string) => {
-    const appointment = await prisma.appointment.findUnique({ where: { id } });
-    if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
-    if (appointment.status !== "checked_in") {
-      throw new AppError("Chỉ có thể bắt đầu khám cho bệnh nhân đã check-in");
-    }
-
-    return await prisma.appointment.update({
-      where: { id },
-      data: { status: "in_progress", actualStartTime: new Date() },
-    });
-  },
-
   // COMPLETE EXAM
   complete: async (id: string) => {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
-    if (appointment.status !== "in_progress") {
-      throw new AppError("Chỉ có thể hoàn thành ca khám đang trong tiến trình");
-    }
-
     return await prisma.appointment.update({
       where: { id },
       data: { status: "completed", actualEndTime: new Date() },

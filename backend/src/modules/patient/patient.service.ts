@@ -81,8 +81,14 @@ export const patientService = {
           take: 5,
           orderBy: { createdAt: "desc" },
           include: {
-            timeSlot: { select: { slotDate: true, startTime: true, session: true } },
-            doctor: { select: { fullName: true, title: true } },
+            timeSlot: { 
+              select: { 
+                slotDate: true, 
+                startTime: true, 
+                session: true,
+                doctor: { select: { fullName: true, title: true } }
+              } 
+            },
           },
         },
       },

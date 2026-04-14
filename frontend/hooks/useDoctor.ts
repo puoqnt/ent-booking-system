@@ -11,7 +11,7 @@ export function useDoctors() {
       setLoading(true);
       setError(null);
       try {
-        const data = await doctorApi.getAll({ isActive: true });
+        const data = await doctorApi.getDoctors({ isActive: true });
         setDoctors(data);
       } catch {
         setError("Không thể tải danh sách bác sĩ.");
@@ -44,7 +44,7 @@ export function useDoctorDetail(slug: string) {
       setError(null);
       setSelectedDoctor(null);
       try {
-        const data = await doctorApi.getBySlug(slug);
+        const data = await doctorApi.getDoctorDetail(slug);
         setSelectedDoctor(data);
       } catch {
         setError("Không tìm thấy bác sĩ.");
@@ -58,3 +58,4 @@ export function useDoctorDetail(slug: string) {
 
   return { doctor: selectedDoctor, loading, error };
 }
+

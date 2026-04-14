@@ -1,24 +1,31 @@
-import instance from "../config/axiosClient";
-import type { DoctorApi, DoctorFilterParams } from "@/types/doctor";
+import instance from "@/config/axiosClient";
+import { Doctor, FilterDoctorParams } from "@/types/doctor";
 
 export const doctorApi = {
-  getAll: async (params?: DoctorFilterParams): Promise<DoctorApi[]> => {
+  /**
+   * Lấy danh sách bác sĩ kèm theo filter
+   */
+  getDoctors: async (params?: FilterDoctorParams): Promise<Doctor[]> => {
     try {
-      const res = await instance.get<DoctorApi[]>("/doctors", { params });
+      const res = await instance.get<Doctor[]>("/doctors", { params });
       return res.data;
     } catch (error) {
-      console.error("Lỗi:", error);
+      console.error("Lỗi getDoctors:", error);
       throw error;
     }
   },
 
-  getBySlug: async (slug: string): Promise<DoctorApi> => {
+  /**
+   * Lấy thông tin chi tiết một bác sĩ qua ID hoặc Slug
+   */
+  getDoctorDetail: async (idOrSlug: string): Promise<Doctor> => {
     try {
-      const res = await instance.get<DoctorApi>(`/doctors/${slug}`);
+      const res = await instance.get<Doctor>(`/doctors/${idOrSlug}`);
       return res.data;
     } catch (error) {
-      console.error("Lỗi:", error);
+      console.error("Lỗi getDoctorDetail:", error);
       throw error;
     }
   },
 };
+

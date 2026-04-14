@@ -124,7 +124,7 @@ export const timeslotService = {
     return { count: result.count };
   },
 
-  // Lấy các khung giờ
+  // Lấy các khung giờ (public — có tính lock PENDING payment chưa hết hạn)
   findAll: async (query: FilterTimeSlotDto) => {
     const { doctorId, startDate, endDate, status } = query;
     const whereCondition: any = {};
@@ -137,12 +137,38 @@ export const timeslotService = {
       if (endDate)   whereCondition.slotDate.lte = new Date(endDate);
     }
 
-    return await prisma.timeSlot.findMany({
+    const now = new Date();
+
+    const slots = await prisma.timeSlot.findMany({
       where: whereCondition,
       include: {
         doctor: { select: { id: true, fullName: true, title: true, avatarUrl: true } },
+        appointments: {
+          where: { status: { in: ['pending', 'confirmed'] } },
+          include: {
+            payment: { select: { status: true, expiredAt: true } },
+          },
+        },
       },
-      orderBy: [{ slotDate: "asc" }, { startTime: "asc" }],
+      orderBy: [{ slotDate: 'asc' }, { startTime: 'asc' }],
+    });
+
+    // Tính lại bookedCount thực tế:
+    // - confirmed → luôn tính là chiếm chỗ
+    // - pending + payment còn hạn → tính là khóa tạm thời
+    // - pending + payment hết hạn (hoặc chưa có payment) → không tính
+    return slots.map((slot) => {
+      const activeCount = slot.appointments.filter((appt) => {
+        if (appt.status === 'confirmed') return true;
+        if (appt.status === 'pending') {
+          const expiry = appt.payment?.expiredAt;
+          return expiry != null && expiry > now;
+        }
+        return false;
+      }).length;
+
+      const { appointments: _appts, ...rest } = slot;
+      return { ...rest, bookedCount: activeCount };
     });
   },
 

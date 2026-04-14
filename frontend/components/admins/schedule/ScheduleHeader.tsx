@@ -8,10 +8,10 @@ import {
   User2,
   Zap,
 } from "lucide-react";
-import { DoctorApi } from "@/types/doctor";
+import { Doctor } from "@/types/doctor";
 
 interface ScheduleHeaderProps {
-  doctors: DoctorApi[];
+  doctors: Doctor[];
   selectedDoctorId: string;
   onDoctorChange: (id: string) => void;
   mode: "view" | "manual";

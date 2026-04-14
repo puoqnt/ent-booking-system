@@ -13,10 +13,10 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { useDoctors } from "@/hooks/useDoctor";
-import type { DoctorApi } from "@/types/doctor";
+import type { Doctor } from "@/types/doctor";
 import { ROUTES } from "@/routes/nav.routes";
 
-function DoctorProfileCard({ doctor }: { doctor: DoctorApi }) {
+function DoctorProfileCard({ doctor }: { doctor: Doctor }) {
   const displayName = doctor.title
     ? `${doctor.title} ${doctor.fullName}`
     : doctor.fullName;

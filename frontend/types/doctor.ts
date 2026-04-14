@@ -1,40 +1,26 @@
-import { GenderType } from "./enum";
-
-export type DoctorApi = {
+export interface Doctor {
   id: string;
   userId: string | null;
   slug: string | null;
-
-  // Hiển thị
-  title: string | null; // ThS.BS / GS.TS / PGS.TS
+  title: string | null;
   fullName: string;
-  gender: GenderType | null;
+  gender: "male" | "female" | "other" | null;
   avatarUrl: string | null;
-
-  // Chuyên môn
-  licenseNumber: string | null; // Số chứng chỉ hành nghề
-  qualification: string[]; // Mảng bằng cấp
-  bio: string | null; // Tiểu sử
-  practiceStartDate: string | null; // ISO date string
-
-  // Liên hệ
+  licenseNumber: string | null;
+  qualification: string[];
+  bio: string | null;
+  practiceStartDate: string | null;
   phone: string | null;
   email: string | null;
-
-  // Trạng thái
   isActive: boolean;
   isAcceptingPatients: boolean;
-
-  // Timestamps
+  experienceYears?: number; // Computed field from backend service
   createdAt: string;
   updatedAt: string;
-  deletedAt: string | null;
+}
 
-  // Computed (tính từ practiceStartDate ở backend)
-  experienceYears: number;
-};
-
-export type DoctorFilterParams = {
+export interface FilterDoctorParams {
   isActive?: boolean;
   isAcceptingPatients?: boolean;
-};
+  search?: string;
+}

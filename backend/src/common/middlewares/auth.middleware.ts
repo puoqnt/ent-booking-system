@@ -38,9 +38,11 @@ export const authMiddleware = (
       userId: decodedToken.userId,
       role: decodedToken.role,
     };
+    console.log(`[Auth] User decoded: ${decodedToken.role} (${decodedToken.userId})`);
     next();
-  } catch (error) {
+  } catch (error: any) {
     // Token hết hạn hoặc không hợp lệ -> Xem như Guest
+    console.warn(`[Auth] Token invalid/expired: ${error.message}`);
     req.user = undefined;
     next();
   }

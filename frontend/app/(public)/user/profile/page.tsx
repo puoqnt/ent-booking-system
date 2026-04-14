@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState } from "react";
 import {
   User,
   Mail,
@@ -11,12 +12,14 @@ import {
   Camera,
   Edit2,
 } from "lucide-react";
+import { Tooltip } from "antd";
 import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
 import { useProfile } from "@/hooks/useProfile";
 
 export default function UserProfilePage() {
   const { user, profile, setProfile, isEditing, setIsEditing, handleSave, handleCancel, saving, saveError, saveSuccess } = useProfile();
+  const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -92,7 +95,7 @@ export default function UserProfilePage() {
           {saveSuccess && (
             <div className="mb-6 px-4 py-3 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-xl text-[14.5px] font-medium flex items-center gap-3 shadow-sm animate-in fade-in zoom-in duration-300">
               <ShieldCheck size={20} className="text-emerald-500" />
-              Lưu hồ sơ sức khỏe thành công!
+              Lưu hồ sơ thành công!
             </div>
           )}
 
@@ -123,13 +126,30 @@ export default function UserProfilePage() {
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
                   <Phone size={18} strokeWidth={1.5} />
                 </div>
-                <input
-                  disabled={!isEditing}
-                  type="tel"
-                  value={profile.phone}
-                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
-                />
+                <Tooltip 
+                  title="Số điện thoại tối đa chỉ có 10 ký tự" 
+                  open={showPhoneTooltip} 
+                  color="#ef4444" 
+                  placement="topRight"
+                >
+                  <input
+                    disabled={!isEditing}
+                    type="tel"
+                    value={profile.phone}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^0-9]/g, "");
+                      if (val.length <= 10) {
+                        setProfile({ ...profile, phone: val });
+                        setShowPhoneTooltip(false);
+                      } else {
+                        setShowPhoneTooltip(true);
+                        setTimeout(() => setShowPhoneTooltip(false), 2000);
+                      }
+                    }}
+                    onBlur={() => setShowPhoneTooltip(false)}
+                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
+                  />
+                </Tooltip>
               </div>
             </div>
 

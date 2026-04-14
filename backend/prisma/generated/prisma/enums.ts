@@ -41,7 +41,6 @@ export const AppointmentStatus = {
   pending: 'pending',
   confirmed: 'confirmed',
   checked_in: 'checked_in',
-  in_progress: 'in_progress',
   completed: 'completed',
   cancelled: 'cancelled',
   no_show: 'no_show'
@@ -71,11 +70,8 @@ export type BookingType = (typeof BookingType)[keyof typeof BookingType]
 
 export const PaymentStatus = {
   pending: 'pending',
-  paid: 'paid',
-  failed: 'failed',
-  expired: 'expired',
-  refunded: 'refunded',
-  waived: 'waived'
+  success: 'success',
+  failed: 'failed'
 } as const
 
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
@@ -84,9 +80,7 @@ export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
 export const PaymentMethod = {
   vnpay: 'vnpay',
   cash: 'cash',
-  bank_transfer: 'bank_transfer',
-  momo: 'momo',
-  zalopay: 'zalopay'
+  bank_transfer: 'bank_transfer'
 } as const
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]

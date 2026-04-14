@@ -1,0 +1,9 @@
+src/modules/appointment/appointment.service.ts(316,56): error TS2322: Type '"in_progress"' is not assignable to type 'EnumAppointmentStatusFilter<"Appointment"> | AppointmentStatus | undefined'.
+src/modules/appointment/appointment.service.ts(376,15): error TS2322: Type '"in_progress"' is not assignable to type 'AppointmentStatus | EnumAppointmentStatusFieldUpdateOperationsInput | undefined'.
+src/modules/appointment/appointment.service.ts(384,9): error TS2367: This comparison appears to be unintentional because the types 'AppointmentStatus' and '"in_progress"' have no overlap.
+src/modules/medical-record/medical-record.service.ts(25,9): error TS2367: This comparison appears to be unintentional because the types 'AppointmentStatus' and '"in_progress"' have no overlap.
+src/modules/medical-record/medical-record.service.ts(52,13): error TS2353: Object literal may only specify known properties, and 'doctor' does not exist in type 'AppointmentInclude<DefaultArgs>'.
+src/modules/medical-record/medical-record.service.ts(59,9): error TS2367: This comparison appears to be unintentional because the types '"completed"' and '"in_progress"' have no overlap.
+src/modules/medical-record/medical-record.service.ts(89,13): error TS2353: Object literal may only specify known properties, and 'doctor' does not exist in type 'AppointmentInclude<DefaultArgs>'.
+src/modules/medical-record/medical-record.service.ts(106,13): error TS2353: Object literal may only specify known properties, and 'doctor' does not exist in type 'AppointmentInclude<DefaultArgs>'.
+src/modules/medical-record/medical-record.service.ts(125,13): error TS2353: Object literal may only specify known properties, and 'doctor' does not exist in type 'AppointmentInclude<DefaultArgs>'.

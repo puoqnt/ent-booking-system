@@ -29,13 +29,11 @@ export type AggregatePayment = {
 export type PaymentAvgAggregateOutputType = {
   amount: number | null
   refundAmount: number | null
-  smsRetryCount: number | null
 }
 
 export type PaymentSumAggregateOutputType = {
   amount: number | null
   refundAmount: number | null
-  smsRetryCount: number | null
 }
 
 export type PaymentMinAggregateOutputType = {
@@ -45,22 +43,18 @@ export type PaymentMinAggregateOutputType = {
   method: $Enums.PaymentMethod | null
   status: $Enums.PaymentStatus | null
   vnpTxnRef: string | null
-  vnpTransactionNo: string | null
   vnpBankCode: string | null
   vnpPayDate: Date | null
   vnpResponseCode: string | null
+  vnpTransactionNo: string | null
+  vnpTransactionStatus: string | null
+  vnpOrderInfo: string | null
   paymentUrl: string | null
   expiredAt: Date | null
   refundedAt: Date | null
   refundedById: string | null
   refundReason: string | null
   refundAmount: number | null
-  receivedById: string | null
-  receivedAt: Date | null
-  referenceNote: string | null
-  smsSentAt: Date | null
-  smsSentTo: string | null
-  smsRetryCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,22 +66,18 @@ export type PaymentMaxAggregateOutputType = {
   method: $Enums.PaymentMethod | null
   status: $Enums.PaymentStatus | null
   vnpTxnRef: string | null
-  vnpTransactionNo: string | null
   vnpBankCode: string | null
   vnpPayDate: Date | null
   vnpResponseCode: string | null
+  vnpTransactionNo: string | null
+  vnpTransactionStatus: string | null
+  vnpOrderInfo: string | null
   paymentUrl: string | null
   expiredAt: Date | null
   refundedAt: Date | null
   refundedById: string | null
   refundReason: string | null
   refundAmount: number | null
-  receivedById: string | null
-  receivedAt: Date | null
-  referenceNote: string | null
-  smsSentAt: Date | null
-  smsSentTo: string | null
-  smsRetryCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -99,22 +89,18 @@ export type PaymentCountAggregateOutputType = {
   method: number
   status: number
   vnpTxnRef: number
-  vnpTransactionNo: number
   vnpBankCode: number
   vnpPayDate: number
   vnpResponseCode: number
+  vnpTransactionNo: number
+  vnpTransactionStatus: number
+  vnpOrderInfo: number
   paymentUrl: number
   expiredAt: number
   refundedAt: number
   refundedById: number
   refundReason: number
   refundAmount: number
-  receivedById: number
-  receivedAt: number
-  referenceNote: number
-  smsSentAt: number
-  smsSentTo: number
-  smsRetryCount: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -124,13 +110,11 @@ export type PaymentCountAggregateOutputType = {
 export type PaymentAvgAggregateInputType = {
   amount?: true
   refundAmount?: true
-  smsRetryCount?: true
 }
 
 export type PaymentSumAggregateInputType = {
   amount?: true
   refundAmount?: true
-  smsRetryCount?: true
 }
 
 export type PaymentMinAggregateInputType = {
@@ -140,22 +124,18 @@ export type PaymentMinAggregateInputType = {
   method?: true
   status?: true
   vnpTxnRef?: true
-  vnpTransactionNo?: true
   vnpBankCode?: true
   vnpPayDate?: true
   vnpResponseCode?: true
+  vnpTransactionNo?: true
+  vnpTransactionStatus?: true
+  vnpOrderInfo?: true
   paymentUrl?: true
   expiredAt?: true
   refundedAt?: true
   refundedById?: true
   refundReason?: true
   refundAmount?: true
-  receivedById?: true
-  receivedAt?: true
-  referenceNote?: true
-  smsSentAt?: true
-  smsSentTo?: true
-  smsRetryCount?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -167,22 +147,18 @@ export type PaymentMaxAggregateInputType = {
   method?: true
   status?: true
   vnpTxnRef?: true
-  vnpTransactionNo?: true
   vnpBankCode?: true
   vnpPayDate?: true
   vnpResponseCode?: true
+  vnpTransactionNo?: true
+  vnpTransactionStatus?: true
+  vnpOrderInfo?: true
   paymentUrl?: true
   expiredAt?: true
   refundedAt?: true
   refundedById?: true
   refundReason?: true
   refundAmount?: true
-  receivedById?: true
-  receivedAt?: true
-  referenceNote?: true
-  smsSentAt?: true
-  smsSentTo?: true
-  smsRetryCount?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -194,22 +170,18 @@ export type PaymentCountAggregateInputType = {
   method?: true
   status?: true
   vnpTxnRef?: true
-  vnpTransactionNo?: true
   vnpBankCode?: true
   vnpPayDate?: true
   vnpResponseCode?: true
+  vnpTransactionNo?: true
+  vnpTransactionStatus?: true
+  vnpOrderInfo?: true
   paymentUrl?: true
   expiredAt?: true
   refundedAt?: true
   refundedById?: true
   refundReason?: true
   refundAmount?: true
-  receivedById?: true
-  receivedAt?: true
-  referenceNote?: true
-  smsSentAt?: true
-  smsSentTo?: true
-  smsRetryCount?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -308,22 +280,18 @@ export type PaymentGroupByOutputType = {
   method: $Enums.PaymentMethod
   status: $Enums.PaymentStatus
   vnpTxnRef: string | null
-  vnpTransactionNo: string | null
   vnpBankCode: string | null
   vnpPayDate: Date | null
   vnpResponseCode: string | null
+  vnpTransactionNo: string | null
+  vnpTransactionStatus: string | null
+  vnpOrderInfo: string | null
   paymentUrl: string | null
   expiredAt: Date | null
   refundedAt: Date | null
   refundedById: string | null
   refundReason: string | null
   refundAmount: number | null
-  receivedById: string | null
-  receivedAt: Date | null
-  referenceNote: string | null
-  smsSentAt: Date | null
-  smsSentTo: string | null
-  smsRetryCount: number
   createdAt: Date
   updatedAt: Date
   _count: PaymentCountAggregateOutputType | null
@@ -358,22 +326,18 @@ export type PaymentWhereInput = {
   method?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.StringNullableFilter<"Payment"> | string | null
-  vnpTransactionNo?: Prisma.StringNullableFilter<"Payment"> | string | null
   vnpBankCode?: Prisma.StringNullableFilter<"Payment"> | string | null
   vnpPayDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   vnpResponseCode?: Prisma.StringNullableFilter<"Payment"> | string | null
+  vnpTransactionNo?: Prisma.StringNullableFilter<"Payment"> | string | null
+  vnpTransactionStatus?: Prisma.StringNullableFilter<"Payment"> | string | null
+  vnpOrderInfo?: Prisma.StringNullableFilter<"Payment"> | string | null
   paymentUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
   expiredAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   refundedById?: Prisma.UuidNullableFilter<"Payment"> | string | null
   refundReason?: Prisma.StringNullableFilter<"Payment"> | string | null
   refundAmount?: Prisma.IntNullableFilter<"Payment"> | number | null
-  receivedById?: Prisma.UuidNullableFilter<"Payment"> | string | null
-  receivedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
-  referenceNote?: Prisma.StringNullableFilter<"Payment"> | string | null
-  smsSentAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
-  smsSentTo?: Prisma.StringNullableFilter<"Payment"> | string | null
-  smsRetryCount?: Prisma.IntFilter<"Payment"> | number
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   appointment?: Prisma.XOR<Prisma.AppointmentScalarRelationFilter, Prisma.AppointmentWhereInput>
@@ -386,22 +350,18 @@ export type PaymentOrderByWithRelationInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   vnpTxnRef?: Prisma.SortOrderInput | Prisma.SortOrder
-  vnpTransactionNo?: Prisma.SortOrderInput | Prisma.SortOrder
   vnpBankCode?: Prisma.SortOrderInput | Prisma.SortOrder
   vnpPayDate?: Prisma.SortOrderInput | Prisma.SortOrder
   vnpResponseCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  vnpTransactionNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  vnpTransactionStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  vnpOrderInfo?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   expiredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedById?: Prisma.SortOrderInput | Prisma.SortOrder
   refundReason?: Prisma.SortOrderInput | Prisma.SortOrder
   refundAmount?: Prisma.SortOrderInput | Prisma.SortOrder
-  receivedById?: Prisma.SortOrderInput | Prisma.SortOrder
-  receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  referenceNote?: Prisma.SortOrderInput | Prisma.SortOrder
-  smsSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  smsSentTo?: Prisma.SortOrderInput | Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   appointment?: Prisma.AppointmentOrderByWithRelationInput
@@ -417,22 +377,18 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   amount?: Prisma.IntFilter<"Payment"> | number
   method?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
-  vnpTransactionNo?: Prisma.StringNullableFilter<"Payment"> | string | null
   vnpBankCode?: Prisma.StringNullableFilter<"Payment"> | string | null
   vnpPayDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   vnpResponseCode?: Prisma.StringNullableFilter<"Payment"> | string | null
+  vnpTransactionNo?: Prisma.StringNullableFilter<"Payment"> | string | null
+  vnpTransactionStatus?: Prisma.StringNullableFilter<"Payment"> | string | null
+  vnpOrderInfo?: Prisma.StringNullableFilter<"Payment"> | string | null
   paymentUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
   expiredAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   refundedById?: Prisma.UuidNullableFilter<"Payment"> | string | null
   refundReason?: Prisma.StringNullableFilter<"Payment"> | string | null
   refundAmount?: Prisma.IntNullableFilter<"Payment"> | number | null
-  receivedById?: Prisma.UuidNullableFilter<"Payment"> | string | null
-  receivedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
-  referenceNote?: Prisma.StringNullableFilter<"Payment"> | string | null
-  smsSentAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
-  smsSentTo?: Prisma.StringNullableFilter<"Payment"> | string | null
-  smsRetryCount?: Prisma.IntFilter<"Payment"> | number
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   appointment?: Prisma.XOR<Prisma.AppointmentScalarRelationFilter, Prisma.AppointmentWhereInput>
@@ -445,22 +401,18 @@ export type PaymentOrderByWithAggregationInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   vnpTxnRef?: Prisma.SortOrderInput | Prisma.SortOrder
-  vnpTransactionNo?: Prisma.SortOrderInput | Prisma.SortOrder
   vnpBankCode?: Prisma.SortOrderInput | Prisma.SortOrder
   vnpPayDate?: Prisma.SortOrderInput | Prisma.SortOrder
   vnpResponseCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  vnpTransactionNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  vnpTransactionStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  vnpOrderInfo?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   expiredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedById?: Prisma.SortOrderInput | Prisma.SortOrder
   refundReason?: Prisma.SortOrderInput | Prisma.SortOrder
   refundAmount?: Prisma.SortOrderInput | Prisma.SortOrder
-  receivedById?: Prisma.SortOrderInput | Prisma.SortOrder
-  receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  referenceNote?: Prisma.SortOrderInput | Prisma.SortOrder
-  smsSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  smsSentTo?: Prisma.SortOrderInput | Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PaymentCountOrderByAggregateInput
@@ -480,22 +432,18 @@ export type PaymentScalarWhereWithAggregatesInput = {
   method?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Payment"> | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Payment"> | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
-  vnpTransactionNo?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   vnpBankCode?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   vnpPayDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   vnpResponseCode?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  vnpTransactionNo?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  vnpTransactionStatus?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  vnpOrderInfo?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   paymentUrl?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   expiredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   refundedById?: Prisma.UuidNullableWithAggregatesFilter<"Payment"> | string | null
   refundReason?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   refundAmount?: Prisma.IntNullableWithAggregatesFilter<"Payment"> | number | null
-  receivedById?: Prisma.UuidNullableWithAggregatesFilter<"Payment"> | string | null
-  receivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
-  referenceNote?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
-  smsSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
-  smsSentTo?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
-  smsRetryCount?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
 }
@@ -506,22 +454,18 @@ export type PaymentCreateInput = {
   method?: $Enums.PaymentMethod
   status?: $Enums.PaymentStatus
   vnpTxnRef?: string | null
-  vnpTransactionNo?: string | null
   vnpBankCode?: string | null
   vnpPayDate?: Date | string | null
   vnpResponseCode?: string | null
+  vnpTransactionNo?: string | null
+  vnpTransactionStatus?: string | null
+  vnpOrderInfo?: string | null
   paymentUrl?: string | null
   expiredAt?: Date | string | null
   refundedAt?: Date | string | null
   refundedById?: string | null
   refundReason?: string | null
   refundAmount?: number | null
-  receivedById?: string | null
-  receivedAt?: Date | string | null
-  referenceNote?: string | null
-  smsSentAt?: Date | string | null
-  smsSentTo?: string | null
-  smsRetryCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   appointment: Prisma.AppointmentCreateNestedOneWithoutPaymentInput
@@ -534,22 +478,18 @@ export type PaymentUncheckedCreateInput = {
   method?: $Enums.PaymentMethod
   status?: $Enums.PaymentStatus
   vnpTxnRef?: string | null
-  vnpTransactionNo?: string | null
   vnpBankCode?: string | null
   vnpPayDate?: Date | string | null
   vnpResponseCode?: string | null
+  vnpTransactionNo?: string | null
+  vnpTransactionStatus?: string | null
+  vnpOrderInfo?: string | null
   paymentUrl?: string | null
   expiredAt?: Date | string | null
   refundedAt?: Date | string | null
   refundedById?: string | null
   refundReason?: string | null
   refundAmount?: number | null
-  receivedById?: string | null
-  receivedAt?: Date | string | null
-  referenceNote?: string | null
-  smsSentAt?: Date | string | null
-  smsSentTo?: string | null
-  smsRetryCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -560,22 +500,18 @@ export type PaymentUpdateInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpBankCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpPayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   vnpResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpOrderInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  receivedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referenceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  smsSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsRetryCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointment?: Prisma.AppointmentUpdateOneRequiredWithoutPaymentNestedInput
@@ -588,22 +524,18 @@ export type PaymentUncheckedUpdateInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpBankCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpPayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   vnpResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpOrderInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  receivedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referenceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  smsSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsRetryCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -615,22 +547,18 @@ export type PaymentCreateManyInput = {
   method?: $Enums.PaymentMethod
   status?: $Enums.PaymentStatus
   vnpTxnRef?: string | null
-  vnpTransactionNo?: string | null
   vnpBankCode?: string | null
   vnpPayDate?: Date | string | null
   vnpResponseCode?: string | null
+  vnpTransactionNo?: string | null
+  vnpTransactionStatus?: string | null
+  vnpOrderInfo?: string | null
   paymentUrl?: string | null
   expiredAt?: Date | string | null
   refundedAt?: Date | string | null
   refundedById?: string | null
   refundReason?: string | null
   refundAmount?: number | null
-  receivedById?: string | null
-  receivedAt?: Date | string | null
-  referenceNote?: string | null
-  smsSentAt?: Date | string | null
-  smsSentTo?: string | null
-  smsRetryCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -641,22 +569,18 @@ export type PaymentUpdateManyMutationInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpBankCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpPayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   vnpResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpOrderInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  receivedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referenceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  smsSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsRetryCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -668,22 +592,18 @@ export type PaymentUncheckedUpdateManyInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpBankCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpPayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   vnpResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpOrderInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  receivedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referenceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  smsSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsRetryCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -700,22 +620,18 @@ export type PaymentCountOrderByAggregateInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   vnpTxnRef?: Prisma.SortOrder
-  vnpTransactionNo?: Prisma.SortOrder
   vnpBankCode?: Prisma.SortOrder
   vnpPayDate?: Prisma.SortOrder
   vnpResponseCode?: Prisma.SortOrder
+  vnpTransactionNo?: Prisma.SortOrder
+  vnpTransactionStatus?: Prisma.SortOrder
+  vnpOrderInfo?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   refundedById?: Prisma.SortOrder
   refundReason?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
-  receivedById?: Prisma.SortOrder
-  receivedAt?: Prisma.SortOrder
-  referenceNote?: Prisma.SortOrder
-  smsSentAt?: Prisma.SortOrder
-  smsSentTo?: Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -723,7 +639,6 @@ export type PaymentCountOrderByAggregateInput = {
 export type PaymentAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
 }
 
 export type PaymentMaxOrderByAggregateInput = {
@@ -733,22 +648,18 @@ export type PaymentMaxOrderByAggregateInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   vnpTxnRef?: Prisma.SortOrder
-  vnpTransactionNo?: Prisma.SortOrder
   vnpBankCode?: Prisma.SortOrder
   vnpPayDate?: Prisma.SortOrder
   vnpResponseCode?: Prisma.SortOrder
+  vnpTransactionNo?: Prisma.SortOrder
+  vnpTransactionStatus?: Prisma.SortOrder
+  vnpOrderInfo?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   refundedById?: Prisma.SortOrder
   refundReason?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
-  receivedById?: Prisma.SortOrder
-  receivedAt?: Prisma.SortOrder
-  referenceNote?: Prisma.SortOrder
-  smsSentAt?: Prisma.SortOrder
-  smsSentTo?: Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -760,22 +671,18 @@ export type PaymentMinOrderByAggregateInput = {
   method?: Prisma.SortOrder
   status?: Prisma.SortOrder
   vnpTxnRef?: Prisma.SortOrder
-  vnpTransactionNo?: Prisma.SortOrder
   vnpBankCode?: Prisma.SortOrder
   vnpPayDate?: Prisma.SortOrder
   vnpResponseCode?: Prisma.SortOrder
+  vnpTransactionNo?: Prisma.SortOrder
+  vnpTransactionStatus?: Prisma.SortOrder
+  vnpOrderInfo?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
   expiredAt?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   refundedById?: Prisma.SortOrder
   refundReason?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
-  receivedById?: Prisma.SortOrder
-  receivedAt?: Prisma.SortOrder
-  referenceNote?: Prisma.SortOrder
-  smsSentAt?: Prisma.SortOrder
-  smsSentTo?: Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -783,7 +690,6 @@ export type PaymentMinOrderByAggregateInput = {
 export type PaymentSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
-  smsRetryCount?: Prisma.SortOrder
 }
 
 export type PaymentCreateNestedOneWithoutAppointmentInput = {
@@ -840,22 +746,18 @@ export type PaymentCreateWithoutAppointmentInput = {
   method?: $Enums.PaymentMethod
   status?: $Enums.PaymentStatus
   vnpTxnRef?: string | null
-  vnpTransactionNo?: string | null
   vnpBankCode?: string | null
   vnpPayDate?: Date | string | null
   vnpResponseCode?: string | null
+  vnpTransactionNo?: string | null
+  vnpTransactionStatus?: string | null
+  vnpOrderInfo?: string | null
   paymentUrl?: string | null
   expiredAt?: Date | string | null
   refundedAt?: Date | string | null
   refundedById?: string | null
   refundReason?: string | null
   refundAmount?: number | null
-  receivedById?: string | null
-  receivedAt?: Date | string | null
-  referenceNote?: string | null
-  smsSentAt?: Date | string | null
-  smsSentTo?: string | null
-  smsRetryCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -866,22 +768,18 @@ export type PaymentUncheckedCreateWithoutAppointmentInput = {
   method?: $Enums.PaymentMethod
   status?: $Enums.PaymentStatus
   vnpTxnRef?: string | null
-  vnpTransactionNo?: string | null
   vnpBankCode?: string | null
   vnpPayDate?: Date | string | null
   vnpResponseCode?: string | null
+  vnpTransactionNo?: string | null
+  vnpTransactionStatus?: string | null
+  vnpOrderInfo?: string | null
   paymentUrl?: string | null
   expiredAt?: Date | string | null
   refundedAt?: Date | string | null
   refundedById?: string | null
   refundReason?: string | null
   refundAmount?: number | null
-  receivedById?: string | null
-  receivedAt?: Date | string | null
-  referenceNote?: string | null
-  smsSentAt?: Date | string | null
-  smsSentTo?: string | null
-  smsRetryCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -908,22 +806,18 @@ export type PaymentUpdateWithoutAppointmentInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpBankCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpPayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   vnpResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpOrderInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  receivedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referenceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  smsSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsRetryCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -934,22 +828,18 @@ export type PaymentUncheckedUpdateWithoutAppointmentInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   vnpTxnRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpBankCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vnpPayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   vnpResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpTransactionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vnpOrderInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  receivedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  referenceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  smsSentTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  smsRetryCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -963,22 +853,18 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   method?: boolean
   status?: boolean
   vnpTxnRef?: boolean
-  vnpTransactionNo?: boolean
   vnpBankCode?: boolean
   vnpPayDate?: boolean
   vnpResponseCode?: boolean
+  vnpTransactionNo?: boolean
+  vnpTransactionStatus?: boolean
+  vnpOrderInfo?: boolean
   paymentUrl?: boolean
   expiredAt?: boolean
   refundedAt?: boolean
   refundedById?: boolean
   refundReason?: boolean
   refundAmount?: boolean
-  receivedById?: boolean
-  receivedAt?: boolean
-  referenceNote?: boolean
-  smsSentAt?: boolean
-  smsSentTo?: boolean
-  smsRetryCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
@@ -991,22 +877,18 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   method?: boolean
   status?: boolean
   vnpTxnRef?: boolean
-  vnpTransactionNo?: boolean
   vnpBankCode?: boolean
   vnpPayDate?: boolean
   vnpResponseCode?: boolean
+  vnpTransactionNo?: boolean
+  vnpTransactionStatus?: boolean
+  vnpOrderInfo?: boolean
   paymentUrl?: boolean
   expiredAt?: boolean
   refundedAt?: boolean
   refundedById?: boolean
   refundReason?: boolean
   refundAmount?: boolean
-  receivedById?: boolean
-  receivedAt?: boolean
-  referenceNote?: boolean
-  smsSentAt?: boolean
-  smsSentTo?: boolean
-  smsRetryCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
@@ -1019,22 +901,18 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   method?: boolean
   status?: boolean
   vnpTxnRef?: boolean
-  vnpTransactionNo?: boolean
   vnpBankCode?: boolean
   vnpPayDate?: boolean
   vnpResponseCode?: boolean
+  vnpTransactionNo?: boolean
+  vnpTransactionStatus?: boolean
+  vnpOrderInfo?: boolean
   paymentUrl?: boolean
   expiredAt?: boolean
   refundedAt?: boolean
   refundedById?: boolean
   refundReason?: boolean
   refundAmount?: boolean
-  receivedById?: boolean
-  receivedAt?: boolean
-  referenceNote?: boolean
-  smsSentAt?: boolean
-  smsSentTo?: boolean
-  smsRetryCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
@@ -1047,27 +925,23 @@ export type PaymentSelectScalar = {
   method?: boolean
   status?: boolean
   vnpTxnRef?: boolean
-  vnpTransactionNo?: boolean
   vnpBankCode?: boolean
   vnpPayDate?: boolean
   vnpResponseCode?: boolean
+  vnpTransactionNo?: boolean
+  vnpTransactionStatus?: boolean
+  vnpOrderInfo?: boolean
   paymentUrl?: boolean
   expiredAt?: boolean
   refundedAt?: boolean
   refundedById?: boolean
   refundReason?: boolean
   refundAmount?: boolean
-  receivedById?: boolean
-  receivedAt?: boolean
-  referenceNote?: boolean
-  smsSentAt?: boolean
-  smsSentTo?: boolean
-  smsRetryCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appointmentId" | "amount" | "method" | "status" | "vnpTxnRef" | "vnpTransactionNo" | "vnpBankCode" | "vnpPayDate" | "vnpResponseCode" | "paymentUrl" | "expiredAt" | "refundedAt" | "refundedById" | "refundReason" | "refundAmount" | "receivedById" | "receivedAt" | "referenceNote" | "smsSentAt" | "smsSentTo" | "smsRetryCount" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appointmentId" | "amount" | "method" | "status" | "vnpTxnRef" | "vnpBankCode" | "vnpPayDate" | "vnpResponseCode" | "vnpTransactionNo" | "vnpTransactionStatus" | "vnpOrderInfo" | "paymentUrl" | "expiredAt" | "refundedAt" | "refundedById" | "refundReason" | "refundAmount" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
 }
@@ -1090,22 +964,18 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     method: $Enums.PaymentMethod
     status: $Enums.PaymentStatus
     vnpTxnRef: string | null
-    vnpTransactionNo: string | null
     vnpBankCode: string | null
     vnpPayDate: Date | null
     vnpResponseCode: string | null
+    vnpTransactionNo: string | null
+    vnpTransactionStatus: string | null
+    vnpOrderInfo: string | null
     paymentUrl: string | null
     expiredAt: Date | null
     refundedAt: Date | null
     refundedById: string | null
     refundReason: string | null
     refundAmount: number | null
-    receivedById: string | null
-    receivedAt: Date | null
-    referenceNote: string | null
-    smsSentAt: Date | null
-    smsSentTo: string | null
-    smsRetryCount: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["payment"]>
@@ -1538,22 +1408,18 @@ export interface PaymentFieldRefs {
   readonly method: Prisma.FieldRef<"Payment", 'PaymentMethod'>
   readonly status: Prisma.FieldRef<"Payment", 'PaymentStatus'>
   readonly vnpTxnRef: Prisma.FieldRef<"Payment", 'String'>
-  readonly vnpTransactionNo: Prisma.FieldRef<"Payment", 'String'>
   readonly vnpBankCode: Prisma.FieldRef<"Payment", 'String'>
   readonly vnpPayDate: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly vnpResponseCode: Prisma.FieldRef<"Payment", 'String'>
+  readonly vnpTransactionNo: Prisma.FieldRef<"Payment", 'String'>
+  readonly vnpTransactionStatus: Prisma.FieldRef<"Payment", 'String'>
+  readonly vnpOrderInfo: Prisma.FieldRef<"Payment", 'String'>
   readonly paymentUrl: Prisma.FieldRef<"Payment", 'String'>
   readonly expiredAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly refundedAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly refundedById: Prisma.FieldRef<"Payment", 'String'>
   readonly refundReason: Prisma.FieldRef<"Payment", 'String'>
   readonly refundAmount: Prisma.FieldRef<"Payment", 'Int'>
-  readonly receivedById: Prisma.FieldRef<"Payment", 'String'>
-  readonly receivedAt: Prisma.FieldRef<"Payment", 'DateTime'>
-  readonly referenceNote: Prisma.FieldRef<"Payment", 'String'>
-  readonly smsSentAt: Prisma.FieldRef<"Payment", 'DateTime'>
-  readonly smsSentTo: Prisma.FieldRef<"Payment", 'String'>
-  readonly smsRetryCount: Prisma.FieldRef<"Payment", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Payment", 'DateTime'>
 }
