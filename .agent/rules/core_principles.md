@@ -117,3 +117,31 @@ const res = await instance.get("/auth/me");
 - **Định danh (Codes):** Các mã như `patientCode`, `appointmentCode` phải được tự động sinh và bắt buộc có (không nullable) khi INSERT.
 - **Naming Convention:** Dùng `kebab-case` cho tên file (VD: `auth.service.ts`, `header-text.ts`).
 - **RESTful API:** Trả về HTTP status code chuẩn xác (400 validation, 401/403 auth, 404 not found, 201 created).
+
+---
+
+## PHẦN 7: QUY TẮC UI & THẨM MỸ (UI & AESTHETIC STANDARDS)
+
+**Triết lý: Premium, Hiện đại, và Tin cậy.**
+
+### 7.1. Bảng màu & Typography
+- **Primary Color:** Sử dụng `blue-600` làm màu chủ đạo. Kết hợp với `sky-500` hoặc `cyan-500` cho các hiệu ứng Gradient.
+- **Surface & Background:** Ưu tiên `slate-50` cho nền trang và `white` cho các card nội dung.
+- **Typography:** 
+  - Tiêu đề chính (H1): Sử dụng `font-extrabold`, `tracking-tight`. 
+  - Gradient Text: Kết hợp `text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-sky-500`.
+
+### 7.2. Thành phần Giao diện (Components)
+- **Cards:** Sử dụng `rounded-3xl`, `shadow-xl shadow-slate-200/60`, và `border border-white/50`.
+- **Glassmorphism:** Sử dụng `bg-white/95 backdrop-blur-xl` cho các thành phần nổi (Modals, Headers, Floating Sections).
+- **Layout Grid:** 
+  - Màn hình Desktop: `lg:grid-cols-4` (nếu có 4 item) hoặc `lg:grid-cols-3`.
+  - Tablet: `md:grid-cols-2`.
+  - Mobile: `grid-cols-1`.
+  - Sử dụng `gap-6` hoặc `gap-8`.
+
+### 7.3. Hiệu ứng & Animation
+- **Hover Effects:** Luôn thêm hiệu ứng khi di chuột (`hover:-translate-y-1`, `hover:shadow-2xl`, `transition-all duration-300`).
+- **Micro-animations:** Sử dụng `animate-pulse` nhẹ nhàng cho các icon trạng thái hoặc `animate-in fade-in slide-in-from-bottom-4` khi load section.
+- **Background Decor:** Sử dụng các họa tiết nền (Grid/Dots) mờ ảo: 
+  `bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-size-[3rem_3rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70`.

@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
-import { useDoctors } from "@/hooks/useDoctor";
+import { useDoctors } from "@/hooks/useDoctors";
 import type { Doctor } from "@/types/doctor";
 import { ROUTES } from "@/routes/nav.routes";
 
@@ -64,7 +64,7 @@ function DoctorProfileCard({ doctor }: { doctor: Doctor }) {
           </h2>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[14px] text-slate-600 mb-6 font-medium">
-            {doctor.experienceYears > 0 && (
+            {(doctor.experienceYears ?? 0) > 0 && (
               <div className="flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-500" />
                 <span>
@@ -92,7 +92,7 @@ function DoctorProfileCard({ doctor }: { doctor: Doctor }) {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-slate-100">
           <Link
-            href={`/booking?doctorId=${doctor.id}`}
+            href={ROUTES.BOOKING}
             className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white font-bold text-[15px] px-6 py-4 rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40 transition-all hover:-translate-y-0.5"
           >
             <CalendarPlus className="w-5 h-5" />
@@ -118,7 +118,7 @@ export default function DoctorPage() {
     <div className="min-h-screen bg-slate-50/50 pb-20">
       {/*  Header  */}
       <div className="relative bg-white pt-16 pb-20 lg:pt-20 lg:pb-32 border-b border-slate-200 overflow-hidden mb-10 lg:-mb-16">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-size-[3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] bg-size-[3rem_3rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-70"></div>
         <div className="container relative mx-auto px-4 text-center z-10 max-w-3xl">
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight mb-4">
             Gặp gỡ{" "}
