@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState } from "react";
 import {
   User,
@@ -16,10 +15,12 @@ import { Tooltip } from "antd";
 import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
 import { useProfile } from "@/hooks/useProfile";
+import ChangePasswordModal from "@/components/ui/change-password-modal";
 
 export default function UserProfilePage() {
   const { user, profile, setProfile, isEditing, setIsEditing, handleSave, handleCancel, saving, saveError, saveSuccess } = useProfile();
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -273,11 +274,21 @@ export default function UserProfilePage() {
               <span className="text-amber-600 font-medium">2 tháng trước</span>.
             </p>
           </div>
-          <button className="cursor-pointer px-6 py-2.5 bg-slate-900 border border-slate-900 hover:bg-white hover:text-slate-900 text-white text-[14px] font-medium rounded-xl transition-all active:scale-95 shrink-0 shadow-sm shadow-slate-900/10">
+          <button
+            onClick={() => setShowChangePassword(true)}
+            className="cursor-pointer px-6 py-2.5 bg-slate-900 border border-slate-900 hover:bg-white hover:text-slate-900 text-white text-[14px] font-medium rounded-xl transition-all active:scale-95 shrink-0 shadow-sm shadow-slate-900/10"
+          >
             Đổi mật khẩu
           </button>
         </div>
       </div>
+
+      {/* Modal Đổi mật khẩu */}
+      <ChangePasswordModal
+        isOpen={showChangePassword}
+        onClose={() => setShowChangePassword(false)}
+        mode="user"
+      />
     </div>
   );
 }
