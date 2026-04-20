@@ -70,6 +70,21 @@ export type SmsLog = Prisma.SmsLogModel
  */
 export type MedicalRecord = Prisma.MedicalRecordModel
 /**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
+/**
+ * Model Medicine
+ * 
+ */
+export type Medicine = Prisma.MedicineModel
+/**
+ * Model PrescriptionItem
+ * 
+ */
+export type PrescriptionItem = Prisma.PrescriptionItemModel
+/**
  * Model Notification
  * 
  */

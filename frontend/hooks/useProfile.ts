@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { userApi } from "@/services/user.service";
+import { GenderType } from "@/types/enum";
 
 export type UserProfileFormState = {
   fullName: string;
   phone: string;
   email: string;
   dateOfBirth: string;
-  gender: string;
+  gender: GenderType;
   address: string;
 };
 
@@ -48,9 +49,9 @@ export function useProfile() {
     fetchProfile();
   }, []);
 
-  const updateProfileField = (
-    field: keyof UserProfileFormState,
-    value: string,
+  const updateProfileField = <K extends keyof UserProfileFormState>(
+    field: K,
+    value: UserProfileFormState[K],
   ) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
   };

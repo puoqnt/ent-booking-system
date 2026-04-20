@@ -1,53 +1,74 @@
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { authApi } from "@/services/auth.service";
+import { useAuthStore } from "@/store/useAuthStore";
 import type { LoginPayload, RegisterPayload } from "@/types/auth";
 import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
+import { ROUTES } from "@/routes/nav.routes";
 
-function extractErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof AxiosError) {
-    return err.response?.data?.message ?? fallback;
-  }
-  return fallback;
-}
-
-export function useLogin() {
-  const router = useRouter();
+export function useAuth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { setAuth, clearAuth } = useAuthStore();
+  const router = useRouter();
 
   const login = async (payload: LoginPayload) => {
     setLoading(true);
     setError(null);
     try {
-      await authApi.login(payload);
-
+      const res = await authApi.login(payload);
+      const { user } = res.data;
+      setAuth(user);
+      toast.success("Đăng nhập thành công");
       router.push("/");
+      return { success: true };
     } catch (err) {
-      setError(extractErrorMessage(err, "Đăng nhập thất bại"));
+      const axiosError = err as AxiosError<{ message: string }>;
+      const msg = axiosError.response?.data?.message || "Đăng nhập thất bại";
+      setError(msg);
+      toast.error(msg);
+      return { success: false, message: msg };
+    } finally {
       setLoading(false);
     }
   };
-
-  return { login, loading, error };
-}
-
-export function useRegister() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const register = async (payload: RegisterPayload) => {
     setLoading(true);
     setError(null);
     try {
       await authApi.register(payload);
-      router.push("/auth/login");
+      toast.success("Đăng ký thành công! Hãy đăng nhập.");
+      router.push(ROUTES.LOGIN);
+      return { success: true };
     } catch (err) {
-      setError(extractErrorMessage(err, "Đăng ký thất bại"));
+      const axiosError = err as AxiosError<{ message: string }>;
+      const msg = axiosError.response?.data?.message || "Đăng ký thất bại";
+      setError(msg);
+      toast.error(msg);
+      return { success: false, message: msg };
+    } finally {
       setLoading(false);
     }
   };
 
-  return { register, loading, error };
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      clearAuth();
+      router.push(ROUTES.LOGIN);
+    }
+  };
+
+  return {
+    login,
+    register,
+    logout,
+    loading,
+    error,
+  };
 }

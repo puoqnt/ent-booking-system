@@ -14,14 +14,16 @@ import {
 } from "lucide-react";
 import { useUsers } from "@/hooks/useUsers";
 import { Role, User, CreateStaffDto, CreateDoctorDto } from "@/types/user";
-import { UserRoleName } from "@/types/enum";
+import { UserRoleName, GenderType } from "@/types/enum";
 import ChangePasswordModal from "@/components/ui/change-password-modal";
 
-type TabType = "all" | "locked" | "staff" | "patient";
+type TabType = "all" | "locked" | "admin" | "doctor" | "staff" | "patient";
 
 const tabs: { key: TabType; label: string }[] = [
   { key: "all", label: "Tất cả" },
-  { key: "staff", label: "Nhân viên & Admin" },
+  { key: "admin", label: "Admin" },
+  { key: "doctor", label: "Bác sĩ" },
+  { key: "staff", label: "Nhân viên" },
   { key: "patient", label: "Bệnh nhân" },
   { key: "locked", label: "Bị khóa" },
 ];
@@ -55,12 +57,12 @@ export default function AccountsPage() {
     if (activeTab === "all") return true;
     if (activeTab === "locked") return !u.isActive;
     if (activeTab === "patient") return u.role.name === "patient";
+    if (activeTab === "admin") return u.role.name === "admin";
+    if (activeTab === "doctor") return u.role.name === "doctor";
     if (activeTab === "staff") {
       return (
-        u.role.name === "admin" ||
         u.role.name === "nurse" ||
-        u.role.name === "pharmacist" ||
-        u.role.name === "doctor"
+        u.role.name === "pharmacist"
       );
     }
     return true;
@@ -361,7 +363,7 @@ function AddAccountModal({
     password: "",
     roleId:
       roles.find((r: Role) => r.name === "nurse")?.id || roles[0]?.id || "",
-    gender: "male" as "male" | "female" | "other",
+    gender: "male" as GenderType,
     // Các trường riêng cho doctor
     licenseNumber: "",
     title: "",
@@ -449,7 +451,7 @@ function AddAccountModal({
                 onChange={(e) =>
                   setFormData({
                     ...formData,
-                    gender: e.target.value as "male" | "female" | "other",
+                    gender: e.target.value as GenderType,
                   })
                 }
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"

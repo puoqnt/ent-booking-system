@@ -21,32 +21,37 @@ async function main() {
   console.log("📋 Tạo Roles...");
   const roles = await Promise.all([
     prisma.role.upsert({
-      where: { name: "Admin" },
+      where: { name: "admin" },
       update: {},
-      create: { name: "Admin", description: "Lễ tân / Quản trị viên hệ thống" },
+      create: { name: "admin", description: "Lễ tân / Quản trị viên hệ thống" },
     }),
     prisma.role.upsert({
-      where: { name: "Nurse" },
+      where: { name: "nurse" },
       update: {},
-      create: { name: "Nurse", description: "Y tá trong phòng khám" },
+      create: { name: "nurse", description: "Y tá trong phòng khám" },
     }),
     prisma.role.upsert({
-      where: { name: "Pharmacist" },
+      where: { name: "pharmacist" },
       update: {},
-      create: { name: "Pharmacist", description: "Dược sĩ cấp thuốc" },
+      create: { name: "pharmacist", description: "Dược sĩ cấp thuốc" },
     }),
     prisma.role.upsert({
-      where: { name: "Patient" },
+      where: { name: "patient" },
       update: {},
-      create: { name: "Patient", description: "Bệnh nhân có tài khoản" },
+      create: { name: "patient", description: "Bệnh nhân có tài khoản" },
     }),
     prisma.role.upsert({
-      where: { name: "Doctor" },
+      where: { name: "doctor" },
       update: {},
-      create: { name: "Doctor", description: "Bác sĩ" },
+      create: { name: "doctor", description: "Bác sĩ" },
     }),
   ]);
-  const [roleAdmin, roleNurse, rolePharmacist, rolePatient] = roles;
+  const roleAdmin = roles.find((r) => r.name === "admin")!;
+  const roleNurse = roles.find((r) => r.name === "nurse")!;
+  const rolePharmacist = roles.find((r) => r.name === "pharmacist")!;
+  const rolePatient = roles.find((r) => r.name === "patient")!;
+  const roleDoctor = roles.find((r) => r.name === "doctor")!;
+
   console.log(
     `   ✅ ${roles.length} roles: ${roles.map((r) => r.name).join(", ")}\n`,
   );
@@ -539,7 +544,7 @@ async function main() {
         timeSlotId: availableSlots[1].id,
         appointmentCode: await genAppCode(),
         symptoms: "Ù tai, nghe kém",
-        status: "checked_in",
+        status: "waiting",
         checkedInAt: new Date(),
         confirmedAt: new Date(),
         source: "walk_in",

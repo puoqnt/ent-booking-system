@@ -57,6 +57,9 @@ export const ModelName = {
   EmailLog: 'EmailLog',
   SmsLog: 'SmsLog',
   MedicalRecord: 'MedicalRecord',
+  Category: 'Category',
+  Medicine: 'Medicine',
+  PrescriptionItem: 'PrescriptionItem',
   Notification: 'Notification',
   AppointmentReminder: 'AppointmentReminder',
   Patient: 'Patient',
@@ -216,6 +219,44 @@ export const MedicalRecordScalarFieldEnum = {
 } as const
 
 export type MedicalRecordScalarFieldEnum = (typeof MedicalRecordScalarFieldEnum)[keyof typeof MedicalRecordScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  categoryCode: 'categoryCode',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const MedicineScalarFieldEnum = {
+  id: 'id',
+  medicineCode: 'medicineCode',
+  name: 'name',
+  unit: 'unit',
+  description: 'description',
+  quantity: 'quantity',
+  categoryId: 'categoryId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MedicineScalarFieldEnum = (typeof MedicineScalarFieldEnum)[keyof typeof MedicineScalarFieldEnum]
+
+
+export const PrescriptionItemScalarFieldEnum = {
+  id: 'id',
+  medicalRecordId: 'medicalRecordId',
+  medicineId: 'medicineId',
+  quantity: 'quantity',
+  instruction: 'instruction'
+} as const
+
+export type PrescriptionItemScalarFieldEnum = (typeof PrescriptionItemScalarFieldEnum)[keyof typeof PrescriptionItemScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {
@@ -432,6 +473,7 @@ export const UserScalarFieldEnum = {
   failedLoginAttempts: 'failedLoginAttempts',
   lockedUntil: 'lockedUntil',
   lastLoginAt: 'lastLoginAt',
+  passwordChangedAt: 'passwordChangedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'

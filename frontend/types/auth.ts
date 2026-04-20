@@ -25,6 +25,8 @@ export type AuthUser = {
   patientId: string | null;
   doctorId: string | null;
   staffId: string | null;
+  passwordChangedAt: string | null;
+  createdAt: string;
 };
 
 export type LoginResponse = {

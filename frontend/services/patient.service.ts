@@ -6,4 +6,9 @@ export const patientApi = {
     const response = await instance.get<Patient[]>("/patients", { params });
     return response.data; 
   },
+
+  searchByPhone: async (phone: string): Promise<Patient[]> => {
+    const response = await instance.get<Patient[]>("/patients/search", { params: { phone } });
+    return response.data;
+  },
 };

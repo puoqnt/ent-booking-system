@@ -25,17 +25,34 @@ const getStatusBadge = (status: string) => {
           Chờ xác nhận
         </span>
       );
-    case "checked_in":
-    case "in_progress":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">
-          Đang thực hiện
-        </span>
-      );
     case "confirmed":
       return (
         <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700">
           Đã xác nhận
+        </span>
+      );
+    case "waiting":
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-700">
+          Chờ khám
+        </span>
+      );
+    case "in_progress":
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-cyan-100 text-cyan-700">
+          Đang khám
+        </span>
+      );
+    case "examined":
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-violet-100 text-violet-700">
+          Chờ phát thuốc
+        </span>
+      );
+    case "completed":
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">
+          Hoàn thành
         </span>
       );
     case "cancelled":
@@ -65,7 +82,7 @@ export default function UserAppointmentsPage() {
     const code = searchParams.get("code");
     
     // Chỉ thực hiện mở rộng nếu có code và code này chưa được xử lý trước đó
-    if (code && appointments.length > 0 && code !== lastProcessedCode.current) {
+    if (code && Array.isArray(appointments) && appointments.length > 0 && code !== lastProcessedCode.current) {
       const found = appointments.find((a) => a.appointmentCode === code);
       if (found) {
         // Sử dụng setTimeout để đẩy việc setState ra khỏi luồng đồng bộ của Effect
@@ -105,7 +122,7 @@ export default function UserAppointmentsPage() {
           </div>
         )}
 
-        {appointments.length === 0 ? (
+        {(!appointments || appointments.length === 0) ? (
           <div className="text-center py-12">
             <Calendar size={48} className="mx-auto text-slate-300 mb-4" />
             <p className="text-slate-500 font-medium text-[15px]">
@@ -114,7 +131,7 @@ export default function UserAppointmentsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {appointments.map((appt) => {
+            {Array.isArray(appointments) && appointments.map((appt) => {
               const isThirdParty =
                 appt.bookedById === user?.id &&
                 appt.patient.fullName.toLowerCase() !==

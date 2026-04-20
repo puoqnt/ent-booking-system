@@ -1,33 +1,19 @@
 import { useState, useCallback } from "react";
 import { notification } from "antd";
 import { appointmentApi } from "@/services/appointment.service";
+import { patientApi } from "@/services/patient.service";
 import { timeslotApi } from "@/services/timeslot.service";
 import { doctorApi } from "@/services/doctor.service";
 import { todayVN } from "@/lib/datetime";
 import { Doctor } from "@/types/doctor";
+import { Patient } from "@/types/patient";
+import { TimeSlot } from "@/types/timeslot";
 
-interface Patient {
-  id: string;
-  fullName: string;
-  phone: string;
-  dateOfBirth: string;
-  patientCode: string;
-  email?: string;
-}
-
-interface TimeSlot {
-  id: string;
-  startTime: string;
-  endTime: string;
-  session: string;
-  bookedCount: number;
-  maxPatients: number;
-  status: string;
-}
-
+/**
+ * Hook quản lý logic Booking Modal dành cho Admin/Staff
+ */
 export function useAdminBookingModal(onSuccess?: () => void) {
   // --- States ---
-  // Patient Search & Creation
   const [searchPhone, setSearchPhone] = useState("");
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Patient[]>([]);
@@ -37,10 +23,11 @@ export function useAdminBookingModal(onSuccess?: () => void) {
     fullName: "",
     phone: "",
     dateOfBirth: "",
-    gender: "female" as "male" | "female" | "other",
+    gender: "male" as "male" | "female" | "other",
+    email: "",
+    address: "",
   });
 
-  // Appointment Configuration
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
   const [slotDate, setSlotDate] = useState(todayVN());
@@ -49,7 +36,6 @@ export function useAdminBookingModal(onSuccess?: () => void) {
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [symptoms, setSymptoms] = useState("");
 
-  // Submit states
   const [submitting, setSubmitting] = useState(false);
   const [successCode, setSuccessCode] = useState<string | null>(null);
 
@@ -61,7 +47,7 @@ export function useAdminBookingModal(onSuccess?: () => void) {
       setDoctors(list);
       if (list.length > 0) setSelectedDoctorId(list[0].id);
     } catch {
-      notification.error({ message: "Không thể tải danh sách bác sĩ" });
+      notification.error({ title: "Không thể tải danh sách bác sĩ" });
     }
   }, []);
 
@@ -75,7 +61,7 @@ export function useAdminBookingModal(onSuccess?: () => void) {
         startDate: date,
         endDate: date,
       });
-      setSlots(res.data ?? []);
+      setSlots(res ?? []);
     } catch {
       setSlots([]);
     } finally {
@@ -83,44 +69,58 @@ export function useAdminBookingModal(onSuccess?: () => void) {
     }
   }, []);
 
+  // Tìm bệnh nhân trực tiếp từ bảng Patient theo SĐT
   const searchPatientByPhone = useCallback(async (phone: string) => {
     if (!phone.trim()) return;
     setSearching(true);
     try {
-      const res = await appointmentApi.search({ phone });
-      const seen = new Set<string>();
-      const patients: Patient[] = [];
-      
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (res.data ?? []).forEach((a: any) => {
-        if (a.patient && !seen.has(a.patient.id ?? a.patient.patientCode)) {
-          seen.add(a.patient.id ?? a.patient.patientCode);
-          patients.push({
-            id: a.patientId ?? a.patient.id,
-            fullName: a.patient.fullName,
-            phone: a.patient.phone,
-            dateOfBirth: a.patient.dateOfBirth,
-            patientCode: a.patient.patientCode,
-            email: a.patient.email,
-          });
-        }
-      });
-      setSearchResults(patients);
-      if (patients.length === 0) setShowNewForm(true);
+      const patients = await patientApi.searchByPhone(phone);
+      setSearchResults(patients ?? []);
+      if (!patients || patients.length === 0) setShowNewForm(true);
     } catch {
-      notification.error({ message: "Lỗi tìm kiếm bệnh nhân" });
+      notification.error({ title: "Lỗi tìm kiếm bệnh nhân" });
     } finally {
       setSearching(false);
     }
   }, []);
 
+  /**
+   * Xử lý khi Admin click "Thay đổi" bệnh nhân.
+   * Reset đầy đủ: selectedPatient + searchResults + searchPhone
+   * để tránh state cũ ảnh hưởng lần chọn tiếp theo.
+   */
+  const handleChangePatient = useCallback(() => {
+    setSelectedPatient(null);
+    setSearchResults([]);
+    setSearchPhone("");
+    setShowNewForm(false);
+  }, []);
+
   const submitBooking = useCallback(async () => {
     if (!selectedPatient) {
-      notification.warning({ message: "Vui lòng chọn hoặc nhập thông tin bệnh nhân!" });
+      notification.warning({
+        title: "Vui lòng chọn hoặc nhập thông tin bệnh nhân!",
+      });
       return;
     }
     if (!selectedSlotId) {
-      notification.warning({ message: "Vui lòng chọn giờ khám!" });
+      notification.warning({ title: "Vui lòng chọn giờ khám!" });
+      return;
+    }
+
+    // Bệnh nhân mới nhập tay (id = "") bắt buộc phải có ngày sinh
+    const isNewPatient = !selectedPatient.id;
+    const rawDob = selectedPatient.dateOfBirth as string | null | undefined;
+    const validDob =
+      rawDob &&
+      typeof rawDob === "string" &&
+      rawDob.trim() !== "" &&
+      !isNaN(Date.parse(rawDob))
+        ? rawDob
+        : null;
+
+    if (isNewPatient && !validDob) {
+      notification.warning({ title: "Vui lòng nhập ngày sinh của bệnh nhân!" });
       return;
     }
 
@@ -129,23 +129,33 @@ export function useAdminBookingModal(onSuccess?: () => void) {
       const patientInfo = {
         fullName: selectedPatient.fullName,
         phone: selectedPatient.phone,
-        dateOfBirth: selectedPatient.dateOfBirth || "1990-01-01",
-        email: selectedPatient.email,
+        dateOfBirth: validDob ?? "1990-01-01",
+        gender: selectedPatient.gender || undefined,
+        email: selectedPatient.email || undefined,
+        address: selectedPatient.address || undefined,
       };
 
       const res = await appointmentApi.createByAdmin({
         timeSlotId: selectedSlotId,
+        patientId: selectedPatient.id || undefined,
         patientInfo,
         symptoms: symptoms || undefined,
         source: "phone",
       });
 
-      setSuccessCode(res.data?.appointmentCode ?? res.data?.id ?? "Thành công");
+      // Admin đặt hộ → xác nhận ngay, không cần chờ duyệt như luồng bệnh nhân
+      await appointmentApi.confirm(res.id);
+
+      setSuccessCode(res.appointmentCode ?? res.id ?? "Thành công");
       if (onSuccess) onSuccess();
-    } catch (err: unknown) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const msg = (err as any)?.response?.data?.message ?? "Tạo lịch hẹn thất bại";
-      notification.error({ message: msg });
+    } catch (err: any) {
+      const responseData = err?.response?.data;
+      const errors = responseData?.errors;
+      let msg = responseData?.message ?? "Tạo lịch hẹn thất bại";
+      if (errors && Array.isArray(errors)) {
+        msg = errors.map((e: any) => e.message ?? e.field).join(", ");
+      }
+      notification.error({ title: msg });
     } finally {
       setSubmitting(false);
     }
@@ -159,34 +169,45 @@ export function useAdminBookingModal(onSuccess?: () => void) {
     setSymptoms("");
     setSuccessCode(null);
     setShowNewForm(false);
-    setSearchPhone("");
     setNewPatient({
       fullName: "",
       phone: "",
       dateOfBirth: "",
-      gender: "female",
+      gender: "male",
+      email: "",
+      address: "",
     });
   }, []);
 
   return {
-    // states
-    searchPhone, setSearchPhone,
-    searching, searchResults,
-    selectedPatient, setSelectedPatient,
-    showNewForm, setShowNewForm,
-    newPatient, setNewPatient,
-    doctors, selectedDoctorId, setSelectedDoctorId,
-    slotDate, setSlotDate,
-    slots, loadingSlots,
-    selectedSlotId, setSelectedSlotId,
-    symptoms, setSymptoms,
-    submitting, successCode,
-    
-    // methods
+    searchPhone,
+    setSearchPhone,
+    searching,
+    searchResults,
+    selectedPatient,
+    setSelectedPatient,
+    showNewForm,
+    setShowNewForm,
+    newPatient,
+    setNewPatient,
+    doctors,
+    selectedDoctorId,
+    setSelectedDoctorId,
+    slotDate,
+    setSlotDate,
+    slots,
+    loadingSlots,
+    selectedSlotId,
+    setSelectedSlotId,
+    symptoms,
+    setSymptoms,
+    submitting,
+    successCode,
     loadDoctors,
     loadSlots,
     searchPatientByPhone,
     submitBooking,
-    resetForm
+    resetForm,
+    handleChangePatient,
   };
 }

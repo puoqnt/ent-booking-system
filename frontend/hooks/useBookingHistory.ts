@@ -12,7 +12,7 @@ export function useBookingHistory() {
     setError("");
     try {
       const res = await appointmentApi.getMyAppointments();
-      setAppointments(res.data);
+      setAppointments(res);
     } catch (err: unknown) {
       console.error(err);
       setError("Không thể tải lịch sử khám. Vui lòng thử lại sau.");

@@ -6,7 +6,6 @@ import { timeslotApi } from "@/services/timeslot.service";
 import { doctorApi } from "@/services/doctor.service";
 
 import { TimeSlot } from "@/types/timeslot";
-import { TimeSlot } from "@/types/timeslot";
 import { Doctor } from "@/types/doctor";
 import { ScheduleHeader } from "@/components/admins/schedule/ScheduleHeader";
 import { ManualModePanel } from "@/components/admins/schedule/ManualModePanel";
@@ -89,7 +88,7 @@ export default function SchedulePage() {
         startDate: toLocalDateString(weekStart),
         endDate: toLocalDateString(endDate),
       });
-      setSlots(res.data ?? []);
+      setSlots(res ?? []);
     } catch {
       setToast({ type: "error", msg: "Không thể tải dữ liệu lịch" });
     } finally {
@@ -107,7 +106,7 @@ export default function SchedulePage() {
     setGenerating(true);
     try {
       const res = await timeslotApi.generateNext3Weeks(selectedDoctorId);
-      const count = res.data?.count ?? 0;
+      const count = res?.count ?? 0;
       setToast({
         type: "success",
         msg: `✅ Đã tự động sinh ${count} ca khám cho 3 tuần tới (dựa trên lịch mặc định)`,
@@ -148,7 +147,7 @@ export default function SchedulePage() {
         dates: Array.from(manualDates),
         sessions: sessionsToGen,
       });
-      const count = res.data?.count ?? 0;
+      const count = res?.count ?? 0;
       setToast({
         type: "success",
         msg: `✅ Đã sinh thủ công ${count} ca khám cho ${manualDates.size} ngày đã chọn`,

@@ -15,7 +15,15 @@ import { Tooltip } from "antd";
 import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
 import { useProfile } from "@/hooks/useProfile";
+import { GenderType } from "@/types/enum";
 import ChangePasswordModal from "@/components/ui/change-password-modal";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+import "dayjs/locale/vi";
+
+// Cấu hình dayjs
+dayjs.extend(relativeTime);
+dayjs.locale("vi");
 
 export default function UserProfilePage() {
   const { user, profile, setProfile, isEditing, setIsEditing, handleSave, handleCancel, saving, saveError, saveSuccess } = useProfile();
@@ -197,7 +205,7 @@ export default function UserProfilePage() {
               <select
                 disabled={!isEditing}
                 value={profile.gender}
-                onChange={(e) => setProfile({ ...profile, gender: e.target.value })}
+                onChange={(e) => setProfile({ ...profile, gender: e.target.value as GenderType })}
                 className="w-full px-5 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[15px] text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 hover:border-slate-300 transition-all appearance-none cursor-pointer shadow-sm disabled:bg-slate-50/50 disabled:border-transparent disabled:shadow-none disabled:text-slate-600 disabled:opacity-90 disabled:cursor-not-allowed"
               >
                 <option value="male">Nam</option>
@@ -271,7 +279,13 @@ export default function UserProfilePage() {
             </h3>
             <p className="text-[14px] text-slate-500">
               Bảo mật tài khoản của bạn bằng mật khẩu an toàn. Lần đổi cuối:{" "}
-              <span className="text-amber-600 font-medium">2 tháng trước</span>.
+              <span className="text-amber-600 font-medium">
+                {user?.passwordChangedAt 
+                  ? dayjs(user.passwordChangedAt).fromNow() 
+                  : user?.createdAt 
+                    ? dayjs(user.createdAt).fromNow() 
+                    : "Chưa có thông tin"}
+              </span>.
             </p>
           </div>
           <button

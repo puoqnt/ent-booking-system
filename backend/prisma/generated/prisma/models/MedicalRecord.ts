@@ -319,6 +319,7 @@ export type MedicalRecordWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"MedicalRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MedicalRecord"> | Date | string
   appointment?: Prisma.XOR<Prisma.AppointmentScalarRelationFilter, Prisma.AppointmentWhereInput>
+  prescriptionItems?: Prisma.PrescriptionItemListRelationFilter
 }
 
 export type MedicalRecordOrderByWithRelationInput = {
@@ -346,6 +347,7 @@ export type MedicalRecordOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   appointment?: Prisma.AppointmentOrderByWithRelationInput
+  prescriptionItems?: Prisma.PrescriptionItemOrderByRelationAggregateInput
 }
 
 export type MedicalRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -376,6 +378,7 @@ export type MedicalRecordWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"MedicalRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MedicalRecord"> | Date | string
   appointment?: Prisma.XOR<Prisma.AppointmentScalarRelationFilter, Prisma.AppointmentWhereInput>
+  prescriptionItems?: Prisma.PrescriptionItemListRelationFilter
 }, "id" | "appointmentId" | "recordCode">
 
 export type MedicalRecordOrderByWithAggregationInput = {
@@ -460,6 +463,7 @@ export type MedicalRecordCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   appointment: Prisma.AppointmentCreateNestedOneWithoutMedicalRecordInput
+  prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutMedicalRecordInput
 }
 
 export type MedicalRecordUncheckedCreateInput = {
@@ -486,6 +490,7 @@ export type MedicalRecordUncheckedCreateInput = {
   emailSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutMedicalRecordInput
 }
 
 export type MedicalRecordUpdateInput = {
@@ -512,6 +517,7 @@ export type MedicalRecordUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointment?: Prisma.AppointmentUpdateOneRequiredWithoutMedicalRecordNestedInput
+  prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutMedicalRecordNestedInput
 }
 
 export type MedicalRecordUncheckedUpdateInput = {
@@ -538,6 +544,7 @@ export type MedicalRecordUncheckedUpdateInput = {
   emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutMedicalRecordNestedInput
 }
 
 export type MedicalRecordCreateManyInput = {
@@ -696,6 +703,11 @@ export type MedicalRecordMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type MedicalRecordScalarRelationFilter = {
+  is?: Prisma.MedicalRecordWhereInput
+  isNot?: Prisma.MedicalRecordWhereInput
+}
+
 export type MedicalRecordCreateNestedOneWithoutAppointmentInput = {
   create?: Prisma.XOR<Prisma.MedicalRecordCreateWithoutAppointmentInput, Prisma.MedicalRecordUncheckedCreateWithoutAppointmentInput>
   connectOrCreate?: Prisma.MedicalRecordCreateOrConnectWithoutAppointmentInput
@@ -728,6 +740,20 @@ export type MedicalRecordUncheckedUpdateOneWithoutAppointmentNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MedicalRecordUpdateToOneWithWhereWithoutAppointmentInput, Prisma.MedicalRecordUpdateWithoutAppointmentInput>, Prisma.MedicalRecordUncheckedUpdateWithoutAppointmentInput>
 }
 
+export type MedicalRecordCreateNestedOneWithoutPrescriptionItemsInput = {
+  create?: Prisma.XOR<Prisma.MedicalRecordCreateWithoutPrescriptionItemsInput, Prisma.MedicalRecordUncheckedCreateWithoutPrescriptionItemsInput>
+  connectOrCreate?: Prisma.MedicalRecordCreateOrConnectWithoutPrescriptionItemsInput
+  connect?: Prisma.MedicalRecordWhereUniqueInput
+}
+
+export type MedicalRecordUpdateOneRequiredWithoutPrescriptionItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicalRecordCreateWithoutPrescriptionItemsInput, Prisma.MedicalRecordUncheckedCreateWithoutPrescriptionItemsInput>
+  connectOrCreate?: Prisma.MedicalRecordCreateOrConnectWithoutPrescriptionItemsInput
+  upsert?: Prisma.MedicalRecordUpsertWithoutPrescriptionItemsInput
+  connect?: Prisma.MedicalRecordWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicalRecordUpdateToOneWithWhereWithoutPrescriptionItemsInput, Prisma.MedicalRecordUpdateWithoutPrescriptionItemsInput>, Prisma.MedicalRecordUncheckedUpdateWithoutPrescriptionItemsInput>
+}
+
 export type MedicalRecordCreateWithoutAppointmentInput = {
   id?: string
   recordCode: string
@@ -751,6 +777,7 @@ export type MedicalRecordCreateWithoutAppointmentInput = {
   emailSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutMedicalRecordInput
 }
 
 export type MedicalRecordUncheckedCreateWithoutAppointmentInput = {
@@ -776,6 +803,7 @@ export type MedicalRecordUncheckedCreateWithoutAppointmentInput = {
   emailSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutMedicalRecordInput
 }
 
 export type MedicalRecordCreateOrConnectWithoutAppointmentInput = {
@@ -817,6 +845,7 @@ export type MedicalRecordUpdateWithoutAppointmentInput = {
   emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutMedicalRecordNestedInput
 }
 
 export type MedicalRecordUncheckedUpdateWithoutAppointmentInput = {
@@ -842,8 +871,158 @@ export type MedicalRecordUncheckedUpdateWithoutAppointmentInput = {
   emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutMedicalRecordNestedInput
 }
 
+export type MedicalRecordCreateWithoutPrescriptionItemsInput = {
+  id?: string
+  recordCode: string
+  diagnosis: string
+  icd10Code?: string | null
+  prescription?: string | null
+  labResults?: string | null
+  followUpDate?: Date | string | null
+  notes?: string | null
+  treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
+  isDispensed?: boolean
+  dispensedById?: string | null
+  dispensedAt?: Date | string | null
+  vitalSigns?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attachments?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdBy: string
+  emailSent?: boolean
+  emailSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  appointment: Prisma.AppointmentCreateNestedOneWithoutMedicalRecordInput
+}
+
+export type MedicalRecordUncheckedCreateWithoutPrescriptionItemsInput = {
+  id?: string
+  appointmentId: string
+  recordCode: string
+  diagnosis: string
+  icd10Code?: string | null
+  prescription?: string | null
+  labResults?: string | null
+  followUpDate?: Date | string | null
+  notes?: string | null
+  treatmentPlan?: string | null
+  entSymptoms?: string | null
+  hearingTestResult?: string | null
+  endoscopyResult?: string | null
+  isDispensed?: boolean
+  dispensedById?: string | null
+  dispensedAt?: Date | string | null
+  vitalSigns?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attachments?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdBy: string
+  emailSent?: boolean
+  emailSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type MedicalRecordCreateOrConnectWithoutPrescriptionItemsInput = {
+  where: Prisma.MedicalRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicalRecordCreateWithoutPrescriptionItemsInput, Prisma.MedicalRecordUncheckedCreateWithoutPrescriptionItemsInput>
+}
+
+export type MedicalRecordUpsertWithoutPrescriptionItemsInput = {
+  update: Prisma.XOR<Prisma.MedicalRecordUpdateWithoutPrescriptionItemsInput, Prisma.MedicalRecordUncheckedUpdateWithoutPrescriptionItemsInput>
+  create: Prisma.XOR<Prisma.MedicalRecordCreateWithoutPrescriptionItemsInput, Prisma.MedicalRecordUncheckedCreateWithoutPrescriptionItemsInput>
+  where?: Prisma.MedicalRecordWhereInput
+}
+
+export type MedicalRecordUpdateToOneWithWhereWithoutPrescriptionItemsInput = {
+  where?: Prisma.MedicalRecordWhereInput
+  data: Prisma.XOR<Prisma.MedicalRecordUpdateWithoutPrescriptionItemsInput, Prisma.MedicalRecordUncheckedUpdateWithoutPrescriptionItemsInput>
+}
+
+export type MedicalRecordUpdateWithoutPrescriptionItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
+  diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
+  icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labResults?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vitalSigns?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attachments?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  emailSent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointment?: Prisma.AppointmentUpdateOneRequiredWithoutMedicalRecordNestedInput
+}
+
+export type MedicalRecordUncheckedUpdateWithoutPrescriptionItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  appointmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  recordCode?: Prisma.StringFieldUpdateOperationsInput | string
+  diagnosis?: Prisma.StringFieldUpdateOperationsInput | string
+  icd10Code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  labResults?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  treatmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hearingTestResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endoscopyResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDispensed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dispensedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispensedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vitalSigns?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  attachments?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
+  emailSent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type MedicalRecordCountOutputType
+ */
+
+export type MedicalRecordCountOutputType = {
+  prescriptionItems: number
+}
+
+export type MedicalRecordCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  prescriptionItems?: boolean | MedicalRecordCountOutputTypeCountPrescriptionItemsArgs
+}
+
+/**
+ * MedicalRecordCountOutputType without action
+ */
+export type MedicalRecordCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MedicalRecordCountOutputType
+   */
+  select?: Prisma.MedicalRecordCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MedicalRecordCountOutputType without action
+ */
+export type MedicalRecordCountOutputTypeCountPrescriptionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PrescriptionItemWhereInput
+}
 
 
 export type MedicalRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -871,6 +1050,8 @@ export type MedicalRecordSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
+  prescriptionItems?: boolean | Prisma.MedicalRecord$prescriptionItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.MedicalRecordCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["medicalRecord"]>
 
 export type MedicalRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -956,6 +1137,8 @@ export type MedicalRecordSelectScalar = {
 export type MedicalRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appointmentId" | "recordCode" | "diagnosis" | "icd10Code" | "prescription" | "labResults" | "followUpDate" | "notes" | "treatmentPlan" | "entSymptoms" | "hearingTestResult" | "endoscopyResult" | "isDispensed" | "dispensedById" | "dispensedAt" | "vitalSigns" | "attachments" | "createdBy" | "emailSent" | "emailSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["medicalRecord"]>
 export type MedicalRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
+  prescriptionItems?: boolean | Prisma.MedicalRecord$prescriptionItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.MedicalRecordCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MedicalRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
@@ -968,6 +1151,7 @@ export type $MedicalRecordPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "MedicalRecord"
   objects: {
     appointment: Prisma.$AppointmentPayload<ExtArgs>
+    prescriptionItems: Prisma.$PrescriptionItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1388,6 +1572,7 @@ readonly fields: MedicalRecordFieldRefs;
 export interface Prisma__MedicalRecordClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   appointment<T extends Prisma.AppointmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AppointmentDefaultArgs<ExtArgs>>): Prisma.Prisma__AppointmentClient<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  prescriptionItems<T extends Prisma.MedicalRecord$prescriptionItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MedicalRecord$prescriptionItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1833,6 +2018,30 @@ export type MedicalRecordDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many MedicalRecords to delete.
    */
   limit?: number
+}
+
+/**
+ * MedicalRecord.prescriptionItems
+ */
+export type MedicalRecord$prescriptionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PrescriptionItem
+   */
+  select?: Prisma.PrescriptionItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PrescriptionItem
+   */
+  omit?: Prisma.PrescriptionItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PrescriptionItemInclude<ExtArgs> | null
+  where?: Prisma.PrescriptionItemWhereInput
+  orderBy?: Prisma.PrescriptionItemOrderByWithRelationInput | Prisma.PrescriptionItemOrderByWithRelationInput[]
+  cursor?: Prisma.PrescriptionItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PrescriptionItemScalarFieldEnum | Prisma.PrescriptionItemScalarFieldEnum[]
 }
 
 /**

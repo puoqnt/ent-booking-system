@@ -22,8 +22,8 @@ export const medicalRecordService = {
     });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
     if (appointment.medicalRecord) throw new AppError("Lịch hẹn này đã có bệnh án", 409);
-    if (appointment.status !== "in_progress" && appointment.status !== "completed") {
-      throw new AppError("Chỉ tạo bệnh án cho ca khám đang diễn ra hoặc đã hoàn thành", 400);
+    if (appointment.status !== "waiting") {
+      throw new AppError("Chỉ tạo bệnh án cho ca khám đang chờ (WAITING)", 400);
     }
 
     // 2. Sinh mã recordCode duy nhất
@@ -35,35 +35,67 @@ export const medicalRecordService = {
       if (!existing) isUnique = true;
     }
 
-    // 3. Tạo bệnh án
-    const { followUpDate, ...rest } = data;
-    const record = await prisma.medicalRecord.create({
-      data: {
-        ...rest,
-        recordCode,
-        createdBy: createdByUserId,
-        followUpDate: followUpDate ? new Date(followUpDate) : null,
-        attachments: [],
-      },
-      include: {
-        appointment: {
-          include: {
-            patient: { select: { id: true, fullName: true, phone: true } },
-            doctor: { select: { id: true, fullName: true, title: true } },
+    // 3. Thực thi nghiệp vụ trong TRANSACTION
+    const result = await prisma.$transaction(async (tx) => {
+      // 3a. Tạo bệnh án
+      const { followUpDate, prescriptionItems, ...rest } = data;
+      const record = await tx.medicalRecord.create({
+        data: {
+          ...rest,
+          recordCode,
+          createdBy: createdByUserId,
+          followUpDate: followUpDate ? new Date(followUpDate) : null,
+          attachments: [],
+          // Nếu có prescriptionItems, tạo luôn
+          ...(prescriptionItems && prescriptionItems.length > 0 && {
+            prescriptionItems: {
+              createMany: {
+                data: prescriptionItems,
+              },
+            },
+          }),
+        },
+        include: {
+          appointment: {
+            include: {
+              patient: { select: { id: true, fullName: true, phone: true } },
+              timeSlot: {
+                include: {
+                  doctor: { select: { id: true, fullName: true, title: true } },
+                },
+              },
+            },
+          },
+          prescriptionItems: {
+            include: { medicine: true },
           },
         },
-      },
+      });
+
+      // 3b. Cập nhật appointment → examined (chờ phát thuốc)
+      await tx.appointment.update({
+        where: { id: data.appointmentId },
+        data: { status: "examined", actualEndTime: new Date() },
+      });
+
+      // 3c. Trừ tồn kho thuốc (nếu có prescriptionItems)
+      if (prescriptionItems && prescriptionItems.length > 0) {
+        for (const item of prescriptionItems) {
+          await tx.medicine.update({
+            where: { id: item.medicineId },
+            data: {
+              quantity: {
+                decrement: item.quantity,
+              },
+            },
+          });
+        }
+      }
+
+      return record;
     });
 
-    // 4. Cập nhật appointment → completed
-    if (appointment.status === "in_progress") {
-      await prisma.appointment.update({
-        where: { id: data.appointmentId },
-        data: { status: "completed", actualEndTime: new Date() },
-      });
-    }
-
-    return record;
+    return result;
   },
 
   // [Admin] Danh sách bệnh án (filter: isDispensed, date)
@@ -86,8 +118,11 @@ export const medicalRecordService = {
         appointment: {
           include: {
             patient: { select: { id: true, fullName: true, phone: true, patientCode: true } },
-            doctor: { select: { id: true, fullName: true, title: true } },
-            timeSlot: { select: { slotDate: true, startTime: true, endTime: true, session: true } },
+            timeSlot: {
+              include: {
+                doctor: { select: { id: true, fullName: true, title: true } },
+              },
+            },
           },
         },
       },
@@ -103,9 +138,15 @@ export const medicalRecordService = {
         appointment: {
           include: {
             patient: true,
-            doctor: { select: { id: true, fullName: true, title: true } },
-            timeSlot: { select: { slotDate: true, startTime: true, endTime: true, session: true } },
+            timeSlot: {
+              include: {
+                doctor: { select: { id: true, fullName: true, title: true } },
+              },
+            },
           },
+        },
+        prescriptionItems: {
+          include: { medicine: true },
         },
       },
     });
@@ -122,8 +163,11 @@ export const medicalRecordService = {
       include: {
         appointment: {
           include: {
-            doctor: { select: { id: true, fullName: true, title: true } },
-            timeSlot: { select: { slotDate: true, startTime: true, session: true } },
+            timeSlot: {
+              include: {
+                doctor: { select: { id: true, fullName: true, title: true } },
+              },
+            },
           },
         },
       },

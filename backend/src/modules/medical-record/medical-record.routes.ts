@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { medicalRecordController } from "./medical-record.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard, StaffGuard } from "../../common/guards/role.guard";
+import { AdminGuard } from "../../common/guards/role.guard";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import { createMedicalRecordDto } from "./medical-record.dto";
 
@@ -42,7 +42,13 @@ const router = Router();
  *     responses:
  *       200: { description: Danh sách bệnh án }
  */
-router.post("/", authGuard, StaffGuard, validateData(createMedicalRecordDto), medicalRecordController.create);
+router.post(
+  "/",
+  authGuard,
+  AdminGuard,
+  validateData(createMedicalRecordDto),
+  medicalRecordController.create,
+);
 router.get("/", authGuard, AdminGuard, medicalRecordController.getAll);
 
 /**
@@ -61,7 +67,12 @@ router.get("/", authGuard, AdminGuard, medicalRecordController.getAll);
  *       200: { description: Thông tin bệnh án }
  *       404: { description: Không tìm thấy mã bệnh án }
  */
-router.get("/code/:recordCode", authGuard, StaffGuard, medicalRecordController.getByRecordCode);
+router.get(
+  "/code/:recordCode",
+  authGuard,
+  AdminGuard,
+  medicalRecordController.getByRecordCode,
+);
 
 /**
  * @swagger
@@ -77,7 +88,12 @@ router.get("/code/:recordCode", authGuard, StaffGuard, medicalRecordController.g
  *     responses:
  *       200: { description: Danh sách bệnh án của bệnh nhân }
  */
-router.get("/patient/:patientId", authGuard, StaffGuard, medicalRecordController.getByPatientId);
+router.get(
+  "/patient/:patientId",
+  authGuard,
+  AdminGuard,
+  medicalRecordController.getByPatientId,
+);
 
 /**
  * @swagger
@@ -93,6 +109,11 @@ router.get("/patient/:patientId", authGuard, StaffGuard, medicalRecordController
  *     responses:
  *       200: { description: Đã xác nhận cấp thuốc }
  */
-router.patch("/:id/dispense", authGuard, AdminGuard, medicalRecordController.dispense);
+router.patch(
+  "/:id/dispense",
+  authGuard,
+  AdminGuard,
+  medicalRecordController.dispense,
+);
 
 export default router;

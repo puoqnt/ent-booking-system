@@ -16,7 +16,11 @@ export const errorHandler = (
   res: Response,
   _next: NextFunction,
 ) => {
-  console.error(`[ERROR] ${err.name}: ${err.message}`);
+  // Log detailed error for developers
+  console.error(`[INTERNAL_ERROR] ${err.name}: ${err.message}`);
+  if (process.env.NODE_ENV !== "production") {
+    console.error(err.stack);
+  }
 
   // 1. Business logic errors
   if (err instanceof AppError) {

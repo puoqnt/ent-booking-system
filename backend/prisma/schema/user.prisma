@@ -10,6 +10,7 @@ model User {
   failedLoginAttempts Int       @default(0)
   lockedUntil         DateTime?
   lastLoginAt         DateTime?
+  passwordChangedAt   DateTime?
 
   // Timestamps
   createdAt DateTime  @default(now())

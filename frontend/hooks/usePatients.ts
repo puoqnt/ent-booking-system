@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { patientApi } from "@/services/patient.service";
 import { Patient, FilterPatientParams } from "@/types/patient";
-import { AxiosError } from "axios";
 
+/**
+ * Hook quản lý danh sách bệnh nhân (Dùng cho Admin/Staff)
+ */
 export function usePatients(initialParams?: FilterPatientParams) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -14,12 +16,10 @@ export function usePatients(initialParams?: FilterPatientParams) {
     try {
       const data = await patientApi.getPatients(params);
       setPatients(data);
-    } catch (err) {
-      if (err instanceof AxiosError) {
-        setError(err.response?.data?.message || "Lỗi khi tải danh sách bệnh nhân");
-      } else {
-        setError("Lỗi không xác định");
-      }
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message || "Lỗi khi tải danh sách bệnh nhân",
+      );
     } finally {
       setLoading(false);
     }
@@ -27,8 +27,7 @@ export function usePatients(initialParams?: FilterPatientParams) {
 
   useEffect(() => {
     fetchPatients(initialParams);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchPatients]); // We specifically only want to run this on mount or when fetchPatients changes (which shouldn't)
+  }, [fetchPatients, initialParams]);
 
   return { patients, loading, error, fetchPatients };
 }

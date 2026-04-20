@@ -41,3 +41,13 @@ export interface AdminNavItem {
   badgeVariant?: "default" | "warning" | "danger";
   description?: string;
 }
+
+export interface DoctorNavItem {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  href: string;
+  badge?: number;
+  badgeVariant?: "default" | "warning" | "danger";
+  description?: string;
+}

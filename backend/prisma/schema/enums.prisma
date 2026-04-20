@@ -21,7 +21,9 @@ enum SlotStatus {
 enum AppointmentStatus {
   pending
   confirmed
-  checked_in
+  waiting
+  in_progress
+  examined
   completed
   cancelled
   no_show

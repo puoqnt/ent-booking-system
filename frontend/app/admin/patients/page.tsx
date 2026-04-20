@@ -1,15 +1,6 @@
 "use client";
 import { useState } from "react";
-import {
-  Users,
-  Search,
-  Phone,
-  Plus,
-  MoreHorizontal,
-  FileText,
-  Calendar,
-  Loader2,
-} from "lucide-react";
+import { Users, Search, Plus, Loader2 } from "lucide-react";
 import { usePatients } from "@/hooks/usePatients";
 import { Patient } from "@/types/patient";
 
@@ -63,31 +54,6 @@ export default function PatientsAdminPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        {[
-          {
-            label: "Tổng bệnh nhân",
-            value: patients.length,
-            color: "text-emerald-600",
-          },
-          { label: "Khám hôm nay", value: "-", color: "text-blue-600" },
-          { label: "Mới tháng này", value: "-", color: "text-violet-600" },
-        ].map((s, i) => (
-          <div
-            key={i}
-            className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm"
-          >
-            <p className={`text-2xl font-bold ${s.color}`}>
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin mt-1" />
-              ) : (
-                s.value
-              )}
-            </p>
-            <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
-          </div>
-        ))}
-      </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 relative">
         {loading && (

@@ -15,6 +15,11 @@ export const createMedicalRecordDto = z.object({
   endoscopyResult: z.string().optional(),
   // Vital signs
   vitalSigns: z.any().optional(), // JSON
+  prescriptionItems: z.array(z.object({
+    medicineId: z.string().uuid(),
+    quantity: z.number().int().positive(),
+    instruction: z.string().optional(),
+  })).optional(),
 });
 
 export const filterMedicalRecordDto = z.object({

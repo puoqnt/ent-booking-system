@@ -24,6 +24,7 @@ export function useAdminBookingDashboard() {
   const [dateMode, setDateMode] = useState<"all" | "date">("date");
   const [selectedDate, setSelectedDate] = useState(todayVN());
   const [listPhone, setListPhone] = useState("");
+  const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">("createdAt_desc");
 
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
@@ -39,18 +40,18 @@ export function useAdminBookingDashboard() {
     setLoadingList(true);
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const params: any = {};
+      const params: any = { sort: sortMode };
       if (dateMode === "date" && selectedDate) params.date = selectedDate;
       if (listPhone.trim()) params.phone = listPhone.trim();
 
       const res = await appointmentApi.search(params);
-      setAppointments(res.data ?? []);
+      setAppointments(res ?? []);
     } catch {
       setToast({ type: "error", msg: "Không thể tải danh sách lịch hẹn" });
     } finally {
       setLoadingList(false);
     }
-  }, [dateMode, selectedDate, listPhone]);
+  }, [dateMode, selectedDate, listPhone, sortMode]);
 
   // Initial load
   useEffect(() => {
@@ -81,15 +82,33 @@ export function useAdminBookingDashboard() {
     }
   };
 
+  // Action: Check-in (Move to Waiting)
+  const checkInAppointment = async (id: string) => {
+    try {
+      await appointmentApi.checkIn(id);
+      setToast({
+        type: "success",
+        msg: "Đã chuyển bệnh nhân vào hàng chờ khám",
+      });
+      loadAppointments();
+      return true;
+    } catch {
+      setToast({ type: "error", msg: "Lỗi khi thực hiện Check-in" });
+      return false;
+    }
+  };
+
   return {
     appointments,
     loadingList,
     dateMode, setDateMode,
     selectedDate, setSelectedDate,
     listPhone, setListPhone,
+    sortMode, setSortMode,
     toast, setToast,
     loadAppointments,
     confirmAppointment,
-    cancelAppointment
+    cancelAppointment,
+    checkInAppointment
   };
 }

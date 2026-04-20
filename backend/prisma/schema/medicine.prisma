@@ -1,0 +1,43 @@
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  categoryCode String   @unique @db.VarChar(20)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  medicines Medicine[]
+
+  @@map("categories")
+}
+
+model Medicine {
+  id           String   @id @default(uuid()) @db.Uuid
+  medicineCode String   @unique @db.VarChar(20)
+  name         String   @db.VarChar(255)
+  unit         String   @db.VarChar(50)
+  description  String?  @db.Text
+  quantity     Int      @default(0) // Số lượng tồn kho
+  categoryId   String?  @db.Uuid
+  category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  prescriptionItems PrescriptionItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("medicines")
+}
+
+model PrescriptionItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  medicalRecordId String  @db.Uuid
+  medicineId      String  @db.Uuid
+  quantity        Int // Số lượng bác sĩ kê
+  instruction     String? // Hướng dẫn: ví dụ "Sáng 1 viên, tối 1 viên sau ăn"
+
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+  medicine      Medicine      @relation(fields: [medicineId], references: [id])
+
+  @@map("prescription_items")
+}

@@ -50,10 +50,25 @@ export const doctorController = {
       if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
 
       const doctorProfile = await prisma.doctor.findUnique({ where: { userId: req.user.userId } });
-      if (!doctorProfile) return res.status(404).json({ message: "Không tìm thấy bác sĩ" });
+      if (!doctorProfile) return res.status(404).json({ message: "Không tìm thấy hồ sơ bác sĩ" });
 
       const doctor = await doctorService.update(doctorProfile.id, parsed.data);
       res.json(doctor);
+    } catch (e) { next(e); }
+  },
+
+  getMeProfile: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+      const doctor = await prisma.doctor.findUnique({
+        where: { userId: req.user.userId },
+      });
+      if (!doctor) return res.status(404).json({ message: "Không tìm thấy hồ sơ bác sĩ" });
+
+      const years = doctor.practiceStartDate ? 
+        new Date().getFullYear() - new Date(doctor.practiceStartDate).getFullYear() : 0;
+
+      res.json({ ...doctor, experienceYears: years });
     } catch (e) { next(e); }
   },
 

@@ -20,6 +20,15 @@ function generateAccessToken(payload: {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: ACCESS_TOKEN_TTL });
 }
 
+// Helper: Giải mã token kể cả khi hết hạn để lấy payload (chỉ dùng cho recovery)
+function decodeTokenIgnoreExpiration(token: string) {
+  try {
+    return jwt.verify(token, JWT_SECRET, { ignoreExpiration: true }) as any;
+  } catch (error) {
+    return null;
+  }
+}
+
 export const authService = {
   //  REGISTER
   async register({
@@ -35,7 +44,7 @@ export const authService = {
       if (existing) return { data: null, error: "Email đã được đăng ký" };
 
       const patientRole = await prisma.role.findFirst({
-        where: { name: "Patient" },
+        where: { name: "patient" },
       });
       if (!patientRole)
         return {
@@ -158,6 +167,8 @@ export const authService = {
             patientId: user.patient?.id ?? null,
             doctorId: user.doctor?.id ?? null,
             staffId: user.staff?.id ?? null,
+            passwordChangedAt: user.passwordChangedAt,
+            createdAt: user.createdAt,
           },
         },
         error: null,
@@ -171,12 +182,13 @@ export const authService = {
   //  REFRESH TOKEN
   async refresh(
     refreshTokenValue: string,
+    accessTokenValue?: string, // Thêm tham số accessToken để hỗ trợ recovery
     ipAddress?: string,
     userAgent?: string,
   ) {
     try {
-      // Tìm trong DB + include user info để tạo payload mới
-      const stored = await prisma.refreshToken.findUnique({
+      // 1. Tìm trong DB
+      let stored = await prisma.refreshToken.findUnique({
         where: { token: refreshTokenValue },
         include: {
           user: {
@@ -190,16 +202,41 @@ export const authService = {
         },
       });
 
-      // Validate
-      if (!stored) return { data: null, error: "Refresh token không hợp lệ" };
-      if (stored.revoked)
-        return { data: null, error: "Refresh token đã bị thu hồi" };
-      if (stored.expiresAt < new Date())
-        return { data: null, error: "Refresh token đã hết hạn" };
-      if (!stored.user.isActive)
-        return { data: null, error: "Tài khoản đang bị khoá" };
+      let recoveryUser = null;
 
-      const { user } = stored;
+      // 2. Logic Auto-recovery: Nếu không thấy token trong DB, thử cứu bằng Access Token
+      if (!stored && accessTokenValue) {
+        console.log("[Auth-Recovery] Refresh token not found in DB, attempting recovery via Access Token...");
+        const decoded = decodeTokenIgnoreExpiration(accessTokenValue);
+        
+        if (decoded && decoded.userId) {
+          recoveryUser = await prisma.user.findUnique({
+            where: { id: decoded.userId },
+            include: {
+              role: { select: { name: true } },
+              patient: { select: { id: true } },
+              doctor: { select: { id: true } },
+              staff: { select: { id: true } },
+            },
+          });
+          
+          if (recoveryUser) {
+            console.log(`[Auth-Recovery] Successfully recovered session for User: ${recoveryUser.email}`);
+          }
+        }
+      }
+
+      // 3. Validate
+      if (!stored && !recoveryUser) return { data: null, error: "Phiên đăng nhập không hợp lệ" };
+      
+      const user = stored ? stored.user : recoveryUser!;
+      
+      if (stored) {
+        if (stored.revoked) return { data: null, error: "Refresh token đã bị thu hồi" };
+        if (stored.expiresAt < new Date()) return { data: null, error: "Refresh token đã hết hạn" };
+      }
+      
+      if (!user.isActive) return { data: null, error: "Tài khoản đang bị khoá" };
 
       const tokenPayload = {
         userId: user.id,
@@ -216,10 +253,12 @@ export const authService = {
       const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
 
       await prisma.$transaction([
-        prisma.refreshToken.update({
-          where: { id: stored.id },
-          data: { revoked: true, revokedAt: new Date() },
-        }),
+        ...(stored ? [
+          prisma.refreshToken.update({
+            where: { id: stored.id },
+            data: { revoked: true, revokedAt: new Date() },
+          })
+        ] : []),
         prisma.refreshToken.create({
           data: {
             userId: user.id,
@@ -303,6 +342,8 @@ export const authService = {
             patientId: user.patient?.id ?? null,
             doctorId: user.doctor?.id ?? null,
             staffId: user.staff?.id ?? null,
+            passwordChangedAt: user.passwordChangedAt,
+            createdAt: user.createdAt,
           },
         },
         error: null,

@@ -18,11 +18,13 @@ import { authMiddleware } from "./common/middlewares/auth.middleware";
 import { errorHandler } from "./common/middlewares/error.middleware";
 import { swaggerSpec } from "./config/swagger.config";
 import paymentRoutes from "./modules/payment/payment.routes";
+import auditLogRoutes from "./modules/audit-log/audit-log.routes";
+import categoryRoutes from "./modules/category/category.routes";
+import medicineRoutes from "./modules/medicine/medicine.routes";
 import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
 
 const app = express();
 app.use(express.json());
-
 
 // Khởi động cron job dọn dẹp Payment PENDING hết hạn
 startPaymentExpiryJob();
@@ -34,10 +36,12 @@ app.use(
     contentSecurityPolicy: false,
   }),
 );
-app.use(cors({
-  origin: "http://localhost:3000",
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
 app.use(cookieParser());
 
 // Swagger UI (/api-docs)
@@ -55,13 +59,26 @@ app.use(
   }),
 );
 
+app.use((req, res, next) => {
+  console.info(`[API Request]: ${req.method} ${req.url}`);
+  next();
+});
+
+// Health check
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok", timestamp: new Date() });
+});
 
 app.use(authMiddleware);
 
 // API Routes
+app.use("/api/categories", categoryRoutes);
+app.use("/api/medicines", medicineRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/audit-logs", auditLogRoutes);
+
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRoutes);
-app.use("/api/payments", paymentRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/patients", patientRoutes);

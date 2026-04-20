@@ -19,9 +19,7 @@ export const userService = {
         ...(roleId !== undefined && { roleId }),
         ...(isActive !== undefined && { isActive }),
         ...(search && {
-          OR: [
-            { email: { contains: search, mode: "insensitive" } },
-          ],
+          OR: [{ email: { contains: search, mode: "insensitive" } }],
         }),
       },
       select: {
@@ -184,7 +182,7 @@ export const userService = {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      // 1. Update Patient
+      // Update Patient
       const updatedPatient = await tx.patient.update({
         where: { id: patient.id },
         data: {
@@ -194,13 +192,19 @@ export const userService = {
           ...(data.gender && { gender: data.gender as any }),
           ...(data.email !== undefined && { email: data.email || null }),
           ...(data.address !== undefined && { address: data.address }),
-          ...(data.healthNotes !== undefined && { healthNotes: data.healthNotes }),
-          ...(data.insuranceNumber !== undefined && { insuranceNumber: data.insuranceNumber }),
-          ...(data.insuranceProvider !== undefined && { insuranceProvider: data.insuranceProvider }),
+          ...(data.healthNotes !== undefined && {
+            healthNotes: data.healthNotes,
+          }),
+          ...(data.insuranceNumber !== undefined && {
+            insuranceNumber: data.insuranceNumber,
+          }),
+          ...(data.insuranceProvider !== undefined && {
+            insuranceProvider: data.insuranceProvider,
+          }),
         },
       });
 
-      // 2. Nếu email thay đổi → sync sang User.email (dùng để đăng nhập)
+      // Nếu email thay đổi → sync sang User.email (dùng để đăng nhập)
       if (data.email && data.email !== patient.email) {
         await tx.user.update({
           where: { id: userId },
@@ -225,7 +229,7 @@ export const userService = {
 
   // [User] Đổi mật khẩu
   changePassword: async (userId: string, data: ChangePasswordDto) => {
-    // 1. Tìm user và lấy password hiện tại
+    // Tìm user và lấy password hiện tại
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, password: true },
@@ -235,17 +239,20 @@ export const userService = {
       return { data: null, error: "Không tìm thấy tài khoản" };
     }
 
-    // 2. Kiểm tra oldPassword có đúng không
+    // Kiểm tra oldPassword có đúng không
     const isMatch = await bcrypt.compare(data.oldPassword, user.password);
     if (!isMatch) {
       return { data: null, error: "Mật khẩu hiện tại không đúng" };
     }
 
-    // 3. Hash mật khẩu mới và cập nhật
-    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+    // Lưu mật khẩu
+    // const hashedPassword = await bcrypt.hash(data.newPassword, 10);
     await prisma.user.update({
       where: { id: userId },
-      data: { password: hashedPassword },
+      data: {
+        password: data.newPassword,
+        passwordChangedAt: new Date(),
+      },
     });
 
     return { data: { message: "Đổi mật khẩu thành công" }, error: null };

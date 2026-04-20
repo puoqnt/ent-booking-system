@@ -4,40 +4,85 @@ import {
   CreateAppointmentPayload,
 } from "@/types/appointment";
 
+/**
+ * Service quản lý Lịch hẹn
+ */
 export const appointmentApi = {
   // User: xem lịch của bản thân
-  getMyAppointments: () => instance.get("/appointments/my"),
+  getMyAppointments: async () => {
+    const res = await instance.get("/appointments/my");
+    return res.data;
+  },
 
   // Admin/Staff: tìm kiếm lịch hẹn theo ngày/trạng thái
-  search: (params: { date?: string; status?: string; phone?: string }) =>
-    instance.get("/appointments/search", { params }),
+  searchForDoctor: async (params: { date?: string; status?: string; phone?: string; sort?: string; }) => {
+    const res = await instance.get("/appointments/doctor/search", { params });
+    return res.data;
+  },
+  startExamForDoctor: async (id: string) => {
+    const res = await instance.patch(`/appointments/doctor/${id}/start`);
+    return res.data;
+  },
+  completeForDoctor: async (id: string) => {
+    const res = await instance.patch(`/appointments/doctor/${id}/complete`);
+    return res.data;
+  },
+
+  search: async (params: {
+    date?: string;
+    status?: string;
+    phone?: string;
+    sort?: string;
+  }) => {
+    const res = await instance.get("/appointments/search", { params });
+    return res.data;
+  },
 
   // Admin: thống kê hôm nay
-  getTodayStats: () => instance.get("/appointments/today-stats"),
+  getTodayStats: async () => {
+    const res = await instance.get("/appointments/today-stats");
+    return res.data;
+  },
 
   // User tự đặt lịch (đăng nhập hoặc guest)
-  create: (data: CreateAppointmentPayload) =>
-    instance.post("/appointments", data),
+  create: async (data: CreateAppointmentPayload) => {
+    const res = await instance.post("/appointments", data);
+    return res.data;
+  },
 
   // Admin đặt lịch hộ bệnh nhân gọi điện (source: phone)
-  createByAdmin: (data: CreateAppointmentByAdminPayload) =>
-    instance.post("/appointments", {
+  createByAdmin: async (data: CreateAppointmentByAdminPayload) => {
+    const res = await instance.post("/appointments", {
       ...data,
       bookForSelf: false,
       source: data.source ?? "phone",
-    }),
+    });
+    return res.data;
+  },
 
   // Hủy lịch hẹn
-  cancel: (id: string, reason?: string) =>
-    instance.patch(`/appointments/${id}/cancel`, { reason }),
+  cancel: async (id: string, reason?: string) => {
+    const res = await instance.patch(`/appointments/${id}/cancel`, { reason });
+    return res.data;
+  },
 
   // Xác nhận lịch hẹn
-  confirm: (id: string) => instance.patch(`/appointments/${id}/confirm`),
+  confirm: async (id: string) => {
+    const res = await instance.patch(`/appointments/${id}/confirm`);
+    return res.data;
+  },
 
   // Check-in bệnh nhân đã đến
-  checkIn: (id: string, confirmedByUserId?: string) =>
-    instance.patch(`/appointments/${id}/check-in`, { confirmedByUserId }),
+  checkIn: async (id: string, confirmedByUserId?: string) => {
+    const res = await instance.patch(`/appointments/${id}/check-in`, {
+      confirmedByUserId,
+    });
+    return res.data;
+  },
 
   // Chi tiết lịch hẹn
-  findById: (id: string) => instance.get(`/appointments/${id}`),
+  findById: async (id: string) => {
+    const res = await instance.get(`/appointments/${id}`);
+    return res.data;
+  },
 };

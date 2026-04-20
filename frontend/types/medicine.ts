@@ -1,0 +1,35 @@
+export interface Category {
+  id: string;
+  categoryCode: string;
+  name: string;
+  description?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  _count?: {
+    medicines: number;
+  };
+}
+
+export interface Medicine {
+  id: string;
+  medicineCode: string;
+  name: string;
+  unit: string;
+  description: string | null;
+  quantity: number;
+  categoryId?: string | null;
+  category?: Category | null;
+}
+
+export interface CategoryFormValues {
+  name: string;
+  description?: string;
+}
+
+export interface MedicineFormValues {
+  name: string;
+  categoryId: string;
+  unit: string;
+  quantity: number;
+  description?: string;
+}

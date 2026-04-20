@@ -17,10 +17,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import React from "react";
-import DoctorCarousel from "@/components/doctor-carousel";
-import { useDoctors } from "@/hooks/useDoctor";
 
-// ─── Service Menu Section ──────
+// Service Menu Section
 function ServiceMenu() {
   const services = [
     {
@@ -43,7 +41,7 @@ function ServiceMenu() {
       icon: <Stethoscope strokeWidth={1.5} />,
       color: "text-sky-600",
       bg: "bg-sky-50",
-      name: "Đội ngũ chuyên gia",
+      name: "Chuyên gia",
       desc: "Y bác sĩ đầu ngành",
       to: ROUTES.DOCTORS,
     },
@@ -105,7 +103,7 @@ function ServiceMenu() {
   );
 }
 
-// ─── Features Section ──────
+// Features Section
 function FeaturesSection() {
   const features = [
     {
@@ -157,49 +155,7 @@ function FeaturesSection() {
   );
 }
 
-// ─── Doctor team section ──────
-function DoctorTeam() {
-  const { doctors, loading, error } = useDoctors();
-  return (
-    <div className="py-12 md:py-20 relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-2/3 md:w-1/3 h-full bg-blue-50/60 rounded-l-[50px] md:rounded-l-[100px] -z-10 blur-2xl md:blur-3xl"></div>
-
-      <div className="container lg:max-w-6xl mx-auto px-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 mb-8 md:mb-12">
-          <div className="max-w-2xl space-y-3 md:space-y-4 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 md:gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs md:text-sm font-bold uppercase tracking-wider mx-auto sm:mx-0">
-              <Stethoscope size={14} className="md:w-4 md:h-4" /> Chuyên gia
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
-              Chuyên gia Y tế Đầu ngành
-            </h2>
-            <p className="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed max-w-[90%] mx-auto sm:mx-0">
-              Tự hào với sự dẫn dắt của Bác sĩ chuyên khoa giàu kinh nghiệm, tận tâm với nghề và luôn đặt chất lượng thăm khám lên hàng đầu.
-            </p>
-          </div>
-
-          <Link
-            href={ROUTES.DOCTORS}
-            className="group flex items-center justify-center gap-2 px-5 py-2.5 md:px-6 md:py-3 rounded-lg md:rounded-xl bg-slate-900 text-white text-sm md:text-base font-semibold hover:bg-blue-600 transition-all shadow-md md:shadow-lg hover:shadow-blue-500/30 whitespace-nowrap focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 active:scale-95"
-          >
-            Xem tất cả chuyên gia
-            <ArrowRight
-              size={16}
-              className="md:w-[18px] md:h-[18px] group-hover:translate-x-1 transition-transform"
-            />
-          </Link>
-        </div>
-
-        <div className="relative">
-          <DoctorCarousel doctors={doctors} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Stat Section ──────
+// Stat Section
 function StatSection() {
   const stats = [
     { value: "15+", label: "Năm Kinh Nghiệm Chuyên Môn" },

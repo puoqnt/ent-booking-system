@@ -14,45 +14,39 @@ const createAppointmentAndPayment = async (txnRef: string, amount: number, vnp_P
     const appointmentData = payload.appointmentData || payload;
     const userId = payload.userId; // Lấy userId đã được bảo toàn trong cache
     
-    try {
-        console.log(`[Payment] Khởi tạo tạo lịch cho ${txnRef}...`);
+    return await prisma.$transaction(async (tx) => {
+        console.log(`[Payment] Bắt đầu transaction tạo lịch và thanh toán cho ${txnRef}...`);
+
+        // 1. Kiểm tra lại một lần nữa trong transaction để tránh race condition tuyệt đối
+        const existing = await tx.payment.findUnique({
+            where: { vnpTxnRef: txnRef },
+            include: { appointment: true }
+        });
+        if (existing) {
+            console.log(`[Payment] Giao dịch ${txnRef} đã được xử lý bởi luồng khác.`);
+            return { success: true, appointment: existing.appointment };
+        }
         
-        // 1. Tạo bản ghi đặt lịch (truyền kèm userId)
-        const appointment = await appointmentService.create(appointmentData, userId);
+        // 2. Tạo bản ghi đặt lịch (truyền kèm tx)
+        const appointment = await appointmentService.create(appointmentData, userId, tx);
         console.log(`[Payment] Đã tạo Appointment ID: ${appointment.id}`);
 
-        // 3. Tạo bản ghi thanh toán (Dùng catch P2002 để xử lý Race Condition)
-        let payment;
-        try {
-            payment = await prisma.payment.create({
-                data: {
-                    appointmentId: appointment.id,
-                    amount: amount,
-                    method: 'vnpay',
-                    status: 'success',
-                    vnpTxnRef: txnRef,
-                    vnpBankCode: vnp_Params['vnp_BankCode'],
-                    vnpResponseCode: vnp_Params['vnp_ResponseCode'],
-                    vnpTransactionNo: vnp_Params['vnp_TransactionNo'],
-                    vnpTransactionStatus: vnp_Params['vnp_TransactionStatus'],
-                    vnpOrderInfo: vnp_Params['vnp_OrderInfo'],
-                }
-            });
-            console.log(`[Payment] Đã tạo Payment record cho: ${txnRef}`);
-        } catch (dbError: any) {
-            // Nếu lỗi P2002 (Unique constraint) có nghĩa là luồng song song (IPN/Redirect) đã tạo rồi
-            if (dbError.code === 'P2002') {
-                console.log(`[Payment] Race condition detected: Payment ${txnRef} đã tồn tại trong DB. Đang lấy bản ghi cũ...`);
-                const existing = await prisma.payment.findUnique({
-                    where: { vnpTxnRef: txnRef },
-                    include: { appointment: true }
-                });
-                if (existing) {
-                    return { success: true, appointment: existing.appointment };
-                }
+        // 3. Tạo bản ghi thanh toán
+        const payment = await tx.payment.create({
+            data: {
+                appointmentId: appointment.id,
+                amount: amount,
+                method: 'vnpay',
+                status: 'success',
+                vnpTxnRef: txnRef,
+                vnpBankCode: vnp_Params['vnp_BankCode'],
+                vnpResponseCode: vnp_Params['vnp_ResponseCode'],
+                vnpTransactionNo: vnp_Params['vnp_TransactionNo'],
+                vnpTransactionStatus: vnp_Params['vnp_TransactionStatus'],
+                vnpOrderInfo: vnp_Params['vnp_OrderInfo'],
             }
-            throw dbError;
-        }
+        });
+        console.log(`[Payment] Đã tạo Payment record cho: ${txnRef}`);
 
         // 4. Xóa dữ liệu tạm (File Storage)
         await fileStorage.delete(txnRef);
@@ -61,10 +55,7 @@ const createAppointmentAndPayment = async (txnRef: string, amount: number, vnp_P
             success: true,
             appointment: appointment
         };
-    } catch (error: any) {
-        console.error(`[Payment] Lỗi tạo lịch cho ${txnRef}:`, error.message);
-        throw error;
-    }
+    });
 };
 
 export const processVnpayIpn = async (vnp_Params: any) => {

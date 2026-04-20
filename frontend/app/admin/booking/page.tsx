@@ -9,9 +9,12 @@ import {
   Loader2,
   AlertCircle,
   RefreshCw,
-  FileText,
+  MoreVertical,
+  Eye,
+  Trash2,
 } from "lucide-react";
 import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
+import { Dropdown, Popconfirm } from "antd";
 
 import { AdminBookingModal } from "@/components/admins/admin-booking-modal";
 import { useAdminBookingDashboard } from "@/hooks/useAdminBookingDashboard";
@@ -41,6 +44,18 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Đã xác nhận",
     cls: "bg-blue-50 text-blue-700 border border-blue-200",
   },
+  waiting: {
+    label: "Chờ khám",
+    cls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+  },
+  in_progress: {
+    label: "Đang khám",
+    cls: "bg-cyan-50 text-cyan-700 border border-cyan-200",
+  },
+  examined: {
+    label: "Chờ phát thuốc",
+    cls: "bg-violet-50 text-violet-700 border border-violet-200",
+  },
   completed: {
     label: "Hoàn thành",
     cls: "bg-emerald-50 text-emerald-700 border border-emerald-200",
@@ -59,13 +74,20 @@ export default function BookingAdminPage() {
   const {
     appointments,
     loadingList,
-    dateMode, setDateMode,
-    selectedDate, setSelectedDate,
-    listPhone, setListPhone,
-    toast, setToast,
+    dateMode,
+    setDateMode,
+    selectedDate,
+    setSelectedDate,
+    listPhone,
+    setListPhone,
+    sortMode,
+    setSortMode,
+    toast,
+    setToast,
     loadAppointments,
     confirmAppointment,
-    cancelAppointment
+    cancelAppointment,
+    checkInAppointment,
   } = useAdminBookingDashboard();
 
   //  Modals / Dialogs
@@ -80,12 +102,14 @@ export default function BookingAdminPage() {
     null,
   );
 
-
+  // State for Backdrop Overlay when Confirming
+  const [activeConfirmId, setActiveConfirmId] = useState<string | null>(null);
 
   //  Stats from list
   const total = appointments.length;
   const confirmed = appointments.filter((a) => a.status === "confirmed").length;
   const pending = appointments.filter((a) => a.status === "pending").length;
+  const waiting = appointments.filter((a) => a.status === "waiting").length;
   const cancelled = appointments.filter((a) => a.status === "cancelled").length;
 
   //  New booking panel
@@ -106,7 +130,10 @@ export default function BookingAdminPage() {
       return;
     }
     setCanceling(true);
-    const success = await cancelAppointment(cancelModalData.id, cancelReason.trim());
+    const success = await cancelAppointment(
+      cancelModalData.id,
+      cancelReason.trim(),
+    );
     setCanceling(false);
     if (success) {
       setCancelModalData(null);
@@ -116,6 +143,13 @@ export default function BookingAdminPage() {
 
   return (
     <div className="min-h-screen">
+      {/* Backdrop Overlay for Popconfirm */}
+      {activeConfirmId && (
+        <div 
+          className="fixed inset-0 z-10 bg-slate-900/5 backdrop-blur-[2px] transition-all duration-300 pointer-events-none animate-in fade-in"
+        />
+      )}
+
       {/* Toast */}
       {toast && (
         <div
@@ -137,11 +171,9 @@ export default function BookingAdminPage() {
             <CalendarPlus className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">
-              Đặt lịch & Quản lý hẹn
-            </h1>
+            <h1 className="text-xl font-bold text-gray-900">Lịch khám</h1>
             <p className="text-sm text-gray-500">
-              Lễ tân quản lý và đặt lịch cho bệnh nhân
+              Quản lý và đặt lịch khám cho bệnh nhân
             </p>
           </div>
         </div>
@@ -218,17 +250,49 @@ export default function BookingAdminPage() {
         </button>
       </div>
 
+      {/* Sorting Tabs */}
+      {dateMode === "all" && (
+        <div className="flex items-center gap-2 mb-6">
+          <button
+            onClick={() => setSortMode("createdAt_desc")}
+            className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
+              sortMode === "createdAt_desc"
+                ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                : "bg-white text-gray-500 hover:text-gray-700 border border-gray-100"
+            }`}
+          >
+            Mới nhất
+          </button>
+          <button
+            onClick={() => setSortMode("slotDate_desc")}
+            className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
+              sortMode === "slotDate_desc"
+                ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                : "bg-white text-gray-500 hover:text-gray-700 border border-gray-100"
+            }`}
+          >
+            Ngày sắp tới
+          </button>
+        </div>
+      )}
+
       {/* Stats */}
       {!listPhone && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
           {[
-            { label: dateMode === "date" ? "Lịch trong ngày" : "Tổng số lịch hẹn", value: total, color: "text-blue-600" },
+            {
+              label:
+                dateMode === "date" ? "Lịch trong ngày" : "Tổng số lịch hẹn",
+              value: total,
+              color: "text-blue-600",
+            },
             {
               label: "Đã xác nhận",
               value: confirmed,
-              color: "text-emerald-600",
+              color: "text-blue-600",
             },
             { label: "Chờ xác nhận", value: pending, color: "text-amber-500" },
+            { label: "Chờ khám", value: waiting, color: "text-indigo-600" },
             { label: "Đã huỷ", value: cancelled, color: "text-red-500" },
           ].map((s, i) => (
             <div
@@ -272,13 +336,14 @@ export default function BookingAdminPage() {
                     "Mã & Ngày",
                     "Bệnh nhân",
                     "Số điện thoại",
+                    "Triệu chứng",
                     "Bác sĩ",
                     "Trạng thái",
                     "Thao tác",
                   ].map((h) => (
                     <th
                       key={h}
-                      className="text-left px-4 py-3.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider"
+                      className="text-left px-4 py-3.5 text-[12px] font-bold text-gray-700 uppercase tracking-wider"
                     >
                       {h}
                     </th>
@@ -303,7 +368,8 @@ export default function BookingAdminPage() {
                         <p className="text-[13px] text-gray-500 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {formatDisplayDate(a.timeSlot?.slotDate)} ·{" "}
-                          {formatTimeSlot(a.timeSlot?.startTime)}
+                          {formatTimeSlot(a.timeSlot?.startTime)} -{" "}
+                          {formatTimeSlot(a.timeSlot?.endTime)}
                         </p>
                       </td>
                       <td className="px-4 py-4">
@@ -312,21 +378,32 @@ export default function BookingAdminPage() {
                             {a.patient?.fullName?.charAt(0) ?? "?"}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-gray-800">
+                            <p className=" font-semibold text-gray-800">
                               {a.patient?.fullName}
                             </p>
-                            <p className="text-[13px] text-gray-400 font-mono mt-0.5">
+                            <p className="text-[14px] text-gray-400 font-mono mt-0.5">
                               {a.patient?.patientCode}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <p className="text-sm text-gray-700 font-medium font-mono">
+                        <p className=" text-gray-700 font-medium font-mono">
                           {a.patient?.phone}
                         </p>
                       </td>
-                      <td className="px-4 py-4 text-xs">
+                      <td className="px-4 py-4 max-w-[180px]">
+                        {a.symptoms ? (
+                          <p className="text-[14px]  bg-amber-50 border border-amber-100 px-4 py-2 rounded-lg wrap-break-word">
+                            {a.symptoms}
+                          </p>
+                        ) : (
+                          <span className="text-[14px] text-gray-300 italic">
+                            —
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-sm">
                         <p className="font-semibold text-gray-700">
                           {a.timeSlot?.doctor?.fullName}
                         </p>
@@ -336,44 +413,120 @@ export default function BookingAdminPage() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${sc.cls}`}
+                          className={`text-[12px] font-bold px-2.5 py-1 rounded-full ${sc.cls}`}
                         >
                           {sc.label}
                         </span>
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
-                          <button
-                            title="Chi tiết"
-                            onClick={() => setDetailModalData(a)}
-                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          >
-                            <FileText className="w-4 h-4" />
-                          </button>
-
+                          {/* Main Quick Action */}
                           {a.status === "pending" && (
-                            <button
-                              onClick={() => handleConfirmAppointment(a.id)}
-                              className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-colors"
+                            <Popconfirm
+                              title={
+                                <span className="text-[16px] font-bold text-gray-900">
+                                  Xác nhận lịch hẹn
+                                </span>
+                              }
+                              description={
+                                <p className="text-[14px] text-gray-600 mt-1">
+                                  Bạn có chắc chắn muốn xác xác nhận lịch hẹn này
+                                  không?
+                                </p>
+                              }
+                              onConfirm={() => handleConfirmAppointment(a.id)}
+                              onOpenChange={(open) =>
+                                setActiveConfirmId(open ? `confirm-${a.id}` : null)
+                              }
+                              okText="Xác nhận"
+                              cancelText="Hủy"
+                              placement="topLeft"
+                              okButtonProps={{
+                                className:
+                                  "bg-emerald-600 hover:bg-emerald-700 rounded-xl text-[14px] font-bold h-12 px-8 min-w-[120px]",
+                              }}
+                              cancelButtonProps={{
+                                className:
+                                  "rounded-xl text-[14px] font-medium h-12 px-8 min-w-[120px]",
+                              }}
                             >
-                              Xác nhận
-                            </button>
+                              <button className="text-[12px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl transition-all shadow-sm active:scale-95">
+                                Xác nhận
+                              </button>
+                            </Popconfirm>
                           )}
 
-                          {["pending", "confirmed"].includes(a.status) && (
-                            <button
-                              onClick={() => {
-                                setCancelModalData({
-                                  id: a.id,
-                                  code: a.appointmentCode,
-                                });
-                                setCancelReason("");
+                          {a.status === "confirmed" && (
+                            <Popconfirm
+                              title={
+                                <span className="text-[16px] font-bold text-gray-900">
+                                  Chuyển vào hàng chờ
+                                </span>
+                              }
+                              description={
+                                <p className="text-[14px] text-gray-600 mt-1">
+                                  Xác nhận bệnh nhân đã đến và chuyển vào hàng
+                                  chờ khám?
+                                </p>
+                              }
+                              onConfirm={() => checkInAppointment(a.id)}
+                              onOpenChange={(open) =>
+                                setActiveConfirmId(open ? `waiting-${a.id}` : null)
+                              }
+                              okText="Chờ khám"
+                              cancelText="Quay lại"
+                              placement="topLeft"
+                              okButtonProps={{
+                                className:
+                                  "bg-indigo-600 hover:bg-indigo-700 rounded-xl text-[14px] font-bold h-12 px-8 min-w-[120px]",
                               }}
-                              className="text-[11px] font-semibold text-red-600 hover:text-white bg-white hover:bg-red-500 border border-red-200 hover:border-red-500 px-2.5 py-1.5 rounded-lg transition-colors"
+                              cancelButtonProps={{
+                                className:
+                                  "rounded-xl text-[14px] font-medium h-12 px-8 min-w-[120px]",
+                              }}
                             >
-                              Hủy
-                            </button>
+                              <button className="text-[12px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition-all shadow-sm active:scale-95">
+                                Chờ khám
+                              </button>
+                            </Popconfirm>
                           )}
+
+                          {/* Secondary Actions Dropdown */}
+                          <Dropdown
+                            trigger={["click"]}
+                            placement="bottomRight"
+                            menu={{
+                              items: [
+                                {
+                                  key: "detail",
+                                  label: "Xem chi tiết",
+                                  icon: <Eye className="w-3.5 h-3.5" />,
+                                  onClick: () => setDetailModalData(a),
+                                },
+                                { type: "divider" },
+                                {
+                                  key: "cancel",
+                                  label: "Hủy lịch",
+                                  icon: <Trash2 className="w-3.5 h-3.5" />,
+                                  danger: true,
+                                  disabled: !["pending", "confirmed"].includes(
+                                    a.status,
+                                  ),
+                                  onClick: () => {
+                                    setCancelModalData({
+                                      id: a.id,
+                                      code: a.appointmentCode,
+                                    });
+                                    setCancelReason("");
+                                  },
+                                },
+                              ],
+                            }}
+                          >
+                            <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all border border-transparent hover:border-gray-200 active:bg-gray-200 shadow-xs">
+                              <MoreVertical className="w-4 h-4" />
+                            </button>
+                          </Dropdown>
                         </div>
                       </td>
                     </tr>
@@ -513,7 +666,8 @@ export default function BookingAdminPage() {
                   </p>
                   <p className="text-sm font-semibold text-gray-800">
                     {formatDisplayDate(detailModalData.timeSlot?.slotDate)} ·{" "}
-                    {formatTimeSlot(detailModalData.timeSlot?.startTime)}
+                    {formatTimeSlot(detailModalData.timeSlot?.startTime)} -{" "}
+                    {formatTimeSlot(detailModalData.timeSlot?.endTime)}
                   </p>
                 </div>
                 <div>

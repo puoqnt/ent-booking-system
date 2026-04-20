@@ -18,6 +18,12 @@ const ROUTES = {
   RESULTS: "/user/results",
   PAYMENTS: "/user/payments",
 
+  //---Doctor--------------------
+  DOCTOR: "/doctor",
+  DOCTOR_PATIENTS: "/doctor/patients",
+  DOCTOR_PROFILE: "/doctor/profile",
+  DOCTOR_RECORDS: "/doctor/records",
+
   //---Admin--------------------
   ADMIN: "/admin",
   ADMIN_BOOKING: "/admin/booking",
@@ -28,6 +34,8 @@ const ROUTES = {
   ADMIN_HISTORY: "/admin/history",
   ADMIN_ACCOUNTS: "/admin/accounts",
   ADMIN_DEPOSIT: "/admin/deposit",
+  ADMIN_MEDICINE_CATEGORIES: "/admin/medicine-categories",
+  ADMIN_MEDICINES: "/admin/medicines",
 
   //---Assets--------------------
   DEFAULT_AVATAR: "/assets/avatar/user.png",

@@ -86,11 +86,12 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const refresh = async (req: Request, res: Response) => {
-  // Đọc refreshToken từ cookie httpOnly
+  // Đọc tokens từ cookie httpOnly
   const refreshTokenValue = req.cookies?.refresh_token as string | undefined;
+  const accessTokenValue = req.cookies?.access_token as string | undefined;
 
-  if (!refreshTokenValue) {
-    res.status(401).json({ message: "Không tìm thấy refresh token" });
+  if (!refreshTokenValue && !accessTokenValue) {
+    res.status(401).json({ message: "Phiên đăng nhập đã hết hạn" });
     return;
   }
 
@@ -98,7 +99,8 @@ export const refresh = async (req: Request, res: Response) => {
   const userAgent = req.headers["user-agent"];
 
   const { data, error } = await authService.refresh(
-    refreshTokenValue,
+    refreshTokenValue || "",
+    accessTokenValue,
     ipAddress,
     userAgent,
   );
@@ -109,7 +111,7 @@ export const refresh = async (req: Request, res: Response) => {
     res.cookie("refresh_token", "", CLEAR_COOKIE_OPTIONS);
     res
       .status(401)
-      .json({ message: error || "Không thể làm mới phiên đăng nhập" });
+      .json({ message: error || "Phiên đăng nhập đã hết hạn" });
     return;
   }
 

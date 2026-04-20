@@ -3,6 +3,7 @@ import { GenderType } from "./enum";
 
 export interface CreateAppointmentByAdminPayload {
   timeSlotId: string;
+  patientId?: string;
   patientInfo: {
     fullName: string;
     phone: string;
@@ -17,6 +18,7 @@ export interface CreateAppointmentByAdminPayload {
 
 export type CreateAppointmentPayload = {
   timeSlotId: string;
+  patientId?: string;
   symptoms?: string;
   /**
    * true  → User đặt cho bản thân

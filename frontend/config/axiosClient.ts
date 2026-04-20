@@ -12,8 +12,7 @@ const instance = axios.create({
   },
 });
 
-//  Auto-refresh Interceptor 
-// Xử lý racing condition: nhiều request cùng 401 → chỉ refresh 1 lần
+//  Auto-refresh Interceptor
 let isRefreshing = false;
 let pendingQueue: Array<{
   resolve: (value?: unknown) => void;
@@ -37,8 +36,9 @@ instance.interceptors.response.use(
 
     const isRefreshEndpoint = url.includes("/auth/refresh");
     const isAuthMeEndpoint = url.includes("/auth/me");
+    const isPublicAuthEndpoint = url.includes("/auth/login") || url.includes("/auth/register");
 
-    if (status === 401 && !isRefreshEndpoint && !originalRequest._retried) {
+    if (status === 401 && !isRefreshEndpoint && !isPublicAuthEndpoint && !originalRequest._retried) {
       // Đánh dấu đã retry để không loop
       originalRequest._retried = true;
 
@@ -46,7 +46,8 @@ instance.interceptors.response.use(
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           pendingQueue.push({ resolve, reject });
-        }).then(() => instance(originalRequest))
+        })
+          .then(() => instance(originalRequest))
           .catch((err) => Promise.reject(err));
       }
 
@@ -57,12 +58,16 @@ instance.interceptors.response.use(
 
         processQueue(null);
         return instance(originalRequest);
-      } catch (refreshError) {
+      } catch (refreshError: any) {
         processQueue(refreshError);
 
-        if (typeof window !== "undefined" && !isAuthMeEndpoint) {
+        if (typeof window !== "undefined") {
           useAuthStore.getState().clearAuth();
-          window.location.href = "/auth/login";
+
+          // Chỉ redirect nếu không phải đang ở trang login
+          if (window.location.pathname !== "/auth/login" && !isAuthMeEndpoint) {
+            window.location.href = "/auth/login";
+          }
         }
 
         return Promise.reject(refreshError);

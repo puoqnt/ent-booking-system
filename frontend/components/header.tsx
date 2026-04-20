@@ -33,7 +33,7 @@ const Headers = () => {
       authApi
         .getMe()
         .then((res) => {
-          const userData = res.data?.data?.user;
+          const userData = res.data?.user;
           if (userData) useAuthStore.getState().setAuth(userData);
         })
         .catch(() => {
@@ -246,7 +246,7 @@ const Headers = () => {
                     }`}
                     onClick={() => setIsDropdownOpen(false)}
                   >
-                    {user?.role === "Admin" ? (
+                    {user?.role?.toLowerCase() === "admin" ? (
                       <div className="py-1">
                         <Link
                           href={ROUTES.ADMIN}
@@ -255,6 +255,17 @@ const Headers = () => {
                         >
                           <UserIcon size={16} className="text-gray-400" />
                           <span className="font-medium">Trang quản trị</span>
+                        </Link>
+                      </div>
+                    ) : user?.role?.toLowerCase() === "doctor" ? (
+                      <div className="py-1">
+                        <Link
+                          href={ROUTES.DOCTOR}
+                          onClick={() => setIsDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors"
+                        >
+                          <UserIcon size={16} className="text-gray-400" />
+                          <span className="font-medium">Trang bác sĩ</span>
                         </Link>
                       </div>
                     ) : (

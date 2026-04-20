@@ -30,7 +30,8 @@ export interface MyHistoryResponse {
 
 export interface VerifyPaymentResponse {
   success: boolean;
-  appointment: AppointmentResponse;
+  appointment?: AppointmentResponse;
+  message?: string;
 }
 
 export interface VnpayReturnParams {

@@ -40,7 +40,9 @@ export type SlotStatus = (typeof SlotStatus)[keyof typeof SlotStatus]
 export const AppointmentStatus = {
   pending: 'pending',
   confirmed: 'confirmed',
-  checked_in: 'checked_in',
+  waiting: 'waiting',
+  in_progress: 'in_progress',
+  examined: 'examined',
   completed: 'completed',
   cancelled: 'cancelled',
   no_show: 'no_show'

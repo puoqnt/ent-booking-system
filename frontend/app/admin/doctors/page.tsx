@@ -13,7 +13,7 @@ import {
   Info,
 } from "lucide-react";
 import { Tooltip, Modal } from "antd";
-import { useAdminDoctors } from "@/hooks/useAdminDoctors";
+import { useDoctors } from "@/hooks/useDoctors";
 import { Doctor } from "@/types/doctor";
 import dayjs from "dayjs";
 
@@ -27,7 +27,7 @@ export default function DoctorsAdminPage() {
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Fetch real data from hook
-  const { doctors, loading, error } = useAdminDoctors();
+  const { doctors, loading, error } = useDoctors();
 
   const filtered = doctors.filter((d) => {
     const matchSearch =

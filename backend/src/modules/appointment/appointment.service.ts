@@ -6,6 +6,7 @@ import {
   CheckInDto,
   CancelAppointmentDto,
 } from "./appointment.dto";
+import { auditLogService } from "../audit-log/audit-log.service";
 
 const generateAppointmentCode = (): string => {
   const now = new Date();
@@ -20,10 +21,18 @@ const generatePatientCode = async (
   phone: string,
   tx: typeof prisma,
 ): Promise<string> => {
-  const last4 = phone.slice(-4);
-  const count = await (tx as any).patient.count({ where: { phone } });
-  const order = String(count + 1).padStart(2, "0");
-  return `BN-${last4}-${order}`;
+  const yyyy = new Date().getFullYear();
+  let code = "";
+  let isUnique = false;
+  const pm = (tx as any).patient;
+  
+  while (!isUnique) {
+    const rand = String(Math.floor(Math.random() * 9000) + 1000);
+    code = `BN${yyyy}${rand}`;
+    const existing = await pm.findUnique({ where: { patientCode: code } });
+    if (!existing) isUnique = true;
+  }
+  return code;
 };
 
 const normalizeFullName = (name: string): string =>
@@ -31,8 +40,8 @@ const normalizeFullName = (name: string): string =>
 
 //
 export const appointmentService = {
-  create: async (data: CreateAppointmentDto, userId?: string) => {
-    const slot = await prisma.timeSlot.findUnique({
+  create: async (data: CreateAppointmentDto, userId?: string, externalTx?: any) => {
+    const slot = await (externalTx || prisma).timeSlot.findUnique({
       where: { id: data.timeSlotId },
     });
 
@@ -69,7 +78,7 @@ export const appointmentService = {
       );
     }
 
-    return await prisma.$transaction(async (tx) => {
+    const execute = async (tx: any) => {
       let finalPatientId: string;
 
       if (isBookingForSelf) {
@@ -101,21 +110,42 @@ export const appointmentService = {
         
         finalPatientId = existingPatient.id;
       } else {
-        // Tìm theo phone
-        const patientInfo = data.patientInfo!;
-        const candidatesByPhone = await (tx as any).patient.findMany({
-          where: { phone: patientInfo.phone },
-        });
+        if (data.patientId) {
+          const exist = await (tx as any).patient.findUnique({
+            where: { id: data.patientId },
+          });
+          if (!exist) throw new AppError("Không tìm thấy hồ sơ bệnh nhân gốc", 404);
+          
+          if (data.patientInfo) {
+            const info = data.patientInfo;
+            await (tx as any).patient.update({
+              where: { id: data.patientId },
+              data: {
+                fullName: info.fullName || exist.fullName,
+                phone: info.phone || exist.phone,
+                gender: info.gender || exist.gender,
+                email: info.email || exist.email,
+                address: info.address || exist.address,
+              }
+            });
+          }
+          finalPatientId = data.patientId;
+        } else {
+          // Tìm theo phone
+          const patientInfo = data.patientInfo!;
+          const candidatesByPhone = await (tx as any).patient.findMany({
+            where: { phone: patientInfo.phone },
+          });
 
-        // Lọc thêm bằng fullName (normalized) + dateOfBirth
-        const normalizedInput = normalizeFullName(patientInfo.fullName);
-        const incomingDOB = new Date(patientInfo.dateOfBirth).toDateString();
+          // Lọc thêm bằng fullName (normalized) + dateOfBirth
+          const normalizedInput = normalizeFullName(patientInfo.fullName);
+          const incomingDOB = new Date(patientInfo.dateOfBirth).toDateString();
 
-        const matchedPatient = candidatesByPhone.find(
-          (p: { fullName: string; dateOfBirth: Date }) =>
-            normalizeFullName(p.fullName) === normalizedInput &&
-            new Date(p.dateOfBirth).toDateString() === incomingDOB,
-        );
+          const matchedPatient = candidatesByPhone.find(
+            (p: { fullName: string; dateOfBirth: Date }) =>
+              normalizeFullName(p.fullName) === normalizedInput &&
+              new Date(p.dateOfBirth).toDateString() === incomingDOB,
+          );
 
         if (matchedPatient) {
           // Tìm thấy → dùng patientId cũ
@@ -166,6 +196,7 @@ export const appointmentService = {
             }
           }
         }
+      }
       }
 
       //  Tạo Appointment
@@ -232,29 +263,57 @@ export const appointmentService = {
       });
 
       return appointment;
-    });
+    };
+
+    if (externalTx) {
+      return await execute(externalTx);
+    }
+    
+    return await prisma.$transaction(execute);
   },
 
-  // SEARCH APPOINTMENT
-  search: async (query: SearchAppointmentDto) => {
-    const whereCondition: any = {};
+  // SEARCH CHO DOCTOR
+  searchForDoctor: async (userId: string, query: SearchAppointmentDto) => {
+    const doctor = await prisma.doctor.findUnique({ where: { userId } });
+    if (!doctor) throw new Error("Không tìm thấy thông tin Bác sĩ");
+
+    const timeSlotCondition: any = { doctorId: doctor.id };
+    
+    if (query.date) {
+      const parsedDate = new Date(query.date);
+      if (!isNaN(parsedDate.getTime())) {
+        timeSlotCondition.slotDate = parsedDate;
+      }
+    }
+
+    const whereCondition: any = {
+      timeSlot: timeSlotCondition
+    };
+    
     if (query.phone) whereCondition.patient = { phone: { contains: query.phone } };
-    if (query.date)
-      whereCondition.timeSlot = { slotDate: new Date(query.date) };
-    if (query.status) whereCondition.status = query.status;
+    
+    if (query.status) {
+      if (query.status.includes(",")) {
+        whereCondition.status = {
+          in: query.status.split(",").map((s) => s.trim()).filter(Boolean)
+        };
+      } else {
+        whereCondition.status = query.status.trim();
+      }
+    }
+
+    let orderBy: any = { createdAt: "desc" };
+    if (query.sort === "slotDate_desc") {
+      orderBy = { timeSlot: { slotDate: "desc" } };
+    }
 
     return await prisma.appointment.findMany({
       where: whereCondition,
       include: {
         patient: {
           select: {
-            id: true,
-            fullName: true,
-            phone: true,
-            dateOfBirth: true,
-            patientCode: true,
-            email: true,
-            address: true,
+            id: true, fullName: true, phone: true, patientCode: true,
+            dateOfBirth: true, gender: true, email: true, address: true,
           },
         },
         timeSlot: {
@@ -263,8 +322,73 @@ export const appointmentService = {
           },
         },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy,
     });
+  },
+
+  // SEARCH APPOINTMENT
+  search: async (query: SearchAppointmentDto) => {
+    const whereCondition: any = {};
+    if (query.phone) whereCondition.patient = { phone: { contains: query.phone } };
+    if (query.date) {
+      const parsedDate = new Date(query.date);
+      if (isNaN(parsedDate.getTime())) {
+        console.warn(`[Search Warning]: Invalid date format received: "${query.date}"`);
+      } else {
+        whereCondition.timeSlot = { slotDate: parsedDate };
+      }
+    }
+    
+    if (query.status) {
+      if (query.status.includes(",")) {
+        // Trim whitespace to avoid Prisma enum validation errors
+        const statusArray = query.status.split(",").map(s => s.trim()).filter(Boolean);
+        whereCondition.status = {
+          in: statusArray
+        };
+      } else {
+        whereCondition.status = query.status.trim();
+      }
+    }
+
+    let orderBy: any = { createdAt: "desc" };
+    if (query.sort === "slotDate_desc") {
+      // Đơn giản hóa orderBy thành object đơn lẻ để tối ưu tương thích
+      orderBy = {
+        timeSlot: { slotDate: "desc" }
+      };
+    }
+
+    try {
+      return await prisma.appointment.findMany({
+        where: whereCondition,
+        include: {
+          patient: {
+            select: {
+              id: true,
+              fullName: true,
+              phone: true,
+              patientCode: true,
+              dateOfBirth: true,
+              gender: true,
+              email: true,
+              address: true,
+            },
+          },
+          timeSlot: {
+            include: {
+              doctor: {
+                select: { id: true, fullName: true, title: true },
+              },
+            },
+          },
+        },
+        orderBy,
+      });
+    } catch (error: any) {
+      console.error("[Prisma Search Error Full Stack]:", error.stack || error);
+      throw error; // Let controller handle it
+    }
   },
 
   // GET BY ID
@@ -344,7 +468,7 @@ export const appointmentService = {
 
     const dateFilter = { gte: today, lt: tomorrow };
 
-    const [total, pending, checkedIn, completed, cancelled] =
+    const [total, pending, waiting, inProgress, examined, completed, cancelled] =
       await Promise.all([
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter } },
@@ -353,7 +477,13 @@ export const appointmentService = {
           where: { timeSlot: { slotDate: dateFilter }, status: "pending" },
         }),
         prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "checked_in" },
+          where: { timeSlot: { slotDate: dateFilter }, status: "waiting" },
+        }),
+        prisma.appointment.count({
+          where: { timeSlot: { slotDate: dateFilter }, status: "in_progress" },
+        }),
+        prisma.appointment.count({
+          where: { timeSlot: { slotDate: dateFilter }, status: "examined" },
         }),
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter }, status: "completed" },
@@ -370,46 +500,126 @@ export const appointmentService = {
     return {
       total,
       pending,
-      checkedIn,
+      waiting,
+      inProgress,
+      examined,
       completed,
       cancelled,
       newPatientsToday,
     };
   },
 
-  // CHECK-IN
+  // CHECK-IN → WAITING (Lễ tân xác nhận bệnh nhân đã đến)
   checkIn: async (id: string, data: CheckInDto) => {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
     if (
-      ["cancelled", "completed", "checked_in", "in_progress"].includes(
+      ["cancelled", "completed", "waiting", "in_progress", "examined"].includes(
         appointment.status,
       )
     ) {
       throw new AppError(
-        `Không thể check-in lịch hẹn ở trạng thái: ${appointment.status}`,
+        `Không thể chuyển sang Chờ khám ở trạng thái: ${appointment.status}`,
       );
     }
 
-    return await prisma.appointment.update({
+    const updated = await prisma.appointment.update({
       where: { id },
       data: {
-        status: "checked_in",
+        status: "waiting",
         checkedInAt: new Date(),
         confirmedBy: data.confirmedByUserId,
         confirmedAt: appointment.confirmedAt || new Date(),
       },
     });
+
+    await auditLogService.createLog({
+      userId: data.confirmedByUserId,
+      action: "CHECK_IN_APPOINTMENT",
+      tableName: "appointments",
+      recordId: id,
+      newValues: { status: "waiting" },
+    });
+
+    return updated;
   },
 
-  // COMPLETE EXAM
+  // START EXAM: WAITING → IN_PROGRESS (Bác sĩ bắt đầu khám)
+  startExam: async (id: string) => {
+    const appointment = await prisma.appointment.findUnique({ where: { id } });
+    if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
+
+    if (appointment.status !== "waiting") {
+      throw new AppError("Chỉ có thể bắt đầu khám cho bệnh nhân đang chờ (WAITING)");
+    }
+
+    const updated = await prisma.appointment.update({
+      where: { id },
+      data: {
+        status: "in_progress",
+        actualStartTime: new Date(),
+      },
+    });
+
+    await auditLogService.createLog({
+      action: "START_EXAM",
+      tableName: "appointments",
+      recordId: id,
+      newValues: { status: "in_progress" },
+    });
+
+    return updated;
+  },
+
+  // FINISH EXAM: IN_PROGRESS → EXAMINED (Bác sĩ chốt bệnh án, chờ phát thuốc)
+  finishExam: async (id: string) => {
+    const appointment = await prisma.appointment.findUnique({ where: { id } });
+    if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
+
+    if (appointment.status !== "in_progress") {
+      throw new AppError("Chỉ có thể hoàn tất khám cho ca đang diễn ra (IN_PROGRESS)");
+    }
+
+    const updated = await prisma.appointment.update({
+      where: { id },
+      data: {
+        status: "examined",
+        actualEndTime: new Date(),
+      },
+    });
+
+    await auditLogService.createLog({
+      action: "FINISH_EXAM",
+      tableName: "appointments",
+      recordId: id,
+      newValues: { status: "examined" },
+    });
+
+    return updated;
+  },
+
+  // COMPLETE: EXAMINED → COMPLETED (Lễ tân phát thuốc xong, đóng ca)
   complete: async (id: string) => {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
-    return await prisma.appointment.update({
+
+    if (appointment.status !== "examined") {
+      throw new AppError("Chỉ có thể hoàn thành ca đã được bác sĩ chốt bệnh án (EXAMINED)");
+    }
+
+    const updated = await prisma.appointment.update({
       where: { id },
-      data: { status: "completed", actualEndTime: new Date() },
+      data: { status: "completed" },
     });
+
+    await auditLogService.createLog({
+      action: "COMPLETE_APPOINTMENT",
+      tableName: "appointments",
+      recordId: id,
+      newValues: { status: "completed" },
+    });
+
+    return updated;
   },
 
   // CANCEL APPOINTMENT
@@ -438,7 +648,7 @@ export const appointmentService = {
         },
       });
 
-      return await (tx as any).appointment.update({
+      const updated = await (tx as any).appointment.update({
         where: { id },
         data: {
           status: "cancelled",
@@ -447,6 +657,16 @@ export const appointmentService = {
           cancelledAt: new Date(),
         },
       });
+
+      await auditLogService.createLog({
+        userId: data.cancelledByUserId,
+        action: "CANCEL_APPOINTMENT",
+        tableName: "appointments",
+        recordId: id,
+        newValues: { status: "cancelled", reason: data.reason },
+      });
+
+      return updated;
     });
   },
 
@@ -458,7 +678,7 @@ export const appointmentService = {
       throw new AppError("Chỉ có thể xác nhận lịch hẹn ở trạng thái chờ");
     }
 
-    return await prisma.appointment.update({
+    const updated = await prisma.appointment.update({
       where: { id },
       data: {
         status: "confirmed",
@@ -466,5 +686,15 @@ export const appointmentService = {
         confirmedAt: new Date(),
       },
     });
+
+    await auditLogService.createLog({
+      userId: confirmedByUserId,
+      action: "CONFIRM_APPOINTMENT",
+      tableName: "appointments",
+      recordId: id,
+      newValues: { status: "confirmed" },
+    });
+
+    return updated;
   },
 };

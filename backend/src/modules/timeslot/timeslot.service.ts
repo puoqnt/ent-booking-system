@@ -5,9 +5,8 @@ import { isSameDateVN, tomorrowVN, daysFromNowVN } from "../../common/utils/date
 
 // Định nghĩa khoảng thời gian cho các ca (Session)
 const SESSION_HOURS = {
-  morning:   { start: 8,  end: 12 }, // 08:00 – 12:00
+  morning: { start: 8, end: 12 }, // 08:00 – 12:00
   afternoon: { start: 14, end: 18 }, // 14:00 – 18:00
-  evening:   { start: 18, end: 21 }, // 18:00 – 21:00 (nếu có)
 };
 
 const SLOT_DURATION_MINUTES = 30;

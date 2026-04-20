@@ -19,6 +19,10 @@ export const authMiddleware = (
   next: NextFunction,
 ) => {
   const token = req.cookies?.access_token || req.headers.authorization?.split(" ")[1];
+  
+  console.log(`[DEBUG-AUTH-FLOW] Path: ${req.path}, Method: ${req.method}`);
+  console.log(`[DEBUG-AUTH-FLOW] Cookies found:`, Object.keys(req.cookies || {}));
+  console.log(`[DEBUG-AUTH-FLOW] Token present:`, !!token);
 
   if (!token) {
     req.user = undefined;
@@ -38,7 +42,7 @@ export const authMiddleware = (
       userId: decodedToken.userId,
       role: decodedToken.role,
     };
-    console.log(`[Auth] User decoded: ${decodedToken.role} (${decodedToken.userId})`);
+    console.log(`[DEBUG-AUTH] Decoded Role: "${decodedToken.role}", UserId: ${decodedToken.userId}`);
     next();
   } catch (error: any) {
     // Token hết hạn hoặc không hợp lệ -> Xem như Guest

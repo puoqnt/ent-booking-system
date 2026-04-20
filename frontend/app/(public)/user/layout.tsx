@@ -55,7 +55,7 @@ export default function UserDashboardLayout({
                   {user?.email || ""}
                 </p>
                 <div className="mt-3 inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold uppercase tracking-wide">
-                  {user?.role === "Patient" && "Bệnh nhân"}
+                  {user?.role?.toLowerCase() === "patient" && "Bệnh nhân"}
                 </div>
               </div>
 

@@ -42,23 +42,23 @@ export function middleware(request: NextRequest) {
 
   // 2. Đã đăng nhập
   const payload = decodeJwt(token);
-  const role = payload?.role;
+  const role = payload?.role?.toLowerCase();
 
   // Ngăn user đã đăng nhập vào lại Login/Register
   if (isAuthRoute) {
-    if (role === "Admin")
+    if (role === "admin")
       return NextResponse.redirect(new URL(ROUTES.ADMIN, request.url));
-    if (role === "Patient")
+    if (role === "patient")
       return NextResponse.redirect(new URL(ROUTES.PROFILE, request.url));
     return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
   }
 
   // Phân quyền truy cập
-  if (isAdminRoute && role !== "Admin") {
+  if (isAdminRoute && role !== "admin") {
     return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
   }
 
-  if (isUserRoute && role !== "Patient") {
+  if (isUserRoute && role !== "patient") {
     return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
   }
 

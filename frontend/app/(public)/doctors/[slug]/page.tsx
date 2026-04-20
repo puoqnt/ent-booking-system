@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/routes/nav.routes";
-import { useDoctorDetail } from "@/hooks/useDoctor";
+import { useDoctorDetail } from "@/hooks/useDoctors";
 import {
   GraduationCap,
   Stethoscope,
@@ -230,7 +230,7 @@ export default function DoctorDetailPage() {
                 Hồ sơ năng lực
               </h2>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                {doctor.experienceYears > 0 && (
+                {(doctor.experienceYears ?? 0) > 0 && (
                   <div className="flex items-center gap-2 text-slate-600 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
                     <Award className="w-5 h-5 text-amber-500" />
                     <span className="font-medium text-[15px]">
@@ -256,7 +256,7 @@ export default function DoctorDetailPage() {
               </InfoSection>
             )}
 
-            {doctor.qualification?.length > 0 && (
+            {(doctor.qualification?.length ?? 0) > 0 && (
               <InfoSection
                 icon={GraduationCap}
                 title="Giá trị Đào tạo & Bằng cấp"
@@ -275,12 +275,12 @@ export default function DoctorDetailPage() {
               </InfoSection>
             )}
 
-            {doctor.experienceYears > 0 && (
+            {(doctor.experienceYears ?? 0) > 0 && (
               <InfoSection icon={Clock} title="Kinh nghiệm Bệnh viện">
                 <p className="text-[15px] text-slate-600 leading-relaxed bg-slate-50/50 p-5 rounded-xl border border-slate-100">
                   Hoạt động và cống hiến thực tiễn trong nghề suốt{" "}
                   <strong className="text-blue-600">
-                    {doctor.experienceYears} năm
+                    {doctor.experienceYears ?? 0} năm
                   </strong>{" "}
                   qua.
                   {doctor.practiceStartDate &&

@@ -649,7 +649,7 @@ export default function BookingPage() {
                   </div>
                   <div className="border-t border-slate-200 pt-4 flex justify-between items-center">
                     <span className="font-bold text-slate-700 text-base">
-                      Phí khám bệnh:
+                      Phí đặt khám:
                     </span>
                     <span className="text-2xl font-extrabold text-blue-600">
                       50.000 VNĐ

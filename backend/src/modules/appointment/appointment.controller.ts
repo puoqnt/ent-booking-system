@@ -10,7 +10,6 @@ export const appointmentController = {
   create: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createAppointmentDto.parse(req.body);
-      // Truyền userId nếu user đã đăng nhập (từ auth.middleware)
       const userId = req.user?.userId;
       const appointment = await appointmentService.create(data, userId);
       res.status(201).json(appointment);
@@ -20,11 +19,58 @@ export const appointmentController = {
     }
   },
 
+
+
   search: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const query = searchAppointmentDto.parse(req.query);
       const appointments = await appointmentService.search(query);
       res.json(appointments);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Tham số tìm kiếm không hợp lệ", 
+          errors: error.errors 
+        });
+      }
+      console.error("[Appointment Search Controller Error]:", error.message);
+      next(error);
+    }
+  },
+
+  searchForDoctor: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+      const query = searchAppointmentDto.parse(req.query);
+      const appointments = await appointmentService.searchForDoctor(req.user.userId, query);
+      res.json(appointments);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Tham số tìm kiếm không hợp lệ", 
+          errors: error.errors 
+        });
+      }
+      console.error("[Search Doctor Controller Error]:", error.message);
+      next(error);
+    }
+  },
+
+  startExamForDoctor: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+      const appointment = await appointmentService.startExam(req.params.id as string);
+      res.json({ message: "Bắt đầu khám", data: appointment });
+    } catch (e) { next(e); }
+  },
+
+  completeForDoctor: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+      const appointment = await appointmentService.complete(req.params.id as string);
+      res.json({ message: "Hoàn thành ca khám", data: appointment });
     } catch (e) { next(e); }
   },
 

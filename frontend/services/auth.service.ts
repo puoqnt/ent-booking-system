@@ -1,28 +1,27 @@
-import instance from "../config/axiosClient";
-import { useAuthStore } from "@/store/useAuthStore";
+import instance from "@/config/axiosClient";
 import type { LoginPayload, RegisterPayload } from "@/types/auth";
 
+/**
+ * Service quản lý Xác thực
+ */
 export const authApi = {
-  register: (payload: RegisterPayload) =>
-    instance.post("/auth/register", payload),
+  register: async (payload: RegisterPayload) => {
+    const res = await instance.post("/auth/register", payload);
+    return res.data;
+  },
 
   login: async (payload: LoginPayload) => {
     const res = await instance.post("/auth/login", payload);
-    const { user } = res.data.data;
-    useAuthStore.getState().setAuth(user);
-    return res;
+    return res.data;
   },
 
   logout: async () => {
-    try {
-      await instance.post("/auth/logout");
-    } catch {
-    } finally {
-      useAuthStore.getState().clearAuth();
-    }
+    const res = await instance.post("/auth/logout");
+    return res.data;
   },
 
   getMe: async () => {
-    return instance.get("/auth/me");
+    const res = await instance.get("/auth/me");
+    return res.data;
   },
 };

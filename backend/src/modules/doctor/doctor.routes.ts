@@ -3,7 +3,11 @@ import { doctorController } from "./doctor.controller";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import { authGuard } from "../../common/guards/auth.guard";
 import { AdminGuard, DoctorGuard } from "../../common/guards/role.guard";
-import { createDoctorDto, filterDoctorDto, updateDoctorDto } from "./doctor.dto";
+import {
+  createDoctorDto,
+  filterDoctorDto,
+  updateDoctorDto,
+} from "./doctor.dto";
 
 const doctorRoutes = Router();
 
@@ -22,7 +26,11 @@ const doctorRoutes = Router();
  *     responses:
  *       200: { description: Danh sách bác sĩ }
  */
-doctorRoutes.get("/", validateData(filterDoctorDto, "query"), doctorController.getAll);
+doctorRoutes.get(
+  "/",
+  validateData(filterDoctorDto, "query"),
+  doctorController.getAll,
+);
 
 /**
  * @swagger
@@ -41,6 +49,22 @@ doctorRoutes.get("/", validateData(filterDoctorDto, "query"), doctorController.g
  *       404: { description: Không tìm thấy }
  */
 doctorRoutes.get("/:id", doctorController.getBySlug);
+
+/**
+ * @swagger
+ * /api/doctors/me/profile:
+ *   get:
+ *     tags: [Doctors]
+ *     summary: Lấy hồ sơ của bác sĩ hiện tại (Doctor only)
+ *     responses:
+ *       200: { description: Thông tin bác sĩ }
+ */
+doctorRoutes.get(
+  "/me/profile",
+  authGuard,
+  DoctorGuard,
+  doctorController.getMeProfile,
+);
 
 /**
  * @swagger
@@ -88,7 +112,13 @@ doctorRoutes.patch(
  *     responses:
  *       201: { description: Tạo thành công }
  */
-doctorRoutes.post("/", authGuard, AdminGuard, validateData(createDoctorDto), doctorController.create);
+doctorRoutes.post(
+  "/",
+  authGuard,
+  AdminGuard,
+  validateData(createDoctorDto),
+  doctorController.create,
+);
 
 /**
  * @swagger
@@ -122,7 +152,13 @@ doctorRoutes.post("/", authGuard, AdminGuard, validateData(createDoctorDto), doc
  *     responses:
  *       200: { description: Đã xóa }
  */
-doctorRoutes.patch("/:id", authGuard, AdminGuard, validateData(updateDoctorDto), doctorController.update);
+doctorRoutes.patch(
+  "/:id",
+  authGuard,
+  AdminGuard,
+  validateData(updateDoctorDto),
+  doctorController.update,
+);
 doctorRoutes.delete("/:id", authGuard, AdminGuard, doctorController.delete);
 
 export default doctorRoutes;

@@ -1,9 +1,36 @@
 import { Router } from "express";
 import { appointmentController } from "./appointment.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard, StaffGuard } from "../../common/guards/role.guard";
+import { AdminGuard, DoctorGuard } from "../../common/guards/role.guard";
 
 const router = Router();
+
+/**
+ * @swagger
+ * /api/appointments/doctor/search:
+ *   get:
+ *     tags: [Appointments (Doctor)]
+ *     summary: Tìm kiếm lịch hẹn chỉ định cho Bác sĩ hiện tại
+ */
+router.get("/doctor/search", authGuard, DoctorGuard, appointmentController.searchForDoctor);
+
+/**
+ * @swagger
+ * /api/appointments/doctor/{id}/start:
+ *   patch:
+ *     tags: [Appointments (Doctor)]
+ *     summary: Bắt đầu khám (Doctor)
+ */
+router.patch("/doctor/:id/start", authGuard, DoctorGuard, appointmentController.startExamForDoctor);
+
+/**
+ * @swagger
+ * /api/appointments/doctor/{id}/complete:
+ *   patch:
+ *     tags: [Appointments (Doctor)]
+ *     summary: Hoàn thành khám (Doctor)
+ */
+router.patch("/doctor/:id/complete", authGuard, DoctorGuard, appointmentController.completeForDoctor);
 
 /**
  * @swagger
@@ -23,7 +50,12 @@ const router = Router();
  *                 pending:   { type: number }
  *                 completed: { type: number }
  */
-router.get("/today-stats", authGuard, StaffGuard, appointmentController.getTodayStats);
+router.get(
+  "/today-stats",
+  authGuard,
+  AdminGuard,
+  appointmentController.getTodayStats,
+);
 
 /**
  * @swagger
@@ -55,7 +87,7 @@ router.get("/my", authGuard, appointmentController.getMyAppointments);
  *     responses:
  *       200: { description: Danh sách kết quả }
  */
-router.get("/search", authGuard, StaffGuard, appointmentController.search);
+router.get("/search", authGuard, AdminGuard, appointmentController.search);
 
 /**
  * @swagger
@@ -113,7 +145,12 @@ router.post("/", appointmentController.create);
  *     responses:
  *       200: { description: Check-in thành công }
  */
-router.patch("/:id/check-in", authGuard, StaffGuard, appointmentController.checkIn);
+router.patch(
+  "/:id/check-in",
+  authGuard,
+  AdminGuard,
+  appointmentController.checkIn,
+);
 
 /**
  * @swagger
@@ -129,7 +166,12 @@ router.patch("/:id/check-in", authGuard, StaffGuard, appointmentController.check
  *     responses:
  *       200: { description: Ca khám bắt đầu }
  */
-router.patch("/:id/start", authGuard, StaffGuard, appointmentController.startExam);
+router.patch(
+  "/:id/start",
+  authGuard,
+  AdminGuard,
+  appointmentController.startExam,
+);
 
 /**
  * @swagger
@@ -145,7 +187,12 @@ router.patch("/:id/start", authGuard, StaffGuard, appointmentController.startExa
  *     responses:
  *       200: { description: Ca khám hoàn thành }
  */
-router.patch("/:id/complete", authGuard, StaffGuard, appointmentController.complete);
+router.patch(
+  "/:id/complete",
+  authGuard,
+  AdminGuard,
+  appointmentController.complete,
+);
 
 /**
  * @swagger
@@ -184,6 +231,11 @@ router.patch("/:id/cancel", authGuard, appointmentController.cancel);
  *     responses:
  *       200: { description: Xác nhận thành công }
  */
-router.patch("/:id/confirm", authGuard, StaffGuard, appointmentController.confirm);
+router.patch(
+  "/:id/confirm",
+  authGuard,
+  AdminGuard,
+  appointmentController.confirm,
+);
 
 export default router;

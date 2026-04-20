@@ -1,0 +1,74 @@
+import { prisma } from "../../config/config.database";
+import { AppError } from "../../common/middlewares/error.middleware";
+import { CreateMedicineDto, UpdateMedicineDto, FilterMedicineDto } from "./medicine.dto";
+
+// Sinh mã thuốc: MED + 5 số ngẫu nhiên
+export const generateMedicineCode = async (): Promise<string> => {
+  let isUnique = false;
+  let code = "";
+  while (!isUnique) {
+    const rand = Math.floor(10000 + Math.random() * 90000);
+    code = `MED-${rand}`;
+    const existing = await prisma.medicine.findUnique({ where: { medicineCode: code } });
+    if (!existing) isUnique = true;
+  }
+  return code;
+};
+
+export const medicineService = {
+  create: async (data: CreateMedicineDto) => {
+    const medicineCode = await generateMedicineCode();
+    return await prisma.medicine.create({
+      data: {
+        ...data,
+        medicineCode,
+      },
+      include: { category: true },
+    });
+  },
+
+  findAll: async (filters: FilterMedicineDto) => {
+    const { name, categoryId, medicineCode } = filters;
+    return await prisma.medicine.findMany({
+      where: {
+        ...(name && { name: { contains: name, mode: "insensitive" } }),
+        ...(categoryId && { categoryId }),
+        ...(medicineCode && { medicineCode: { contains: medicineCode, mode: "insensitive" } }),
+      },
+      include: { category: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  findById: async (id: string) => {
+    const medicine = await prisma.medicine.findUnique({
+      where: { id },
+      include: { category: true },
+    });
+    if (!medicine) {
+      throw new AppError("Không tìm thấy thuốc", 404);
+    }
+    return medicine;
+  },
+
+  update: async (id: string, data: UpdateMedicineDto) => {
+    const medicine = await prisma.medicine.findUnique({ where: { id } });
+    if (!medicine) {
+      throw new AppError("Không tìm thấy thuốc", 404);
+    }
+    return await prisma.medicine.update({
+      where: { id },
+      data,
+      include: { category: true },
+    });
+  },
+
+  delete: async (id: string) => {
+    const medicine = await prisma.medicine.findUnique({ where: { id } });
+    if (!medicine) {
+      throw new AppError("Không tìm thấy thuốc", 404);
+    }
+    // TODO: Check if medicine is linked to any prescription
+    return await prisma.medicine.delete({ where: { id } });
+  },
+};
