@@ -1,6 +1,5 @@
 import instance from "@/config/axiosClient";
 import {
-  UserListResponse,
   User,
   CreateStaffDto,
   CreateDoctorDto,
@@ -13,7 +12,7 @@ import {
  */
 export const userApi = {
   // --- Profile (Cá nhân) ---
-  getProfile: async (): Promise<any> => {
+  getProfile: async (): Promise<User> => {
     const response = await instance.get("/users/me");
     return response.data;
   },

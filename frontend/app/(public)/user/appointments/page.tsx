@@ -37,12 +37,7 @@ const getStatusBadge = (status: string) => {
           Chờ khám
         </span>
       );
-    case "in_progress":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-cyan-100 text-cyan-700">
-          Đang khám
-        </span>
-      );
+
     case "examined":
       return (
         <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-violet-100 text-violet-700">

@@ -22,11 +22,9 @@ enum AppointmentStatus {
   pending
   confirmed
   waiting
-  in_progress
   examined
   completed
   cancelled
-  no_show
 }
 
 enum AppointmentSource {

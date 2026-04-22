@@ -143,7 +143,7 @@ export const timeslotService = {
       include: {
         doctor: { select: { id: true, fullName: true, title: true, avatarUrl: true } },
         appointments: {
-          where: { status: { notIn: ['cancelled', 'no_show'] } },
+          where: { status: { notIn: ['cancelled'] } },
           include: {
             payment: { select: { status: true, expiredAt: true } },
           },
@@ -153,12 +153,12 @@ export const timeslotService = {
     });
 
     // Tính lại bookedCount thực tế:
-    // - confirmed, waiting, in_progress, examined, completed → luôn tính là chiếm chỗ
+    // - confirmed, waiting, examined, completed → luôn tính là chiếm chỗ
     // - pending + payment còn hạn → tính là khóa tạm thời
     // - pending + payment hết hạn (hoặc chưa có payment) → không tính
     return slots.map((slot) => {
       const activeCount = slot.appointments.filter((appt) => {
-        if (['confirmed', 'waiting', 'in_progress', 'examined', 'completed'].includes(appt.status)) return true;
+        if (['confirmed', 'waiting', 'examined', 'completed'].includes(appt.status)) return true;
         if (appt.status === 'pending') {
           const expiry = appt.payment?.expiredAt;
           return expiry != null && expiry > now;

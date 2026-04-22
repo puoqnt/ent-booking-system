@@ -14,14 +14,7 @@ const router = Router();
  */
 router.get("/doctor/search", authGuard, DoctorGuard, appointmentController.searchForDoctor);
 
-/**
- * @swagger
- * /api/appointments/doctor/{id}/start:
- *   patch:
- *     tags: [Appointments (Doctor)]
- *     summary: Bắt đầu khám (Doctor)
- */
-router.patch("/doctor/:id/start", authGuard, DoctorGuard, appointmentController.startExamForDoctor);
+
 
 /**
  * @swagger
@@ -152,26 +145,7 @@ router.patch(
   appointmentController.checkIn,
 );
 
-/**
- * @swagger
- * /api/appointments/{id}/start:
- *   patch:
- *     tags: [Appointments]
- *     summary: Bắt đầu ca khám (Staff)
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema: { type: string }
- *     responses:
- *       200: { description: Ca khám bắt đầu }
- */
-router.patch(
-  "/:id/start",
-  authGuard,
-  AdminGuard,
-  appointmentController.startExam,
-);
+
 
 /**
  * @swagger

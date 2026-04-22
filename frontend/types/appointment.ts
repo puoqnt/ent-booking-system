@@ -47,11 +47,13 @@ export type AppointmentResponse = {
     gender: string | null;
   };
   timeSlot: {
+    id: string;
     slotDate: string;
     startTime: string;
     endTime: string;
     session: string;
     doctor: {
+      id: string;
       fullName: string;
       title: string | null;
     };

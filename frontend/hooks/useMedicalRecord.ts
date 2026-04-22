@@ -17,6 +17,9 @@ export function useMedicalRecord() {
   const [selectedAppointment, setSelectedAppointment] =
     useState<AppointmentResponse | null>(null);
 
+  const [chiefComplaint, setChiefComplaint] = useState("");
+  const [medicalHistory, setMedicalHistory] = useState("");
+  const [clinicalExamination, setClinicalExamination] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
   const [treatmentPlan, setTreatmentPlan] = useState(""); // Chỉ định CLS
   const [notes, setNotes] = useState(""); // Lời dặn
@@ -26,6 +29,9 @@ export function useMedicalRecord() {
 
   // DERIVED STATE: Check if form has any unsaved changes
   const isDirty =
+    chiefComplaint.trim() !== "" ||
+    medicalHistory.trim() !== "" ||
+    clinicalExamination.trim() !== "" ||
     diagnosis.trim() !== "" ||
     treatmentPlan.trim() !== "" ||
     notes.trim() !== "" ||
@@ -91,6 +97,9 @@ export function useMedicalRecord() {
   // 4. Submit Record
   const handleSubmit = async () => {
     if (!selectedAppointment) return;
+    if (!chiefComplaint.trim()) {
+      return message.warning("Vui lòng nhập lý do khám bệnh chính");
+    }
     if (!diagnosis.trim()) {
       return message.warning("Vui lòng nhập chẩn đoán bệnh");
     }
@@ -102,6 +111,11 @@ export function useMedicalRecord() {
 
       await medicalRecordApi.create({
         appointmentId: selectedAppointment.id,
+        patientId: selectedAppointment.patient.id,
+        doctorId: selectedAppointment.timeSlot.doctor.id,
+        chiefComplaint,
+        medicalHistory,
+        clinicalExamination,
         diagnosis,
         treatmentPlan,
         notes,
@@ -112,6 +126,9 @@ export function useMedicalRecord() {
 
       // Reset form & Refresh list
       setSelectedAppointment(null);
+      setChiefComplaint("");
+      setMedicalHistory("");
+      setClinicalExamination("");
       setDiagnosis("");
       setTreatmentPlan("");
       setNotes("");
@@ -133,6 +150,12 @@ export function useMedicalRecord() {
     isSubmitting,
     selectedAppointment,
     setSelectedAppointment,
+    chiefComplaint,
+    setChiefComplaint,
+    medicalHistory,
+    setMedicalHistory,
+    clinicalExamination,
+    setClinicalExamination,
     diagnosis,
     setDiagnosis,
     treatmentPlan,

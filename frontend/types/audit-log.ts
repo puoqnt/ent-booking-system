@@ -4,8 +4,8 @@ export interface AuditLogRecord {
   action: string;
   tableName: string | null;
   recordId: string | null;
-  oldValues: any;
-  newValues: any;
+  oldValues: Record<string, unknown> | null;
+  newValues: Record<string, unknown> | null;
   ipAddress: string | null;
   userAgent: string | null;
   createdAt: string;

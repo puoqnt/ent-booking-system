@@ -468,7 +468,7 @@ export const appointmentService = {
 
     const dateFilter = { gte: today, lt: tomorrow };
 
-    const [total, pending, waiting, inProgress, examined, completed, cancelled] =
+    const [total, pending, waiting, examined, completed, cancelled] =
       await Promise.all([
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter } },
@@ -479,9 +479,7 @@ export const appointmentService = {
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter }, status: "waiting" },
         }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "in_progress" },
-        }),
+
         prisma.appointment.count({
           where: { timeSlot: { slotDate: dateFilter }, status: "examined" },
         }),
@@ -501,7 +499,7 @@ export const appointmentService = {
       total,
       pending,
       waiting,
-      inProgress,
+
       examined,
       completed,
       cancelled,
@@ -514,7 +512,7 @@ export const appointmentService = {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
     if (
-      ["cancelled", "completed", "waiting", "in_progress", "examined"].includes(
+      ["cancelled", "completed", "waiting", "examined"].includes(
         appointment.status,
       )
     ) {
@@ -544,40 +542,14 @@ export const appointmentService = {
     return updated;
   },
 
-  // START EXAM: WAITING → IN_PROGRESS (Bác sĩ bắt đầu khám)
-  startExam: async (id: string) => {
-    const appointment = await prisma.appointment.findUnique({ where: { id } });
-    if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
 
-    if (appointment.status !== "waiting") {
-      throw new AppError("Chỉ có thể bắt đầu khám cho bệnh nhân đang chờ (WAITING)");
-    }
-
-    const updated = await prisma.appointment.update({
-      where: { id },
-      data: {
-        status: "in_progress",
-        actualStartTime: new Date(),
-      },
-    });
-
-    await auditLogService.createLog({
-      action: "START_EXAM",
-      tableName: "appointments",
-      recordId: id,
-      newValues: { status: "in_progress" },
-    });
-
-    return updated;
-  },
-
-  // FINISH EXAM: IN_PROGRESS → EXAMINED (Bác sĩ chốt bệnh án, chờ phát thuốc)
+  // FINISH EXAM: WAITING → EXAMINED (Bác sĩ chốt bệnh án, chờ phát thuốc)
   finishExam: async (id: string) => {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
 
-    if (appointment.status !== "in_progress") {
-      throw new AppError("Chỉ có thể hoàn tất khám cho ca đang diễn ra (IN_PROGRESS)");
+    if (appointment.status !== "waiting") {
+      throw new AppError("Chỉ có thể hoàn tất khám cho ca đang chờ (WAITING)");
     }
 
     const updated = await prisma.appointment.update({

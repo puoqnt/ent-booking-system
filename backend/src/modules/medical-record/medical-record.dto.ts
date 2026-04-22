@@ -2,9 +2,13 @@ import z from "zod";
 
 export const createMedicalRecordDto = z.object({
   appointmentId: z.string().uuid(),
+  patientId: z.string().uuid(),
+  doctorId: z.string().uuid(),
+  chiefComplaint: z.string().min(1, "Lý do khám không được để trống"),
+  medicalHistory: z.string().optional(),
+  clinicalExamination: z.string().optional(),
   diagnosis: z.string().min(1, "Chẩn đoán không được để trống"),
   icd10Code: z.string().optional(),
-  prescription: z.string().optional(),
   labResults: z.string().optional(),
   followUpDate: z.string().optional(), // ISO date
   notes: z.string().optional(),

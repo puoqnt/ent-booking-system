@@ -30,6 +30,12 @@ export default function DoctorRecordsPage() {
     medicines,
     selectedAppointment,
     setSelectedAppointment,
+    chiefComplaint,
+    setChiefComplaint,
+    medicalHistory,
+    setMedicalHistory,
+    clinicalExamination,
+    setClinicalExamination,
     diagnosis,
     setDiagnosis,
     treatmentPlan,
@@ -212,7 +218,46 @@ export default function DoctorRecordsPage() {
                 <div className="p-6 space-y-6">
                   <div>
                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Chẩn đoán bệnh
+                      Lý do khám bệnh chính <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={chiefComplaint}
+                      onChange={(e) => setChiefComplaint(e.target.value)}
+                      placeholder="Lý do bệnh nhân đến khám..."
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                      Tiền sử bệnh
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={medicalHistory}
+                      onChange={(e) => setMedicalHistory(e.target.value)}
+                      placeholder="Tiền sử bệnh của bệnh nhân..."
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                      Khám lâm sàng
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={clinicalExamination}
+                      onChange={(e) => setClinicalExamination(e.target.value)}
+                      placeholder="Kết quả khám lâm sàng..."
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                      Chẩn đoán bệnh <span className="text-red-500">*</span>
                     </label>
                     <textarea
                       rows={2}

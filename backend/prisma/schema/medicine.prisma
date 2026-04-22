@@ -1,10 +1,10 @@
 model Category {
-  id          String   @id @default(uuid()) @db.Uuid
+  id           String   @id @default(uuid()) @db.Uuid
   categoryCode String   @unique @db.VarChar(20)
-  name        String   @db.VarChar(100)
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  name         String   @db.VarChar(100)
+  description  String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   medicines Medicine[]
 
@@ -12,13 +12,13 @@ model Category {
 }
 
 model Medicine {
-  id           String   @id @default(uuid()) @db.Uuid
-  medicineCode String   @unique @db.VarChar(20)
-  name         String   @db.VarChar(255)
-  unit         String   @db.VarChar(50)
-  description  String?  @db.Text
-  quantity     Int      @default(0) // Số lượng tồn kho
-  categoryId   String?  @db.Uuid
+  id           String    @id @default(uuid()) @db.Uuid
+  medicineCode String    @unique @db.VarChar(20)
+  name         String    @db.VarChar(255)
+  unit         String    @db.VarChar(50)
+  description  String?   @db.Text
+  quantity     Int       @default(0) // Số lượng tồn kho
+  categoryId   String?   @db.Uuid
   category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   prescriptionItems PrescriptionItem[]

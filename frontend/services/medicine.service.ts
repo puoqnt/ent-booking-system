@@ -9,11 +9,11 @@ export const categoryService = {
     const res = await instance.get(`/categories/${id}`);
     return res.data;
   },
-  create: async (data: any) => {
+  create: async (data: Record<string, unknown>) => {
     const res = await instance.post("/categories", data);
     return res.data;
   },
-  update: async (id: string, data: any) => {
+  update: async (id: string, data: Record<string, unknown>) => {
     const res = await instance.patch(`/categories/${id}`, data);
     return res.data;
   },
@@ -24,7 +24,7 @@ export const categoryService = {
 };
 
 export const medicineService = {
-  getAll: async (params?: any) => {
+  getAll: async (params?: Record<string, unknown>) => {
     const res = await instance.get("/medicines", { params });
     return res.data;
   },
@@ -32,11 +32,11 @@ export const medicineService = {
     const res = await instance.get(`/medicines/${id}`);
     return res.data;
   },
-  create: async (data: any) => {
+  create: async (data: Record<string, unknown>) => {
     const res = await instance.post("/medicines", data);
     return res.data;
   },
-  update: async (id: string, data: any) => {
+  update: async (id: string, data: Record<string, unknown>) => {
     const res = await instance.patch(`/medicines/${id}`, data);
     return res.data;
   },

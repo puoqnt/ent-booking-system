@@ -2,23 +2,27 @@ model MedicalRecord {
   id            String @id @default(uuid()) @db.Uuid
   appointmentId String @unique @db.Uuid
 
+  patientId String @db.Uuid
+  doctorId  String @db.Uuid
+
   recordCode String @unique @db.VarChar(15)
 
-  // Khám bệnh
-  diagnosis     String
-  icd10Code     String?   @db.VarChar(10)
-  prescription  String?
-  labResults    String?
-  followUpDate  DateTime? @db.Date
-  notes         String?
+  chiefComplaint String
+  medicalHistory String?
+
+  clinicalExamination String?
+  diagnosis           String
+  icd10Code           String? @db.VarChar(10)
+
+  entSymptoms       String?
+  hearingTestResult String?
+  endoscopyResult   String?
+  labResults        String?
+
   treatmentPlan String?
+  notes         String?
+  followUpDate  DateTime? @db.Date
 
-  // Đặc thù TMH
-  entSymptoms       String? // Mô tả triệu chứng TMH chi tiết lúc khám
-  hearingTestResult String? // Kết quả đo thính lực
-  endoscopyResult   String? // Kết quả nội soi TMH
-
-  // Dược sĩ
   isDispensed   Boolean   @default(false)
   dispensedById String?   @db.Uuid
   dispensedAt   DateTime?
@@ -33,8 +37,9 @@ model MedicalRecord {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  appointment Appointment @relation(fields: [appointmentId], references: [id])
-
+  appointment       Appointment        @relation(fields: [appointmentId], references: [id])
+  // patient          Patient            @relation(fields: [patientId], references: [id]) 
+  // doctor           User               @relation(fields: [doctorId], references: [id]) 
   prescriptionItems PrescriptionItem[]
 
   @@map("medical_records")

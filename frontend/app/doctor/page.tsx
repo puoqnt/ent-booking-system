@@ -46,10 +46,7 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Chờ khám",
     cls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
   },
-  in_progress: {
-    label: "Đang khám",
-    cls: "bg-cyan-50 text-cyan-700 border border-cyan-200",
-  },
+
   examined: {
     label: "Chờ phát thuốc",
     cls: "bg-violet-50 text-violet-700 border border-violet-200",
@@ -62,10 +59,7 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Đã hủy",
     cls: "bg-red-50 text-red-500 border border-red-200",
   },
-  no_show: {
-    label: "Không đến",
-    cls: "bg-gray-50 text-gray-500 border border-gray-200",
-  },
+
 };
 
 export default function DoctorDashboardPage() {

@@ -17,7 +17,6 @@ export const errorHandler = (
   _next: NextFunction,
 ) => {
   // Log detailed error for developers
-  console.error(`[INTERNAL_ERROR] ${err.name}: ${err.message}`);
   if (process.env.NODE_ENV !== "production") {
     console.error(err.stack);
   }

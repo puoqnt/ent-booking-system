@@ -21,7 +21,6 @@ const statusStyle: Record<string, string> = {
   cancelled: "bg-red-100 text-red-600",
   pending: "bg-amber-100 text-amber-700",
   waiting: "bg-indigo-100 text-indigo-700",
-  in_progress: "bg-cyan-100 text-cyan-700",
   examined: "bg-violet-100 text-violet-700",
 };
 
@@ -31,7 +30,6 @@ const statusLabel: Record<string, string> = {
   cancelled: "Đã hủy",
   pending: "Chờ xử lý",
   waiting: "Chờ khám",
-  in_progress: "Đang khám",
   examined: "Chờ phát thuốc",
 };
 
@@ -120,7 +118,6 @@ export default function DoctorPatientsHistoryPage() {
               <option value="pending">Chờ xử lý</option>
               <option value="confirmed">Đã xác nhận</option>
               <option value="waiting">Chờ khám</option>
-              <option value="in_progress">Đang khám</option>
               <option value="examined">Chờ phát thuốc</option>
               <option value="completed">Đã hoàn thành</option>
               <option value="cancelled">Đã hủy</option>

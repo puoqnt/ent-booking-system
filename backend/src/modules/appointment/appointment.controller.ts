@@ -58,13 +58,7 @@ export const appointmentController = {
     }
   },
 
-  startExamForDoctor: async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
-      const appointment = await appointmentService.startExam(req.params.id as string);
-      res.json({ message: "Bắt đầu khám", data: appointment });
-    } catch (e) { next(e); }
-  },
+
 
   completeForDoctor: async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -104,12 +98,7 @@ export const appointmentController = {
     } catch (e) { next(e); }
   },
 
-  startExam: async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const appointment = await appointmentService.startExam(req.params.id as string);
-      res.json({ message: "Bắt đầu khám", data: appointment });
-    } catch (e) { next(e); }
-  },
+
 
   complete: async (req: Request, res: Response, next: NextFunction) => {
     try {

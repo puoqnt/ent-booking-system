@@ -32,7 +32,7 @@ export const scheduleApi = {
   },
 
   // Tạo ngày ngoại lệ mới
-  createException: async (data: any): Promise<WorkDayException> => {
+  createException: async (data: Omit<WorkDayException, "id" | "createdAt" | "updatedAt">): Promise<WorkDayException> => {
     const res = await instance.post<WorkDayException>("/schedules/exceptions", data);
     return res.data;
   },

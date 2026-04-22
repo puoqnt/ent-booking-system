@@ -24,6 +24,7 @@ export function useAdminBookingDashboard() {
   const [dateMode, setDateMode] = useState<"all" | "date">("date");
   const [selectedDate, setSelectedDate] = useState(todayVN());
   const [listPhone, setListPhone] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">("createdAt_desc");
 
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
@@ -43,6 +44,7 @@ export function useAdminBookingDashboard() {
       const params: any = { sort: sortMode };
       if (dateMode === "date" && selectedDate) params.date = selectedDate;
       if (listPhone.trim()) params.phone = listPhone.trim();
+      if (statusFilter !== "all") params.status = statusFilter;
 
       const res = await appointmentApi.search(params);
       setAppointments(res ?? []);
@@ -51,7 +53,7 @@ export function useAdminBookingDashboard() {
     } finally {
       setLoadingList(false);
     }
-  }, [dateMode, selectedDate, listPhone, sortMode]);
+  }, [dateMode, selectedDate, listPhone, statusFilter, sortMode]);
 
   // Initial load
   useEffect(() => {
@@ -104,6 +106,7 @@ export function useAdminBookingDashboard() {
     dateMode, setDateMode,
     selectedDate, setSelectedDate,
     listPhone, setListPhone,
+    statusFilter, setStatusFilter,
     sortMode, setSortMode,
     toast, setToast,
     loadAppointments,

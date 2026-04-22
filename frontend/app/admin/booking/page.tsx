@@ -48,10 +48,7 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Chờ khám",
     cls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
   },
-  in_progress: {
-    label: "Đang khám",
-    cls: "bg-cyan-50 text-cyan-700 border border-cyan-200",
-  },
+
   examined: {
     label: "Chờ phát thuốc",
     cls: "bg-violet-50 text-violet-700 border border-violet-200",
@@ -63,10 +60,6 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
   cancelled: {
     label: "Đã hủy",
     cls: "bg-red-50 text-red-500 border border-red-200",
-  },
-  no_show: {
-    label: "Không đến",
-    cls: "bg-gray-50 text-gray-500 border border-gray-200",
   },
 };
 
@@ -80,6 +73,8 @@ export default function BookingAdminPage() {
     setSelectedDate,
     listPhone,
     setListPhone,
+    statusFilter,
+    setStatusFilter,
     sortMode,
     setSortMode,
     toast,
@@ -145,9 +140,7 @@ export default function BookingAdminPage() {
     <div className="min-h-screen">
       {/* Backdrop Overlay for Popconfirm */}
       {activeConfirmId && (
-        <div 
-          className="fixed inset-0 z-10 bg-slate-900/5 backdrop-blur-[2px] transition-all duration-300 pointer-events-none animate-in fade-in"
-        />
+        <div className="fixed inset-0 z-10 bg-slate-900/5 backdrop-blur-[2px] transition-all duration-300 pointer-events-none animate-in fade-in" />
       )}
 
       {/* Toast */}
@@ -221,6 +214,25 @@ export default function BookingAdminPage() {
             />
           </div>
         )}
+
+        <div className=" min-w-[300px]">
+          <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            Trạng thái
+          </label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none"
+          >
+            <option value="all">Tất cả</option>
+            <option value="pending">Chờ xác nhận</option>
+            <option value="confirmed">Đã xác nhận</option>
+            <option value="waiting">Chờ khám</option>
+            <option value="examined">Chờ phát thuốc</option>
+            <option value="completed">Hoàn thành</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+        </div>
 
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-semibold text-gray-500 mb-1.5">
@@ -430,13 +442,15 @@ export default function BookingAdminPage() {
                               }
                               description={
                                 <p className="text-[14px] text-gray-600 mt-1">
-                                  Bạn có chắc chắn muốn xác xác nhận lịch hẹn này
-                                  không?
+                                  Bạn có chắc chắn muốn xác xác nhận lịch hẹn
+                                  này không?
                                 </p>
                               }
                               onConfirm={() => handleConfirmAppointment(a.id)}
                               onOpenChange={(open) =>
-                                setActiveConfirmId(open ? `confirm-${a.id}` : null)
+                                setActiveConfirmId(
+                                  open ? `confirm-${a.id}` : null,
+                                )
                               }
                               okText="Xác nhận"
                               cancelText="Hủy"
@@ -471,7 +485,9 @@ export default function BookingAdminPage() {
                               }
                               onConfirm={() => checkInAppointment(a.id)}
                               onOpenChange={(open) =>
-                                setActiveConfirmId(open ? `waiting-${a.id}` : null)
+                                setActiveConfirmId(
+                                  open ? `waiting-${a.id}` : null,
+                                )
                               }
                               okText="Chờ khám"
                               cancelText="Quay lại"
