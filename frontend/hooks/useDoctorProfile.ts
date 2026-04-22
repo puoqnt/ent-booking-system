@@ -12,11 +12,13 @@ export function useDoctorProfile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState<Doctor | null>(null);
-  const [editData, setEditData] = useState<Partial<Doctor & { 
+  type DoctorEditData = Partial<Doctor & { 
     newPassword?: string; 
     currentPassword?: string;
     qualificationString?: string;
-  }>>({});
+  }>;
+
+  const [editData, setEditData] = useState<DoctorEditData>({});
   const [isEditing, setIsEditing] = useState(false);
 
   const fetchProfile = async () => {
@@ -42,7 +44,7 @@ export function useDoctorProfile() {
     fetchProfile();
   }, [user?.doctorId]);
 
-  const updateField = (field: string, value: any) => {
+  const updateField = <K extends keyof DoctorEditData>(field: K, value: DoctorEditData[K]) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
   };
 

@@ -45,6 +45,16 @@ export default function DoctorRecordsPage() {
     isDirty,
   } = useMedicalRecord();
 
+  const [patientSearch, setPatientSearch] = React.useState("");
+
+  // Filtered appointments for waiting list
+  const filteredAppointments = appointments.filter(a => 
+    !patientSearch || 
+    a.patient?.fullName?.toLowerCase().includes(patientSearch.toLowerCase()) ||
+    a.patient?.patientCode?.toLowerCase().includes(patientSearch.toLowerCase()) ||
+    a.patient?.phone?.includes(patientSearch)
+  );
+
   // Handle patient selection with unsaved changes warning
   const handlePatientSelect = (p: AppointmentResponse) => {
     if (selectedAppointment && selectedAppointment.id === p.id) return;
@@ -99,6 +109,8 @@ export default function DoctorRecordsPage() {
               <input
                 type="text"
                 placeholder="Mã BN hoặc SĐT..."
+                value={patientSearch}
+                onChange={(e) => setPatientSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none"
               />
             </div>
@@ -109,37 +121,43 @@ export default function DoctorRecordsPage() {
             <div className="p-4 border-b border-gray-50 bg-gray-50/50">
               <h2 className="text-sm font-bold text-gray-700 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-blue-500" />
-                Bệnh nhân chờ khám
+                Bệnh nhân chờ khám ({filteredAppointments.length})
               </h2>
             </div>
-            <div className="divide-y divide-gray-50">
-              {appointments.map((p) => (
-                <div
-                  key={p.id}
-                  onClick={() => handlePatientSelect(p)}
-                  className={`p-4 rounded-2xl cursor-pointer transition-all border ${
-                    selectedAppointment?.id === p.id
-                      ? "bg-blue-50 border-blue-200 shadow-sm"
-                      : "bg-white border-gray-100 hover:border-blue-100 hover:bg-gray-50/50"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
-                      {p.patient?.fullName?.charAt(0) || "?"}
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-800 text-sm group-hover:text-blue-700">
-                        {p.patient?.fullName}
-                      </p>
-                      <p className="text-xs text-gray-500 font-mono mt-0.5">
-                        {p.patient?.patientCode || p.appointmentCode} ·{" "}
-                        {formatTimeSlot(p.timeSlot.startTime)} -{" "}
-                        {formatTimeSlot(p.timeSlot.endTime)}
-                      </p>
+            <div className="divide-y divide-gray-50 max-h-[600px] overflow-y-auto">
+              {filteredAppointments.length > 0 ? (
+                filteredAppointments.map((p) => (
+                  <div
+                    key={p.id}
+                    onClick={() => handlePatientSelect(p)}
+                    className={`p-4 rounded-2xl cursor-pointer transition-all border m-2 ${
+                      selectedAppointment?.id === p.id
+                        ? "bg-blue-50 border-blue-200 shadow-sm"
+                        : "bg-white border-gray-50 hover:border-blue-100 hover:bg-gray-50/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
+                        {p.patient?.fullName?.charAt(0) || "?"}
+                      </div>
+                      <div>
+                        <p className="font-bold text-gray-800 text-sm group-hover:text-blue-700">
+                          {p.patient?.fullName}
+                        </p>
+                        <p className="text-xs text-gray-500 font-mono mt-0.5">
+                          {p.patient?.patientCode} ·{" "}
+                          {formatTimeSlot(p.timeSlot.startTime)} -{" "}
+                          {formatTimeSlot(p.timeSlot.endTime)}
+                        </p>
+                      </div>
                     </div>
                   </div>
+                ))
+              ) : (
+                <div className="p-10 text-center text-gray-400 text-xs italic">
+                  Không có bệnh nhân trong danh sách
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </div>

@@ -78,13 +78,13 @@ export function useMedicalRecord() {
     setPrescription(prescription.filter((_, i) => i !== index));
   };
 
-  const updateMedication = (
+  const updateMedication = <K extends keyof PrescriptionItem>(
     index: number,
-    field: keyof PrescriptionItem,
-    value: any
+    field: K,
+    value: PrescriptionItem[K],
   ) => {
     const nextPrescription = [...prescription];
-    (nextPrescription[index] as any)[field] = value;
+    nextPrescription[index][field] = value;
     setPrescription(nextPrescription);
   };
 
@@ -111,15 +111,16 @@ export function useMedicalRecord() {
       message.success("Đã hoàn tất bệnh án và kê đơn!");
 
       // Reset form & Refresh list
-      _setSelectedAppointment(null);
+      setSelectedAppointment(null);
       setDiagnosis("");
       setTreatmentPlan("");
       setNotes("");
       setPrescription([{ medicineId: "", quantity: 1, instruction: "" }]);
       fetchWaitingPatients();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Save record error:", error);
-      message.error(error.response?.data?.message || "Lỗi khi lưu bệnh án");
+      const err = error as { response?: { data?: { message?: string } } };
+      message.error(err?.response?.data?.message || "Lỗi khi lưu bệnh án");
     } finally {
       setIsSubmitting(false);
     }
@@ -140,7 +141,6 @@ export function useMedicalRecord() {
     setNotes,
     prescription,
     addMedication,
-    removeMedication,
     removeMedication,
     updateMedication,
     handleSubmit,

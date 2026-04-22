@@ -543,7 +543,7 @@ export default function BookingPage() {
                     </label>
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
                       {filteredSlots.map((slot) => {
-                        const isFull = slot.bookedCount >= slot.maxPatients;
+                        const isFull = slot.status !== "available" || slot.bookedCount >= slot.maxPatients;
                         const isActive = selectedSlotId === slot.id;
                         return (
                           <button

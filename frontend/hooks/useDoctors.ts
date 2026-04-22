@@ -10,18 +10,21 @@ export function useDoctors(initialFilters?: FilterDoctorParams) {
   const { doctors, loading, error, setDoctors, setLoading, setError } =
     useDoctorStore();
 
-  const fetchDoctors = useCallback(async (params?: FilterDoctorParams) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await doctorApi.getDoctors(params);
-      setDoctors(data);
-    } catch {
-      setError("Không thể tải danh sách bác sĩ.");
-    } finally {
-      setLoading(false);
-    }
-  }, [setDoctors, setLoading, setError]);
+  const fetchDoctors = useCallback(
+    async (params?: FilterDoctorParams) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await doctorApi.getDoctors(params);
+        setDoctors(data);
+      } catch {
+        setError("Không thể tải danh sách bác sĩ.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setDoctors, setLoading, setError],
+  );
 
   useEffect(() => {
     fetchDoctors(initialFilters || { isActive: true });
@@ -51,7 +54,7 @@ export function useDoctorDetail(slug: string) {
       setError(null);
       setSelectedDoctor(null);
       try {
-        const data = await doctorApi.getDoctorDetail(slug);
+        const data = await doctorApi.getDoctorDetailBySlug(slug);
         setSelectedDoctor(data);
       } catch {
         setError("Không tìm thấy bác sĩ.");

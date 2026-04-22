@@ -27,8 +27,8 @@ export const useMedicineAdmin = () => {
       if (medRes.success) setMedicines(medRes.data);
       if (catRes.success) setCategories(catRes.data);
     } catch (error: unknown) {
-      const err = error as any;
-      message.error(err.response?.data?.message || "Không thể tải dữ liệu");
+      const err = error as { response?: { data?: { message?: string } } };
+      message.error(err?.response?.data?.message || "Không thể tải dữ liệu");
     } finally {
       setLoading(false);
     }
@@ -71,8 +71,8 @@ export const useMedicineAdmin = () => {
       closeModal();
       fetchData();
     } catch (error: unknown) {
-      const err = error as any;
-      message.error(err.response?.data?.message || "Có lỗi xảy ra");
+      const err = error as { response?: { data?: { message?: string } } };
+      message.error(err?.response?.data?.message || "Có lỗi xảy ra");
     }
   };
 
@@ -82,8 +82,8 @@ export const useMedicineAdmin = () => {
       message.success("Xóa thuốc thành công");
       fetchData();
     } catch (error: unknown) {
-      const err = error as any;
-      message.error(err.response?.data?.message || "Không thể xóa thuốc này");
+      const err = error as { response?: { data?: { message?: string } } };
+      message.error(err?.response?.data?.message || "Không thể xóa thuốc này");
     }
   };
 

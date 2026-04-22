@@ -7,6 +7,7 @@ import {
   Sparkles,
   User2,
   Zap,
+  Settings,
 } from "lucide-react";
 import { Doctor } from "@/types/doctor";
 
@@ -17,6 +18,7 @@ interface ScheduleHeaderProps {
   mode: "view" | "manual";
   onModeChange: (mode: "view" | "manual") => void;
   onGenerate3Weeks: () => void;
+  onOpenRecurringModal: () => void;
   onGoToToday: () => void;
   onRefresh: () => void;
   generating: boolean;
@@ -30,6 +32,7 @@ export function ScheduleHeader({
   mode,
   onModeChange,
   onGenerate3Weeks,
+  onOpenRecurringModal,
   onGoToToday,
   onRefresh,
   generating,
@@ -73,41 +76,50 @@ export function ScheduleHeader({
       <div className="flex items-center justify-between gap-3 mb-5 p-3 bg-white border border-gray-100 shadow-sm rounded-2xl flex-wrap">
         <div className="flex items-center gap-2">
           <button
-          onClick={() => onModeChange("view")}
-          className={`flex items-center px-4 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            mode === "view"
-              ? "bg-indigo-50 text-indigo-700"
-              : "text-gray-500 hover:bg-gray-50"
-          }`}
-        >
-          <CalendarDays className="w-4 h-4 mr-2" /> Xem / Quản lý
-        </button>
+            onClick={() => onModeChange("view")}
+            className={`flex items-center px-4 py-2 text-sm font-semibold rounded-xl transition-colors ${
+              mode === "view"
+                ? "bg-indigo-50 text-indigo-700"
+                : "text-gray-500 hover:bg-gray-50"
+            }`}
+          >
+            <CalendarDays className="w-4 h-4 mr-2" /> Xem / Quản lý
+          </button>
 
-        <button
-          onClick={() => onModeChange("manual")}
-          className={`flex items-center px-4 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            mode === "manual"
-              ? "bg-amber-50 text-amber-700"
-              : "text-gray-500 hover:bg-gray-50"
-          }`}
-        >
-          <Zap className="w-4 h-4 mr-2" /> Tạo lịch khám thủ công
-        </button>
+          <button
+            onClick={() => onModeChange("manual")}
+            className={`flex items-center px-4 py-2 text-sm font-semibold rounded-xl transition-colors ${
+              mode === "manual"
+                ? "bg-amber-50 text-amber-700"
+                : "text-gray-500 hover:bg-gray-50"
+            }`}
+          >
+            <Zap className="w-4 h-4 mr-2" /> Tạo lịch khám thủ công
+          </button>
 
-        <div className="w-px h-6 bg-gray-200 mx-1 hidden sm:block"></div>
+          <div className="w-px h-6 bg-gray-200 mx-1 hidden sm:block"></div>
 
-        <button
-          onClick={onGenerate3Weeks}
-          disabled={generating || !selectedDoctorId}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
-        >
-          {generating ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Sparkles className="w-4 h-4" />
-          )}
-          Sinh tự động 3 tuần
-        </button>
+          <button
+            onClick={onGenerate3Weeks}
+            disabled={generating || !selectedDoctorId}
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+          >
+            {generating ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4" />
+            )}
+            Sinh tự động 3 tuần
+          </button>
+
+          <button
+            onClick={onOpenRecurringModal}
+            disabled={!selectedDoctorId}
+            className="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 disabled:opacity-50 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+          >
+            <Settings className="w-4 h-4" />
+            Cấu hình định kỳ
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -118,7 +130,7 @@ export function ScheduleHeader({
             <CalendarDays className="w-4 h-4" />
             Hôm nay
           </button>
-          
+
           <button
             onClick={onRefresh}
             disabled={loading}
@@ -128,7 +140,6 @@ export function ScheduleHeader({
             Làm mới
           </button>
         </div>
-        
       </div>
     </>
   );

@@ -12,6 +12,7 @@ import { ManualModePanel } from "@/components/admins/schedule/ManualModePanel";
 import { WeekCalendar } from "@/components/admins/schedule/WeekCalendar";
 import { toLocalDateString, todayVN } from "@/lib/datetime";
 import { TimeSlotView } from "@/components/admins/schedule/TimeSlotView";
+import { RecurringScheduleModal } from "@/components/admins/schedule/RecurringScheduleModal";
 
 function getWeekStart(date: Date) {
   const d = new Date(date);
@@ -32,6 +33,7 @@ export default function SchedulePage() {
 
   // Modes
   const [mode, setMode] = useState<"view" | "manual">("view");
+  const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
 
   // View mode
   const [selectedDate, setSelectedDate] = useState<string>(
@@ -247,6 +249,7 @@ export default function SchedulePage() {
         mode={mode}
         onModeChange={handleModeChange}
         onGenerate3Weeks={handleGenerate3Weeks}
+        onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
         onGoToToday={handleGoToToday}
         onRefresh={loadSlots}
         generating={generating}
@@ -289,6 +292,13 @@ export default function SchedulePage() {
           </div>
         )}
       </div>
+
+      <RecurringScheduleModal
+        isOpen={isRecurringModalOpen}
+        onClose={() => setIsRecurringModalOpen(false)}
+        doctorId={selectedDoctorId}
+        doctorName={doctors.find((d) => d.id === selectedDoctorId)?.fullName}
+      />
     </div>
   );
 }

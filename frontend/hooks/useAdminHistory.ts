@@ -8,13 +8,13 @@ import { AppointmentResponse } from "@/types/appointment";
 import { PaymentHistoryItem } from "@/types/payment";
 import { AuditLogRecord } from "@/types/audit-log";
 
-export type HistoryTab = "appointments" | "payments" | "audit";
+export type HistoryTab = "payments" | "audit";
 
 export function useAdminHistory() {
   const [activeTab, setActiveTab] = useState<HistoryTab>("payments");
   const [dateFilter, setDateFilter] = useState("month"); // Mặc định xem trong tháng
 
-  const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
+
   const [payments, setPayments] = useState<PaymentHistoryItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
 
@@ -25,14 +25,7 @@ export function useAdminHistory() {
     setLoading(true);
     setError(null);
     try {
-      if (activeTab === "appointments") {
-        // Chỉ lấy các lịch đã kết thúc
-        const res = await appointmentApi.search({
-          status: "completed,cancelled,no_show",
-          sort: "slotDate_desc",
-        });
-        setAppointments(res);
-      } else if (activeTab === "payments") {
+      if (activeTab === "payments") {
         const res = await paymentApi.getAll();
         setPayments(res.data || []);
       } else if (activeTab === "audit") {
@@ -58,7 +51,7 @@ export function useAdminHistory() {
     setActiveTab,
     dateFilter,
     setDateFilter,
-    appointments,
+
     payments,
     auditLogs,
     loading,

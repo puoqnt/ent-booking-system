@@ -78,7 +78,6 @@ export function useBooking() {
         doctorId: selectedDoctorId,
         startDate: selectedDate,
         endDate: selectedDate,
-        status: "available",
       })
       .then((data) => store.setSlots(data ?? []))
       .catch(console.error)
@@ -169,8 +168,9 @@ export function useBooking() {
       const data = await appointmentApi.create(buildPayload());
       store.setResult(data);
       store.setStep(3);
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || "Đặt lịch thất bại.";
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      const msg = error?.response?.data?.message || "Đặt lịch thất bại.";
       store.setError(msg);
     } finally {
       store.setSubmitting(false);
@@ -194,9 +194,10 @@ export function useBooking() {
       } else {
         throw new Error("Không nhận được URL thanh toán.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
       store.setPaymentError(
-        err?.response?.data?.message || "Thanh toán thất bại.",
+        error?.response?.data?.message || "Thanh toán thất bại.",
       );
     } finally {
       store.setPaymentSubmitting(false);
@@ -216,8 +217,9 @@ export function useBooking() {
         } else {
           throw new Error(res.message || "Xác thực không thành công.");
         }
-      } catch (err: any) {
-        store.setPaymentError(err?.message || "Không thể xác thực giao dịch.");
+      } catch (err: unknown) {
+        const error = err as { message?: string };
+        store.setPaymentError(error?.message || "Không thể xác thực giao dịch.");
       } finally {
         store.setPaymentSubmitting(false);
       }

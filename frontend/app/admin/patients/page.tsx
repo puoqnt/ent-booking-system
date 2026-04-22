@@ -1,10 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Users, Search, Plus, Loader2 } from "lucide-react";
+import { Users, Search, Plus, Loader2, FileText } from "lucide-react";
 import { usePatients } from "@/hooks/usePatients";
 import { Patient } from "@/types/patient";
-
-// type PatientTab = "list" | "search";
 
 export default function PatientsAdminPage() {
   const [searchQ, setSearchQ] = useState("");
@@ -26,9 +24,11 @@ export default function PatientsAdminPage() {
     return new Date(dateString).toLocaleDateString("vi-VN");
   };
 
-  const formatGender = (gender: string) => {
-    if (gender === "male") return "Nam";
-    if (gender === "female") return "Nữ";
+  const formatGender = (gender?: string | null) => {
+    if (!gender) return "Khác";
+    const g = gender.toLowerCase();
+    if (g === "male") return "Nam";
+    if (g === "female") return "Nữ";
     return "Khác";
   };
 
@@ -44,7 +44,7 @@ export default function PatientsAdminPage() {
               Quản lý Bệnh nhân
             </h1>
             <p className="text-sm text-gray-500">
-              Danh sách hồ sơ và tìm kiếm theo số điện thoại
+              Danh sách hồ sơ bệnh nhân toàn hệ thống
             </p>
           </div>
         </div>
@@ -53,123 +53,97 @@ export default function PatientsAdminPage() {
         </button>
       </div>
 
-      {/* Stats */}
-
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 relative">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-sm z-10 flex items-center justify-center">
             <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
           </div>
         )}
 
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+        <div className="p-4 border-b border-gray-100">
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Tìm tên, SĐT, mã bệnh nhân..."
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
-              className="pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-emerald-500"
             />
           </div>
         </div>
 
         {error ? (
-          <div className="p-8 text-center text-red-500 text-sm">{error}</div>
+          <div className="p-10 text-center text-red-500">{error}</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/50">
+                <tr className="bg-gray-50 border-b border-gray-100">
                   {[
                     "Bệnh nhân",
                     "Ngày sinh",
-                    "Giới tính",
-                    "Số điện thoại",
-                    "Email",
+                    "Liên hệ",
+                    "Mã BN",
                     "Địa chỉ",
-                    "Mã Bệnh Nhân",
-                    "Lần cuối",
-                    "Tổng khám",
-                    "",
+                    "Thao tác",
                   ].map((h) => (
                     <th
                       key={h}
-                      className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide whitespace-nowrap"
+                      className="text-left px-5 py-3 font-semibold text-gray-600 uppercase text-xs tracking-wider"
                     >
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-50">
                 {filtered.length > 0 ? (
                   filtered.map((p: Patient) => (
                     <tr
                       key={p.id}
-                      className="border-b border-gray-50 hover:bg-emerald-50/20 transition-colors "
-                      //  onClick={() => setSelectedPatient(p)}
+                      className="hover:bg-gray-50 transition-colors"
                     >
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 bg-linear-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
-                            {p.fullName.charAt(0)}
-                          </div>
-                          <span className="text-sm font-medium text-gray-800 whitespace-nowrap">
-                            {p.fullName}
-                          </span>
+                      <td className="px-5 py-4">
+                        <div className="font-medium text-gray-900">
+                          {p.fullName}
+                        </div>
+                        <div className="text-xs text-gray-500 uppercase">
+                          {formatGender(p.gender)}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-sm text-gray-500 whitespace-nowrap">
+                      <td className="px-5 py-4 text-gray-500">
                         {formatDate(p.dateOfBirth)}
                       </td>
-                      <td className="px-4 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                        {formatGender(p.gender)}
+                      <td className="px-5 py-4">
+                        <div className="text-gray-900">{p.phone}</div>
+                        <div className="text-xs text-gray-400">
+                          {p.email || "-"}
+                        </div>
                       </td>
-                      <td className="px-4 py-3.5 text-sm text-gray-600 font-mono whitespace-nowrap">
-                        {p.phone}
-                      </td>
-                      <td className="px-4 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                        {p.email || "-"}
-                      </td>
-                      <td className="px-4 py-3.5 text-sm text-gray-500 max-w-[200px] truncate">
-                        {p.address || "-"}
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="text-xs bg-emerald-50 text-blue-700 font-semibold px-2 py-1 rounded-full">
+                      <td className="px-5 py-4">
+                        <span className="px-2 py-1 bg-blue-50 text-blue-600 rounded font-bold text-xs">
                           {p.patientCode}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-sm text-gray-400 whitespace-nowrap">
-                        -
+                      <td className="px-5 py-4 text-gray-500 truncate max-w-[150px]">
+                        {p.address || "-"}
                       </td>
-                      <td className="px-4 py-3.5 text-sm font-bold text-blue-600 whitespace-nowrap">
-                        -
-                      </td>
-                      <td className="px-4 py-3.5 w-full">
-                        <div className="flex gap-1 justify-end ">
-                          {/* <button
-                            className="cursor-pointer p-1.5 flex items-center gap-1 text-gray-400 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors"
-                            onClick={() => setSelectedPatient(p)}
-                          >
-                            <FileText className="w-4 h-4" />
-                            <span className="text-sm font-medium text-gray-600 hover:text-violet-600 whitespace-nowrap">
-                              Chi tiết
-                            </span>
-                          </button> */}
-                          {/* <button className="cursor-pointer p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </button> */}
-                        </div>
+                      <td className="px-5 py-4">
+                        <button
+                          onClick={() => setSelectedPatient(p)}
+                          className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-bold"
+                        >
+                          <FileText className="w-4 h-4" /> Chi tiết
+                        </button>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={9}
-                      className="px-4 py-8 text-center text-sm text-gray-400"
+                      colSpan={6}
+                      className="px-5 py-10 text-center text-gray-400 italic"
                     >
                       Không tìm thấy bệnh nhân nào
                     </td>
@@ -182,58 +156,86 @@ export default function PatientsAdminPage() {
       </div>
 
       {selectedPatient && (
-        <div
-          className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center backdrop-blur-sm p-4"
-          onClick={() => setSelectedPatient(null)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-linear-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                {selectedPatient.fullName.charAt(0)}
+        <div className="fixed inset-0 bg-black/50 z-100 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+              <h3 className="font-bold text-gray-900">
+                Hồ sơ bệnh nhân chi tiết
+              </h3>
+              <button
+                onClick={() => setSelectedPatient(null)}
+                className="text-gray-400 hover:text-gray-600 text-2xl"
+              >
+                &times;
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-y-4 gap-x-6">
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Họ và tên
+                  </label>
+                  <p className="font-semibold text-gray-800">
+                    {selectedPatient.fullName}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Mã bệnh nhân
+                  </label>
+                  <p className="font-bold text-blue-600 font-mono">
+                    {selectedPatient.patientCode}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Ngày sinh
+                  </label>
+                  <p className="text-gray-700">
+                    {formatDate(selectedPatient.dateOfBirth)}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Giới tính
+                  </label>
+                  <p className="text-gray-700">
+                    {formatGender(selectedPatient.gender)}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Số điện thoại
+                  </label>
+                  <p className="text-gray-700 font-medium">
+                    {selectedPatient.phone}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Email
+                  </label>
+                  <p className="text-gray-700">
+                    {selectedPatient.email || "Chưa cập nhật"}
+                  </p>
+                </div>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900">
-                  {selectedPatient.fullName}
-                </h2>
-                <p className="text-sm text-emerald-600 font-semibold">
-                  {selectedPatient.patientCode}
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                  Địa chỉ
+                </label>
+                <p className="text-gray-700">
+                  {selectedPatient.address || "Chưa cập nhật"}
                 </p>
               </div>
             </div>
-            <div className="space-y-2">
-              {[
-                ["Ngày sinh", formatDate(selectedPatient.dateOfBirth)],
-                ["Giới tính", formatGender(selectedPatient.gender)],
-                ["SĐT", selectedPatient.phone],
-                ["Email", selectedPatient.email || "-"],
-                ["Địa chỉ", selectedPatient.address || "-"],
-                ["Lần khám cuối", "-"],
-                ["Tổng lần khám", "-"],
-              ].map(([k, v], idx) => (
-                <div
-                  key={idx}
-                  className="flex justify-between py-2 border-b border-gray-50 text-sm"
-                >
-                  <span className="text-gray-400">{k}</span>
-                  <span className="font-medium text-gray-700">
-                    {v as string}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-3 mt-5">
+            <div className="p-4 border-t border-gray-100 flex justify-end">
               <button
                 onClick={() => setSelectedPatient(null)}
-                className="flex-1 py-2.5 border border-gray-200 text-gray-600 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors"
+                className="px-6 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-bold transition-colors"
               >
                 Đóng
               </button>
-              {/* <button className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors">
-                Xem hồ sơ đầy đủ
-              </button> */}
             </div>
           </div>
         </div>
