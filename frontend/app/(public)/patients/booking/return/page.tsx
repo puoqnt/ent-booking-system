@@ -234,7 +234,7 @@ function ReturnContent() {
               <AlertCircle className="w-10 h-10 text-red-600" />
             </div>
             <h1 className="text-3xl font-extrabold text-slate-900 mb-4">
-              Xác thực thất bại
+              Thất bại
             </h1>
 
             <div className="p-4 bg-red-50 text-red-700 rounded-2xl text-sm font-semibold mb-8 border border-red-100 leading-relaxed">
@@ -244,13 +244,13 @@ function ReturnContent() {
 
             <div className="space-y-4">
               <button
-                onClick={() => router.push("/patients/booking")}
+                onClick={() => router.push(ROUTES.BOOKING)}
                 className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-4 px-6 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
               >
                 <ArrowLeft className="w-5 h-5" /> Thử lại quy trình đặt lịch
               </button>
               <button
-                onClick={() => router.push("/")}
+                onClick={() => router.push(ROUTES.HOME)}
                 className="w-full flex items-center justify-center gap-2 bg-white text-slate-600 border-2 border-slate-200 py-4 px-6 rounded-2xl font-bold hover:bg-slate-50 transition-all"
               >
                 <Home className="w-5 h-5" /> Về trang chủ

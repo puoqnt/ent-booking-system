@@ -25,6 +25,7 @@ export function useDoctorBookingDashboard() {
   const [selectedDate, setSelectedDate] = useState(todayVN());
   const [listPhone, setListPhone] = useState("");
   const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">("createdAt_desc");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
@@ -43,6 +44,7 @@ export function useDoctorBookingDashboard() {
       const params: any = { sort: sortMode };
       if (dateMode === "date" && selectedDate) params.date = selectedDate;
       if (listPhone.trim()) params.phone = listPhone.trim();
+      if (statusFilter) params.status = statusFilter;
 
       const res = await appointmentApi.searchForDoctor(params);
       setAppointments(res ?? []);
@@ -51,7 +53,7 @@ export function useDoctorBookingDashboard() {
     } finally {
       setLoadingList(false);
     }
-  }, [dateMode, selectedDate, listPhone, sortMode]);
+  }, [dateMode, selectedDate, listPhone, sortMode, statusFilter]);
 
   // Initial load
   useEffect(() => {
@@ -89,6 +91,7 @@ export function useDoctorBookingDashboard() {
     selectedDate, setSelectedDate,
     listPhone, setListPhone,
     sortMode, setSortMode,
+    statusFilter, setStatusFilter,
     toast, setToast,
     loadAppointments,
     startExamAppointment,

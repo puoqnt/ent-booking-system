@@ -75,15 +75,10 @@ export function TimeSlotView({
                     const isFull =
                       slot.bookedCount >= 1 || slot.status !== "available";
 
-                    if (list.indexOf(slot) === 0) { // log 1 slot đầu tiên mỗi nhóm để đỡ rác console
-                       console.log(`[DEBUG UI] Raw startTime: ${slot.startTime} | typeof: ${typeof slot.startTime}`);
-                       console.log(`[DEBUG UI] Formatted: ${formatTimeSlot(slot.startTime)}`);
-                    }
-
                     return (
                       <div
                         key={slot.id}
-                        className={`border px-4 py-2 text-center transition-all duration-200 rounded-full flex flex-col items-center justify-center ${
+                        className={`border px-4 py-2 text-center transition-all duration-200 rounded-xl flex flex-col items-center justify-center ${
                           isFull
                             ? "bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed opacity-90"
                             : "bg-white border-emerald-200 text-emerald-700 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-400 hover:text-emerald-800 active:translate-y-0"

@@ -1,0 +1,17 @@
+{
+  "appointmentData": {
+    "timeSlotId": "eee56522-6d52-45d4-b77a-2af24c09cc8a",
+    "symptoms": "hjhjhj",
+    "bookForSelf": true,
+    "patientInfo": {
+      "fullName": "NT Phương",
+      "phone": "0314725634",
+      "dateOfBirth": "2004-05-12",
+      "gender": "male",
+      "email": "ntphuong@gmail.com",
+      "address": "Gia Lâm , Hà Nội"
+    }
+  },
+  "amount": 50000,
+  "userId": "cc416373-c255-44e4-8cfb-a92cc54b472e"
+}

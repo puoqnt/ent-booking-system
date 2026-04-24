@@ -34,14 +34,28 @@ export default function DoctorRecordsPage() {
     setChiefComplaint,
     medicalHistory,
     setMedicalHistory,
-    clinicalExamination,
-    setClinicalExamination,
+    examEar,
+    setExamEar,
+    examNose,
+    setExamNose,
+    examThroat,
+    setExamThroat,
     diagnosis,
     setDiagnosis,
+    icd10Code,
+    setIcd10Code,
+    followUpDate,
+    setFollowUpDate,
+    endoscopyResult,
+    setEndoscopyResult,
+    labResults,
+    setLabResults,
     treatmentPlan,
     setTreatmentPlan,
     notes,
     setNotes,
+    vitalSigns,
+    setVitalSigns,
     prescription,
     addMedication,
     removeMedication,
@@ -54,11 +68,16 @@ export default function DoctorRecordsPage() {
   const [patientSearch, setPatientSearch] = React.useState("");
 
   // Filtered appointments for waiting list
-  const filteredAppointments = appointments.filter(a => 
-    !patientSearch || 
-    a.patient?.fullName?.toLowerCase().includes(patientSearch.toLowerCase()) ||
-    a.patient?.patientCode?.toLowerCase().includes(patientSearch.toLowerCase()) ||
-    a.patient?.phone?.includes(patientSearch)
+  const filteredAppointments = appointments.filter(
+    (a) =>
+      !patientSearch ||
+      a.patient?.fullName
+        ?.toLowerCase()
+        .includes(patientSearch.toLowerCase()) ||
+      a.patient?.patientCode
+        ?.toLowerCase()
+        .includes(patientSearch.toLowerCase()) ||
+      a.patient?.phone?.includes(patientSearch),
   );
 
   // Handle patient selection with unsaved changes warning
@@ -189,10 +208,6 @@ export default function DoctorRecordsPage() {
                           selectedAppointment.appointmentCode}
                       </span>{" "}
                     </p>
-                    <p className="text-sm text-gray-500">
-                      Ghi chú của bệnh nhân:{" "}
-                      {selectedAppointment.symptoms || "Không có"}
-                    </p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -206,19 +221,21 @@ export default function DoctorRecordsPage() {
                 </div>
               </div>
 
-              {/* Main Record Form */}
+              {/* SECTION 1: Hồ sơ bệnh án */}
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-gray-50 bg-gray-50/50 flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-blue-500" />
-                    Nội dung
+                <div className="p-4 border-b border-gray-100 bg-blue-50/50 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-blue-500" />
+                  <h2 className="text-sm font-bold text-blue-700">
+                    Lập hồ sơ bệnh án
                   </h2>
                 </div>
 
-                <div className="p-6 space-y-6">
+                <div className="p-6 space-y-5">
+                  {/* Lý do khám */}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Lý do khám bệnh chính <span className="text-red-500">*</span>
+                      Lý do khám bệnh chính{" "}
+                      <span className="text-red-500">*</span>
                     </label>
                     <textarea
                       rows={2}
@@ -229,6 +246,7 @@ export default function DoctorRecordsPage() {
                     />
                   </div>
 
+                  {/* Tiền sử bệnh */}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
                       Tiền sử bệnh
@@ -242,19 +260,125 @@ export default function DoctorRecordsPage() {
                     />
                   </div>
 
+                  {/* Sinh hiệu */}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Khám lâm sàng
+                      Sinh hiệu
                     </label>
-                    <textarea
-                      rows={2}
-                      value={clinicalExamination}
-                      onChange={(e) => setClinicalExamination(e.target.value)}
-                      placeholder="Kết quả khám lâm sàng..."
-                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
-                    />
+                    <div className="grid grid-cols-4 gap-3">
+                      {(
+                        [
+                          {
+                            key: "pulse",
+                            label: "Mạch",
+                            unit: "nhịp/phút",
+                            type: "number",
+                          },
+                          {
+                            key: "temp",
+                            label: "Nhiệt độ",
+                            unit: "\u00b0C",
+                            type: "number",
+                          },
+                          {
+                            key: "bloodPressure",
+                            label: "Huyết áp",
+                            unit: "mmHg",
+                            type: "text",
+                          },
+                          {
+                            key: "weight",
+                            label: "Cân nặng",
+                            unit: "kg",
+                            type: "number",
+                          },
+                        ] as const
+                      ).map(({ key, label, unit, type }) => (
+                        <div key={key}>
+                          <p className="text-[10px] font-semibold text-gray-400 mb-1">
+                            {label}
+                          </p>
+                          <div className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus-within:border-blue-400 transition-colors">
+                            <input
+                              type={type}
+                              placeholder="—"
+                              value={
+                                ((vitalSigns as Record<string, unknown>)[
+                                  key
+                                ] as string) ?? ""
+                              }
+                              onChange={(e) =>
+                                setVitalSigns((prev) => ({
+                                  ...prev,
+                                  [key]:
+                                    type === "number"
+                                      ? e.target.value
+                                        ? Number(e.target.value)
+                                        : undefined
+                                      : e.target.value || undefined,
+                                }))
+                              }
+                              className="flex-1 bg-transparent text-sm outline-none w-full min-w-0"
+                            />
+                            <span className="text-[10px] text-gray-400 whitespace-nowrap">
+                              {unit}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
+                  {/* Khám TMH */}
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                      Khám TMH
+                    </label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {(
+                        [
+                          {
+                            key: "ear",
+                            label: "🦴 Tai",
+                            val: examEar,
+                            setter: setExamEar,
+                          },
+                          {
+                            key: "nose",
+                            label: "👃 Mũi",
+                            val: examNose,
+                            setter: setExamNose,
+                          },
+                          {
+                            key: "throat",
+                            label: "🗣️ Họng",
+                            val: examThroat,
+                            setter: setExamThroat,
+                          },
+                        ] as const
+                      ).map(({ key, label, val, setter }) => (
+                        <div
+                          key={key}
+                          className="bg-slate-50 border border-gray-200 rounded-xl overflow-hidden"
+                        >
+                          <div className="px-3 py-2 border-b border-gray-100 bg-white">
+                            <p className="text-xs font-bold text-gray-600">
+                              {label}
+                            </p>
+                          </div>
+                          <textarea
+                            rows={3}
+                            value={val}
+                            onChange={(e) => setter(e.target.value)}
+                            placeholder="Ghi nhận..."
+                            className="w-full p-3 bg-transparent text-sm outline-none resize-none"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Chẩn đoán */}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
                       Chẩn đoán bệnh <span className="text-red-500">*</span>
@@ -268,80 +392,38 @@ export default function DoctorRecordsPage() {
                     />
                   </div>
 
-                  {/* Medications */}
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide">
-                        Đơn thuốc
+                  {/* ICD-10 + Ngày tái khám */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                        Mã ICD-10
                       </label>
-                      <button
-                        onClick={addMedication}
-                        className="text-xs font-bold text-blue-600 flex items-center gap-1 hover:bg-blue-50 px-2 py-1 rounded-lg transition-all"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Thêm thuốc
-                      </button>
+                      <input
+                        type="text"
+                        value={icd10Code}
+                        onChange={(e) => setIcd10Code(e.target.value)}
+                        placeholder="VD: J06.9"
+                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
+                      />
                     </div>
-
-                    <div className="space-y-3">
-                      {prescription.map((item, index) => (
-                        <div key={index} className="flex gap-3 items-start">
-                          <div className="flex-1">
-                            <Select
-                              showSearch
-                              placeholder="Chọn thuốc..."
-                              className="w-full h-10"
-                              optionFilterProp="label"
-                              value={item.medicineId || undefined}
-                              onChange={(val) =>
-                                updateMedication(index, "medicineId", val)
-                              }
-                              options={medicines.map((m) => ({
-                                label: `${m.name} (${m.unit}) - Kho: ${m.quantity}`,
-                                value: m.id,
-                                disabled: m.quantity <= 0,
-                              }))}
-                            />
-                          </div>
-                          <div className="w-24">
-                            <InputNumber
-                              min={1}
-                              placeholder="Số lượng"
-                              className="w-full h-10 flex items-center rounded-xl"
-                              value={item.quantity}
-                              onChange={(val) =>
-                                updateMedication(index, "quantity", val)
-                              }
-                            />
-                          </div>
-                          <div className="flex-[1.5]">
-                            <input
-                              placeholder="Hướng dẫn sử dụng..."
-                              value={item.instruction}
-                              onChange={(e) =>
-                                updateMedication(
-                                  index,
-                                  "instruction",
-                                  e.target.value,
-                                )
-                              }
-                              className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 h-10"
-                            />
-                          </div>
-                          <button
-                            onClick={() => removeMedication(index)}
-                            className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all h-10"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ))}
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                        Ngày tái khám
+                      </label>
+                      <input
+                        type="date"
+                        value={followUpDate}
+                        onChange={(e) => setFollowUpDate(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
+                      />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-6 pt-4 border-t border-gray-50">
+                  {/* Chỉ định CLS + Kết quả nội soi */}
+                  <div className="grid grid-cols-2 gap-5">
                     <div>
                       <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Chỉ định CLS (Nội soi, Test...)
+                        Chỉ định CLS
                       </label>
                       <textarea
                         rows={3}
@@ -349,6 +431,34 @@ export default function DoctorRecordsPage() {
                         onChange={(e) => setTreatmentPlan(e.target.value)}
                         className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
                         placeholder="VD: Nội soi Tai Mũi Họng..."
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                        Kết quả nội soi
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={endoscopyResult}
+                        onChange={(e) => setEndoscopyResult(e.target.value)}
+                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                        placeholder="Ghi nhận kết quả nội soi..."
+                      />
+                    </div>
+                  </div>
+
+                  {/* Xét nghiệm + Lời dặn */}
+                  <div className="grid grid-cols-2 gap-5">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
+                        Kết quả xét nghiệm
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={labResults}
+                        onChange={(e) => setLabResults(e.target.value)}
+                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                        placeholder="Ghi nhận kết quả xét nghiệm..."
                       />
                     </div>
                     <div>
@@ -364,7 +474,86 @@ export default function DoctorRecordsPage() {
                       />
                     </div>
                   </div>
+                </div>
+              </div>
 
+              {/* SECTION 2: Kê đơn thuốc */}
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-gray-100 bg-emerald-50/50 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Plus className="w-4 h-4 text-emerald-600" />
+                    <h2 className="text-sm font-bold text-emerald-700">
+                      Kê đơn thuốc
+                    </h2>
+                  </div>
+                  <button
+                    onClick={addMedication}
+                    className="text-xs font-bold text-emerald-600 flex items-center gap-1 hover:bg-emerald-50 px-2 py-1 rounded-lg transition-all border border-emerald-200"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Thêm thuốc
+                  </button>
+                </div>
+
+                <div className="p-6 space-y-3">
+                  {prescription.length === 0 && (
+                    <p className="text-sm text-gray-400 text-center py-4">
+                      Chưa có thuốc nào. Nhấn {"Thêm thuốc"} để bắt đầu kê đơn.
+                    </p>
+                  )}
+                  {prescription.map((item, index) => (
+                    <div key={index} className="flex gap-3 items-start">
+                      <div className="flex-1">
+                        <Select
+                          showSearch
+                          placeholder="Chọn thuốc..."
+                          className="w-full h-10"
+                          optionFilterProp="label"
+                          value={item.medicineId || undefined}
+                          onChange={(val) =>
+                            updateMedication(index, "medicineId", val)
+                          }
+                          options={medicines.map((m) => ({
+                            label: `${m.name} (${m.unit}) - Kho: ${m.quantity}`,
+                            value: m.id,
+                            disabled: m.quantity <= 0,
+                          }))}
+                        />
+                      </div>
+                      <div className="w-24">
+                        <InputNumber
+                          min={1}
+                          placeholder="Số lượng"
+                          className="w-full h-10 flex items-center rounded-xl"
+                          value={item.quantity}
+                          onChange={(val) =>
+                            updateMedication(index, "quantity", val ?? 1)
+                          }
+                        />
+                      </div>
+                      <div className="flex-[1.5]">
+                        <input
+                          placeholder="Hướng dẫn sử dụng..."
+                          value={item.instruction}
+                          onChange={(e) =>
+                            updateMedication(
+                              index,
+                              "instruction",
+                              e.target.value,
+                            )
+                          }
+                          className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 h-10"
+                        />
+                      </div>
+                      <button
+                        onClick={() => removeMedication(index)}
+                        className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all h-10"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+
+                  {/* Submit */}
                   <div className="flex items-center justify-end gap-3 pt-6 border-t border-gray-100">
                     <button
                       onClick={handleSubmit}

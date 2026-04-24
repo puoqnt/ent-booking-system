@@ -22,7 +22,15 @@ interface Appointment {
   appointmentCode: string;
   status: string;
   source: string;
-  patient: { fullName: string; phone: string; patientCode: string };
+  patient: {
+    fullName: string;
+    phone: string;
+    patientCode: string;
+    dateOfBirth?: string;
+    gender?: string;
+    email?: string;
+    address?: string;
+  };
   timeSlot: {
     slotDate: string;
     startTime: string;
@@ -44,7 +52,7 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
   },
   waiting: {
     label: "Chờ khám",
-    cls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    cls: "bg-indigo-600 text-white border border-indigo-700 shadow-sm",
   },
 
   examined: {
@@ -59,7 +67,6 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Đã hủy",
     cls: "bg-red-50 text-red-500 border border-red-200",
   },
-
 };
 
 export default function DoctorDashboardPage() {
@@ -75,6 +82,8 @@ export default function DoctorDashboardPage() {
     setListPhone,
     sortMode,
     setSortMode,
+    statusFilter,
+    setStatusFilter,
     toast,
     setToast,
     loadAppointments,
@@ -96,11 +105,16 @@ export default function DoctorDashboardPage() {
 
   //  Stats from list
 
-  const total = appointments.length;
-  const confirmed = appointments.filter((a) => a.status === "confirmed").length;
-  const pending = appointments.filter((a) => a.status === "pending").length;
-  const waiting = appointments.filter((a) => a.status === "waiting").length;
-  const cancelled = appointments.filter((a) => a.status === "cancelled").length;
+  // Lọc client-side: nếu không có statusFilter thì chỉ show confirmed/waiting (default)
+  // Nếu có statusFilter thì show theo filter đó
+  const filteredAppointments = statusFilter
+    ? appointments.filter((a) => a.status === statusFilter)
+    : appointments.filter((a) => ["confirmed", "waiting"].includes(a.status));
+
+  const total = filteredAppointments.length;
+  const waiting = filteredAppointments.filter(
+    (a) => a.status === "waiting",
+  ).length;
 
   //  New booking panel
   const [showPanel, setShowPanel] = useState(false);
@@ -205,6 +219,21 @@ export default function DoctorDashboardPage() {
           </div>
         )}
 
+        <div className="min-w-[200px]">
+          <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            Trạng thái
+          </label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none bg-white"
+          >
+            <option value="">Tất cả</option>
+            <option value="confirmed">Đã xác nhận</option>
+            <option value="waiting">Chờ khám</option>
+          </select>
+        </div>
+
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-semibold text-gray-500 mb-1.5">
             Tìm SĐT bệnh nhân
@@ -261,7 +290,7 @@ export default function DoctorDashboardPage() {
 
       {/* Stats */}
       {!listPhone && (
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 gap-4 mb-6">
           {[
             {
               label:
@@ -269,14 +298,7 @@ export default function DoctorDashboardPage() {
               value: total,
               color: "text-blue-600",
             },
-            {
-              label: "Đã xác nhận",
-              value: confirmed,
-              color: "text-blue-600",
-            },
-            { label: "Chờ xác nhận", value: pending, color: "text-amber-500" },
             { label: "Chờ khám", value: waiting, color: "text-indigo-600" },
-            { label: "Đã huỷ", value: cancelled, color: "text-red-500" },
           ].map((s, i) => (
             <div
               key={i}
@@ -305,7 +327,7 @@ export default function DoctorDashboardPage() {
           <div className="flex justify-center py-10">
             <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
           </div>
-        ) : appointments.length === 0 ? (
+        ) : filteredAppointments.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
             <CalendarPlus className="w-10 h-10 mx-auto mb-3 opacity-30" />
             <p className="text-sm font-medium">Không tìm thấy lịch hẹn nào</p>
@@ -319,7 +341,7 @@ export default function DoctorDashboardPage() {
                     "Mã & Ngày",
                     "Bệnh nhân",
                     "Số điện thoại",
-                    "Triệu chứng",
+                    "Lý do khám",
                     "Bác sĩ",
                     "Trạng thái",
                     "Thao tác",
@@ -334,7 +356,7 @@ export default function DoctorDashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {appointments.map((a) => {
+                {filteredAppointments.map((a) => {
                   const sc = STATUS_CONFIG[a.status] ?? {
                     label: a.status,
                     cls: "bg-gray-50 text-gray-500 border-gray-200",
@@ -396,7 +418,7 @@ export default function DoctorDashboardPage() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`text-[12px] font-bold px-2.5 py-1 rounded-full ${sc.cls}`}
+                          className={`text-[12px] font-bold px-2.5 py-1 rounded-lg ${sc.cls}`}
                         >
                           {sc.label}
                         </span>
@@ -410,30 +432,6 @@ export default function DoctorDashboardPage() {
                           >
                             <FileText className="w-5 h-5" />
                           </button>
-
-                          {a.status === "pending" && (
-                            <button
-                              onClick={() => handleConfirmAppointment(a.id)}
-                              className="text-[12px] font-semibold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-colors"
-                            >
-                              Xác nhận
-                            </button>
-                          )}
-
-                          {["pending", "confirmed"].includes(a.status) && (
-                            <button
-                              onClick={() => {
-                                setCancelModalData({
-                                  id: a.id,
-                                  code: a.appointmentCode,
-                                });
-                                setCancelReason("");
-                              }}
-                              className="text-[12px] font-semibold text-red-600 hover:text-white bg-white hover:bg-red-500 border border-red-200 hover:border-red-500 px-2.5 py-1.5 rounded-lg transition-colors"
-                            >
-                              Hủy
-                            </button>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -526,7 +524,7 @@ export default function DoctorDashboardPage() {
             </div>
             <div className="p-6 space-y-5">
               <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg shrink-0">
                   {detailModalData.patient?.fullName?.charAt(0) ?? "?"}
                 </div>
                 <div>
@@ -538,6 +536,53 @@ export default function DoctorDashboardPage() {
                     {detailModalData.patient?.patientCode}
                   </p>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                <div>
+                  <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                    Ngày sinh
+                  </p>
+                  <p className="text-sm font-medium text-slate-700">
+                    {detailModalData.patient?.dateOfBirth
+                      ? formatDisplayDate(detailModalData.patient.dateOfBirth)
+                      : "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                    Giới tính
+                  </p>
+                  <p className="text-sm font-medium text-slate-700">
+                    {detailModalData.patient?.gender === "male"
+                      ? "Nam"
+                      : detailModalData.patient?.gender === "female"
+                        ? "Nữ"
+                        : detailModalData.patient?.gender === "other"
+                          ? "Khác"
+                          : "—"}
+                  </p>
+                </div>
+                {detailModalData.patient?.email && (
+                  <div className="col-span-2">
+                    <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                      Email
+                    </p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {detailModalData.patient.email}
+                    </p>
+                  </div>
+                )}
+                {detailModalData.patient?.address && (
+                  <div className="col-span-2">
+                    <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                      Địa chỉ
+                    </p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {detailModalData.patient.address}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -590,7 +635,7 @@ export default function DoctorDashboardPage() {
               {detailModalData.symptoms && (
                 <div>
                   <p className="text-xs text-gray-400 font-semibold mb-1 uppercase tracking-wider">
-                    Triệu chứng lâm sàng
+                    Lý do khám
                   </p>
                   <div className="bg-amber-50 border border-amber-100 text-amber-800 text-sm p-3 rounded-xl">
                     {detailModalData.symptoms}

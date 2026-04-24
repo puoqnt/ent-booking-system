@@ -24,7 +24,15 @@ interface Appointment {
   appointmentCode: string;
   status: string;
   source: string;
-  patient: { fullName: string; phone: string; patientCode: string };
+  patient: {
+    fullName: string;
+    phone: string;
+    patientCode: string;
+    dateOfBirth?: string;
+    gender?: string;
+    email?: string;
+    address?: string;
+  };
   timeSlot: {
     slotDate: string;
     startTime: string;
@@ -46,7 +54,7 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
   },
   waiting: {
     label: "Chờ khám",
-    cls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    cls: "bg-indigo-600 text-white border border-indigo-700 shadow-sm",
   },
 
   examined: {
@@ -348,7 +356,7 @@ export default function BookingAdminPage() {
                     "Mã & Ngày",
                     "Bệnh nhân",
                     "Số điện thoại",
-                    "Triệu chứng",
+                    "Lý do khám",
                     "Bác sĩ",
                     "Trạng thái",
                     "Thao tác",
@@ -425,7 +433,7 @@ export default function BookingAdminPage() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`text-[12px] font-bold px-2.5 py-1 rounded-full ${sc.cls}`}
+                          className={`text-[12px] font-bold px-2.5 py-1 rounded-lg ${sc.cls}`}
                         >
                           {sc.label}
                         </span>
@@ -464,7 +472,7 @@ export default function BookingAdminPage() {
                                   "rounded-xl text-[14px] font-medium h-12 px-8 min-w-[120px]",
                               }}
                             >
-                              <button className="text-[12px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl transition-all shadow-sm active:scale-95">
+                              <button className="text-[12px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-all shadow-sm active:scale-95">
                                 Xác nhận
                               </button>
                             </Popconfirm>
@@ -501,7 +509,7 @@ export default function BookingAdminPage() {
                                   "rounded-xl text-[14px] font-medium h-12 px-8 min-w-[120px]",
                               }}
                             >
-                              <button className="text-[12px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition-all shadow-sm active:scale-95">
+                              <button className="text-[12px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg transition-all shadow-sm active:scale-95">
                                 Chờ khám
                               </button>
                             </Popconfirm>
@@ -539,7 +547,7 @@ export default function BookingAdminPage() {
                               ],
                             }}
                           >
-                            <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all border border-transparent hover:border-gray-200 active:bg-gray-200 shadow-xs">
+                            <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all border border-transparent hover:border-gray-200 active:bg-gray-200 shadow-xs">
                               <MoreVertical className="w-4 h-4" />
                             </button>
                           </Dropdown>
@@ -635,7 +643,7 @@ export default function BookingAdminPage() {
             </div>
             <div className="p-6 space-y-5">
               <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg shrink-0">
                   {detailModalData.patient?.fullName?.charAt(0) ?? "?"}
                 </div>
                 <div>
@@ -647,6 +655,53 @@ export default function BookingAdminPage() {
                     {detailModalData.patient?.patientCode}
                   </p>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                <div>
+                  <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                    Ngày sinh
+                  </p>
+                  <p className="text-sm font-medium text-slate-700">
+                    {detailModalData.patient?.dateOfBirth
+                      ? formatDisplayDate(detailModalData.patient.dateOfBirth)
+                      : "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                    Giới tính
+                  </p>
+                  <p className="text-sm font-medium text-slate-700">
+                    {detailModalData.patient?.gender === "male"
+                      ? "Nam"
+                      : detailModalData.patient?.gender === "female"
+                        ? "Nữ"
+                        : detailModalData.patient?.gender === "other"
+                          ? "Khác"
+                          : "—"}
+                  </p>
+                </div>
+                {detailModalData.patient?.email && (
+                  <div className="col-span-2">
+                    <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                      Email
+                    </p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {detailModalData.patient.email}
+                    </p>
+                  </div>
+                )}
+                {detailModalData.patient?.address && (
+                  <div className="col-span-2">
+                    <p className="text-[11px] text-slate-400 font-semibold mb-0.5 uppercase tracking-wider">
+                      Địa chỉ
+                    </p>
+                    <p className="text-sm font-medium text-slate-700">
+                      {detailModalData.patient.address}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -699,7 +754,7 @@ export default function BookingAdminPage() {
               {detailModalData.symptoms && (
                 <div>
                   <p className="text-xs text-gray-400 font-semibold mb-1 uppercase tracking-wider">
-                    Triệu chứng lâm sàng
+                    Lý do khám
                   </p>
                   <div className="bg-amber-50 border border-amber-100 text-amber-800 text-sm p-3 rounded-xl">
                     {detailModalData.symptoms}

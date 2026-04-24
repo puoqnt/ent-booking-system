@@ -3,7 +3,11 @@ import { appointmentApi } from "../services/appointment.service";
 import { medicineService } from "../services/medicine.service";
 import { medicalRecordApi } from "../services/medical-record.service";
 import { AppointmentResponse } from "../types/appointment";
-import { MedicineResponse, PrescriptionItem } from "../types/medical-record";
+import {
+  MedicineResponse,
+  PrescriptionItem,
+  VitalSigns,
+} from "../types/medical-record";
 import { message } from "antd";
 import dayjs from "dayjs";
 
@@ -13,33 +17,77 @@ export function useMedicalRecord() {
   const [loadingList, setLoadingList] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form states
+  // ── Patient selection ──────────────────────────────────────────────────────
   const [selectedAppointment, setSelectedAppointment] =
     useState<AppointmentResponse | null>(null);
 
+  // ── Form states ────────────────────────────────────────────────────────────
   const [chiefComplaint, setChiefComplaint] = useState("");
   const [medicalHistory, setMedicalHistory] = useState("");
-  const [clinicalExamination, setClinicalExamination] = useState("");
+
+  // TMH chuyên khoa
+  const [examEar, setExamEar] = useState("");
+  const [examNose, setExamNose] = useState("");
+  const [examThroat, setExamThroat] = useState("");
+
+  // Chẩn đoán
   const [diagnosis, setDiagnosis] = useState("");
-  const [treatmentPlan, setTreatmentPlan] = useState(""); // Chỉ định CLS
-  const [notes, setNotes] = useState(""); // Lời dặn
+  const [icd10Code, setIcd10Code] = useState("");
+  const [followUpDate, setFollowUpDate] = useState("");
+
+  // Cận lâm sàng & kết quả
+  const [endoscopyResult, setEndoscopyResult] = useState("");
+  const [labResults, setLabResults] = useState("");
+
+  // Kế hoạch & lời dặn
+  const [treatmentPlan, setTreatmentPlan] = useState("");
+  const [notes, setNotes] = useState("");
+
+  // Sinh hiệu
+  const [vitalSigns, setVitalSigns] = useState<VitalSigns>({});
+
+  // Kê đơn thuốc
   const [prescription, setPrescription] = useState<PrescriptionItem[]>([
     { medicineId: "", quantity: 1, instruction: "" },
   ]);
 
-  // DERIVED STATE: Check if form has any unsaved changes
+  // Pre-fill chiefComplaint từ symptoms khi chọn bệnh nhân
+  useEffect(() => {
+    if (selectedAppointment) {
+      setChiefComplaint(selectedAppointment.symptoms ?? "");
+      // Reset các field khác khi đổi bệnh nhân
+      setMedicalHistory("");
+      setExamEar("");
+      setExamNose("");
+      setExamThroat("");
+      setDiagnosis("");
+      setIcd10Code("");
+      setFollowUpDate("");
+      setEndoscopyResult("");
+      setLabResults("");
+      setTreatmentPlan("");
+      setNotes("");
+      setVitalSigns({});
+      setPrescription([{ medicineId: "", quantity: 1, instruction: "" }]);
+    }
+  }, [selectedAppointment]);
+
+  // DERIVED STATE: form có thay đổi chưa
   const isDirty =
     chiefComplaint.trim() !== "" ||
     medicalHistory.trim() !== "" ||
-    clinicalExamination.trim() !== "" ||
+    examEar.trim() !== "" ||
+    examNose.trim() !== "" ||
+    examThroat.trim() !== "" ||
     diagnosis.trim() !== "" ||
     treatmentPlan.trim() !== "" ||
     notes.trim() !== "" ||
+    Object.values(vitalSigns).some((v) => v !== undefined && v !== "") ||
     prescription.some(
       (item) => item.medicineId || item.instruction || item.quantity > 1,
     );
 
-  // 1. Fetch Waiting List
+  // ── 1. Fetch Waiting List ─────────────────────────────────────────────────
   const fetchWaitingPatients = useCallback(async () => {
     setLoadingList(true);
     try {
@@ -57,7 +105,7 @@ export function useMedicalRecord() {
     }
   }, []);
 
-  // 2. Fetch Medicines
+  // ── 2. Fetch Medicines ────────────────────────────────────────────────────
   const fetchMedicines = useCallback(async () => {
     try {
       const res = await medicineService.getAll();
@@ -72,7 +120,7 @@ export function useMedicalRecord() {
     fetchMedicines();
   }, [fetchWaitingPatients, fetchMedicines]);
 
-  // 3. Prescription Actions
+  // ── 3. Prescription Actions
   const addMedication = () => {
     setPrescription([
       ...prescription,
@@ -94,7 +142,7 @@ export function useMedicalRecord() {
     setPrescription(nextPrescription);
   };
 
-  // 4. Submit Record
+  // ── 4. Submit Record
   const handleSubmit = async () => {
     if (!selectedAppointment) return;
     if (!chiefComplaint.trim()) {
@@ -106,33 +154,35 @@ export function useMedicalRecord() {
 
     setIsSubmitting(true);
     try {
-      // Clean prescription (remove empty rows)
       const cleanPrescription = prescription.filter((item) => item.medicineId);
+      const hasVitalSigns = Object.values(vitalSigns).some(
+        (v) => v !== undefined && v !== "",
+      );
 
       await medicalRecordApi.create({
         appointmentId: selectedAppointment.id,
         patientId: selectedAppointment.patient.id,
         doctorId: selectedAppointment.timeSlot.doctor.id,
         chiefComplaint,
-        medicalHistory,
-        clinicalExamination,
+        medicalHistory: medicalHistory || undefined,
+        examEar: examEar || undefined,
+        examNose: examNose || undefined,
+        examThroat: examThroat || undefined,
         diagnosis,
-        treatmentPlan,
-        notes,
+        icd10Code: icd10Code || undefined,
+        endoscopyResult: endoscopyResult || undefined,
+        labResults: labResults || undefined,
+        treatmentPlan: treatmentPlan || undefined,
+        notes: notes || undefined,
+        followUpDate: followUpDate || undefined,
+        vitalSigns: hasVitalSigns ? vitalSigns : undefined,
         prescriptionItems: cleanPrescription,
       });
 
       message.success("Đã hoàn tất bệnh án và kê đơn!");
 
-      // Reset form & Refresh list
+      // Reset
       setSelectedAppointment(null);
-      setChiefComplaint("");
-      setMedicalHistory("");
-      setClinicalExamination("");
-      setDiagnosis("");
-      setTreatmentPlan("");
-      setNotes("");
-      setPrescription([{ medicineId: "", quantity: 1, instruction: "" }]);
       fetchWaitingPatients();
     } catch (error: unknown) {
       console.error("Save record error:", error);
@@ -150,22 +200,39 @@ export function useMedicalRecord() {
     isSubmitting,
     selectedAppointment,
     setSelectedAppointment,
+    // Form fields
     chiefComplaint,
     setChiefComplaint,
     medicalHistory,
     setMedicalHistory,
-    clinicalExamination,
-    setClinicalExamination,
+    examEar,
+    setExamEar,
+    examNose,
+    setExamNose,
+    examThroat,
+    setExamThroat,
     diagnosis,
     setDiagnosis,
+    icd10Code,
+    setIcd10Code,
+    followUpDate,
+    setFollowUpDate,
+    endoscopyResult,
+    setEndoscopyResult,
+    labResults,
+    setLabResults,
     treatmentPlan,
     setTreatmentPlan,
     notes,
     setNotes,
+    vitalSigns,
+    setVitalSigns,
+    // Prescription
     prescription,
     addMedication,
     removeMedication,
     updateMedication,
+    // Misc
     handleSubmit,
     isDirty,
     refreshWaitingList: fetchWaitingPatients,

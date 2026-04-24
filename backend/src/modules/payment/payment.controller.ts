@@ -40,7 +40,6 @@ export const createPaymentUrl = async (req: Request, res: Response) => {
       ipAddr = "127.0.0.1";
     }
 
-    // Dùng định dạng số thuần túy cho vnp_TxnRef (YYYYMMDDHHmmss)
     const now = dayjs().tz();
     const createDate = now.format("YYYYMMDDHHmmss");
     const txnRef = `${createDate}${Math.floor(Math.random() * 1000)}`;
@@ -51,8 +50,9 @@ export const createPaymentUrl = async (req: Request, res: Response) => {
       userId: req.user?.userId,
     });
 
-    const tmnCode = cleanConfig(process.env.VNP_TMN_CODE);
-    const secretKey = cleanConfig(process.env.VNP_HASH_SECRET);
+    const tmnCode = vnpayConfig.tmnCode;
+    const secretKey = vnpayConfig.secureSecret;
+    const returnUrl = vnpayConfig.returnUrl;
     const amount = Math.floor(Number(validateData.amount));
 
     if (isNaN(amount) || amount <= 0) {
@@ -60,16 +60,12 @@ export const createPaymentUrl = async (req: Request, res: Response) => {
     }
 
     let vnp_Params: any = {
-      vnp_Version: "2.1.0",
-      vnp_Command: "pay",
+      ...vnpayConfig.defaultParams,
       vnp_TmnCode: tmnCode,
-      vnp_Locale: "vn",
-      vnp_CurrCode: "VND",
       vnp_TxnRef: txnRef,
       vnp_OrderInfo: "Thanh toan cho ma GD:" + txnRef,
-      vnp_OrderType: "other",
       vnp_Amount: amount * 100,
-      vnp_ReturnUrl: cleanConfig(process.env.VNP_RETURN_URL),
+      vnp_ReturnUrl: returnUrl,
       vnp_IpAddr: ipAddr,
       vnp_CreateDate: createDate,
     };

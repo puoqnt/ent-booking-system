@@ -6,7 +6,6 @@ import {
   Users,
   Stethoscope,
   CalendarDays,
-  ClipboardList,
   BarChart3,
   UserCog,
   LayoutGrid,
@@ -16,7 +15,7 @@ import {
 export const adminNavItems: AdminNavItem[] = [
   {
     id: "dashboard",
-    title: "Home",
+    title: "Trang chủ",
     icon: LayoutDashboard,
     href: ROUTES.ADMIN,
     description: "Tổng quan hoạt động phòng khám",
@@ -69,7 +68,7 @@ export const adminNavItems: AdminNavItem[] = [
     title: "Tài khoản",
     icon: UserCog,
     href: ROUTES.ADMIN_ACCOUNTS,
-    description: "Quản lý user, phân quyền & khóa/mở",
+    description: "Quản lý tài khoản, phân quyền & khóa/mở",
   },
   // {
   //   id: "emr",
@@ -81,9 +80,9 @@ export const adminNavItems: AdminNavItem[] = [
   // },
   {
     id: "history",
-    title: "Lịch sử",
+    title: "Lịch sử thanh toán",
     icon: BarChart3,
     href: ROUTES.ADMIN_HISTORY,
-    description: "Lịch sử đặt lịch, thanh toán & audit logs",
+    description: "Lịch sử thanh toán",
   },
 ];

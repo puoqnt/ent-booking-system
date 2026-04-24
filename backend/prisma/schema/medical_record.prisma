@@ -10,11 +10,14 @@ model MedicalRecord {
   chiefComplaint String
   medicalHistory String?
 
-  clinicalExamination String?
-  diagnosis           String
-  icd10Code           String? @db.VarChar(10)
+  // Khám TMH chuyên khoa
+  examEar    String? @db.Text // Khám Tai
+  examNose   String? @db.Text // Khám Mũi
+  examThroat String? @db.Text // Khám Họng
 
-  entSymptoms       String?
+  diagnosis String
+  icd10Code String? @db.VarChar(10)
+
   hearingTestResult String?
   endoscopyResult   String?
   labResults        String?
@@ -38,8 +41,6 @@ model MedicalRecord {
   updatedAt DateTime @updatedAt
 
   appointment       Appointment        @relation(fields: [appointmentId], references: [id])
-  // patient          Patient            @relation(fields: [patientId], references: [id]) 
-  // doctor           User               @relation(fields: [doctorId], references: [id]) 
   prescriptionItems PrescriptionItem[]
 
   @@map("medical_records")

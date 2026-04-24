@@ -14,10 +14,10 @@ const SidebarHeader: React.FC<{ isCollapsed: boolean }> = ({ isCollapsed }) => (
         className={`transition-all duration-300 overflow-hidden ${isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto"}`}
       >
         <h1 className="text-white text-base font-bold leading-tight whitespace-nowrap drop-shadow-lg">
-          Phòng Khám TMH
+          Phòng Khám
         </h1>
         <p className="text-cyan-100 text-xs font-medium drop-shadow">
-          Admin Dashboard
+          Tai Mũi Họng
         </p>
       </div>
     </div>

@@ -32,8 +32,6 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
     searchResults,
     selectedPatient,
     setSelectedPatient,
-    showNewForm,
-    setShowNewForm,
     newPatient,
     setNewPatient,
     doctors,
@@ -136,7 +134,6 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
           <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
             <CalendarDays className="w-6 h-6 text-blue-600" /> Tạo Lịch Hẹn
-            Chuyên Sâu
           </h2>
           <button
             onClick={handleClose}
@@ -220,16 +217,10 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
             {/* Action Buttons */}
             <div className="flex gap-3 w-full mt-auto">
               <button
-                onClick={resetForm}
-                className="flex-[0.8] py-3 bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-600 hover:text-gray-900 font-bold rounded-xl transition-colors text-[13px]"
-              >
-                Tạo lịch mới
-              </button>
-              <button
-                onClick={onClose}
+                onClick={handleClose}
                 className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 transform hover:-translate-y-0.5 text-[13px]"
               >
-                Đóng / Hoàn tất
+                Đóng
               </button>
             </div>
           </div>

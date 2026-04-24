@@ -1,61 +1,103 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { appointmentApi } from "@/services/appointment.service";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { paymentApi } from "@/services/payment.service";
-import { auditLogApi } from "@/services/audit-log.service";
-import { AppointmentResponse } from "@/types/appointment";
 import { PaymentHistoryItem } from "@/types/payment";
-import { AuditLogRecord } from "@/types/audit-log";
-
-export type HistoryTab = "payments" | "audit";
+import dayjs from "dayjs";
 
 export function useAdminHistory() {
-  const [activeTab, setActiveTab] = useState<HistoryTab>("payments");
-  const [dateFilter, setDateFilter] = useState("month"); // Mặc định xem trong tháng
-
-
-  const [payments, setPayments] = useState<PaymentHistoryItem[]>([]);
-  const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-
+  const [allPayments, setAllPayments] = useState<PaymentHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Filters
+  const [search, setSearch] = useState("");
+  const [dateFilter, setDateFilter] = useState("all"); // today | week | month | year | all
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      if (activeTab === "payments") {
-        const res = await paymentApi.getAll();
-        setPayments(res.data || []);
-      } else if (activeTab === "audit") {
-        const res = await auditLogApi.getAll({ limit: 100 });
-        setAuditLogs(res.data || []);
-      }
-    } catch (err: unknown) {
-      console.error(`[History Fetch Error - ${activeTab}]:`, err);
-      setError(
-        "Không thể tải dữ liệu liên quan. Vui lòng kiểm tra lại kết nối.",
-      );
+      const res = await paymentApi.getAll();
+      setAllPayments(res.data || []);
+    } catch {
+      setError("Không thể tải dữ liệu thanh toán. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
-  }, [activeTab, dateFilter]);
+  }, []);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  return {
-    activeTab,
-    setActiveTab,
-    dateFilter,
-    setDateFilter,
+  // Reset về page 1 khi filter thay đổi
+  useEffect(() => {
+    setPage(1);
+  }, [search, dateFilter, pageSize]);
 
-    payments,
-    auditLogs,
+  // Filtered + searched list
+  const filteredPayments = useMemo(() => {
+    let list = [...allPayments];
+
+    // Date filter
+    if (dateFilter !== "all") {
+      const now = dayjs();
+      list = list.filter((p) => {
+        const d = dayjs(p.createdAt);
+        if (dateFilter === "today") return d.isSame(now, "day");
+        if (dateFilter === "week") return d.isSame(now, "week");
+        if (dateFilter === "month") return d.isSame(now, "month");
+        if (dateFilter === "year") return d.isSame(now, "year");
+        return true;
+      });
+    }
+
+    // Search: tên bệnh nhân hoặc mã giao dịch
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.appointment?.patient?.fullName?.toLowerCase().includes(q) ||
+          p.vnpTxnRef?.toLowerCase().includes(q),
+      );
+    }
+
+    return list;
+  }, [allPayments, search, dateFilter]);
+
+  // Paginated slice
+  const totalPages = Math.max(1, Math.ceil(filteredPayments.length / pageSize));
+  const paginatedPayments = filteredPayments.slice(
+    (page - 1) * pageSize,
+    page * pageSize,
+  );
+
+  // Tổng doanh thu (theo filter hiện tại)
+  const totalRevenue = filteredPayments
+    .filter((p) => p.status.toLowerCase() === "success")
+    .reduce((acc, p) => acc + p.amount, 0);
+
+  return {
+    payments: paginatedPayments,
+    allPayments: filteredPayments,
+    totalRevenue,
     loading,
     error,
     refresh: fetchData,
+
+    // Filters
+    search, setSearch,
+    dateFilter, setDateFilter,
+
+    // Pagination
+    page, setPage,
+    pageSize, setPageSize,
+    totalPages,
+    totalRecords: filteredPayments.length,
   };
 }
