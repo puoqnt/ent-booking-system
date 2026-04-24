@@ -14,15 +14,7 @@ import {
 import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
 import { useMedicalRecord } from "../../../hooks/useMedicalRecord";
 import { AppointmentResponse } from "../../../types/appointment";
-import {
-  message,
-  Select,
-  InputNumber,
-  Button,
-  Spin,
-  Divider,
-  Modal,
-} from "antd";
+import { Select, InputNumber, Modal } from "antd";
 
 export default function DoctorRecordsPage() {
   const {
