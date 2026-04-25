@@ -10,11 +10,23 @@ import {
   CheckCircle2,
   Clock,
   History,
+  Camera,
+  X,
+  ZoomIn,
 } from "lucide-react";
 import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
 import { useMedicalRecord } from "../../../hooks/useMedicalRecord";
 import { AppointmentResponse } from "../../../types/appointment";
-import { Select, InputNumber, Modal } from "antd";
+import {
+  Select,
+  InputNumber,
+  Modal,
+  Upload,
+  Button,
+  message,
+  Image,
+} from "antd";
+import instance from "@/config/axiosClient";
 
 export default function DoctorRecordsPage() {
   const {
@@ -48,6 +60,10 @@ export default function DoctorRecordsPage() {
     setNotes,
     vitalSigns,
     setVitalSigns,
+    attachments,
+    setAttachments,
+    uploadImages,
+    deleteAttachment,
     prescription,
     addMedication,
     removeMedication,
@@ -58,6 +74,7 @@ export default function DoctorRecordsPage() {
   } = useMedicalRecord();
 
   const [patientSearch, setPatientSearch] = React.useState("");
+  const [isUploading, setIsUploading] = React.useState(false);
 
   // Filtered appointments for waiting list
   const filteredAppointments = appointments.filter(
@@ -466,6 +483,97 @@ export default function DoctorRecordsPage() {
                       />
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* TẢI ẢNH BỆNH ÁN */}
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
+                <div className="p-4 border-b border-gray-100 bg-violet-50/50">
+                  <h2 className="text-sm font-bold text-violet-700 uppercase tracking-wider flex items-center gap-2">
+                    <Camera className="w-4 h-4" /> Ảnh đính kèm / Kết quả nội
+                    soi
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <div className="flex flex-wrap gap-4">
+                    {/* Nút chọn ảnh */}
+                    <Upload
+                      multiple
+                      showUploadList={false}
+                      customRequest={async ({ file, onSuccess, onError }) => {
+                        setIsUploading(true);
+                        try {
+                          await uploadImages([file as File]);
+                          onSuccess?.("ok");
+                        } catch (error) {
+                          onError?.(error as Error);
+                        } finally {
+                          setIsUploading(false);
+                        }
+                      }}
+                    >
+                      <div className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl hover:border-violet-500 hover:bg-violet-50 transition-all cursor-pointer group bg-gray-50/50">
+                        {isUploading ? (
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-violet-600" />
+                        ) : (
+                          <>
+                            <Plus className="w-6 h-6 text-gray-400 group-hover:text-violet-500 mb-1 transition-colors" />
+                            <div className="text-[10px] font-bold text-gray-500 group-hover:text-violet-600 uppercase tracking-tight transition-colors">
+                              TẢI ẢNH
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </Upload>
+
+                    {/* Hiển thị danh sách ảnh đã chọn */}
+                    <Image.PreviewGroup>
+                      {attachments.map((url, index) => (
+                        <div
+                          key={index}
+                          className="group relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 shadow-sm"
+                        >
+                          {/* preview */}
+                          <Image
+                            src={url}
+                            alt="clinical"
+                            width="100%"
+                            height="100%"
+                            className="object-cover"
+                            preview={{
+                              mask: (
+                                <div className="flex flex-col items-center gap-1">
+                                  <ZoomIn className="w-5 h-5" />
+                                  <span className="text-[10px] font-bold">
+                                    XEM CHI TIẾT
+                                  </span>
+                                </div>
+                              ),
+                            }}
+                          />
+
+                          {/* Nút X xóa ảnh */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteAttachment(url);
+                            }}
+                            className="absolute top-1 right-1 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </Image.PreviewGroup>
+                  </div>
+
+                  {attachments.length === 0 && !isUploading && (
+                    <p className="text-xs text-gray-400 italic">
+                      * Nhấn vào ô trên để chọn và tải lên ảnh kết quả nội soi
+                      (nếu có)
+                    </p>
+                  )}
                 </div>
               </div>
 

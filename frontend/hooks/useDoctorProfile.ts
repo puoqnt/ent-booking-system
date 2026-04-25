@@ -8,15 +8,17 @@ import { toast } from "react-hot-toast";
 export function useDoctorProfile() {
   const { user } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState<Doctor | null>(null);
-  type DoctorEditData = Partial<Doctor & { 
-    newPassword?: string; 
-    currentPassword?: string;
-    qualificationString?: string;
-  }>;
+  type DoctorEditData = Partial<
+    Doctor & {
+      newPassword?: string;
+      currentPassword?: string;
+      qualificationString?: string;
+    }
+  >;
 
   const [editData, setEditData] = useState<DoctorEditData>({});
   const [isEditing, setIsEditing] = useState(false);
@@ -26,10 +28,12 @@ export function useDoctorProfile() {
       setLoading(true);
       const data = await doctorApi.getMyProfile();
       setProfile(data);
-      
+
       setEditData({
         ...data,
-        practiceStartDate: data.practiceStartDate ? data.practiceStartDate.split("T")[0] : "",
+        practiceStartDate: data.practiceStartDate
+          ? data.practiceStartDate.split("T")[0]
+          : "",
         qualificationString: data.qualification?.join(", ") || "",
       });
     } catch (error) {
@@ -44,7 +48,10 @@ export function useDoctorProfile() {
     fetchProfile();
   }, [user?.doctorId]);
 
-  const updateField = <K extends keyof DoctorEditData>(field: K, value: DoctorEditData[K]) => {
+  const updateField = <K extends keyof DoctorEditData>(
+    field: K,
+    value: DoctorEditData[K],
+  ) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -69,26 +76,33 @@ export function useDoctorProfile() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const { 
-        newPassword, 
-        currentPassword, 
-        qualificationString, 
+      const {
+        newPassword,
+        currentPassword,
+        qualificationString,
         experienceYears,
-        ...cleanData 
+        ...cleanData
       } = editData;
 
       const qualification = qualificationString
-        ? qualificationString.split(",").map(s => s.trim()).filter(s => s !== "")
+        ? qualificationString
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => s !== "")
         : [];
 
       const payload = {
         ...cleanData,
         qualification,
-        practiceStartDate: cleanData.practiceStartDate ? new Date(cleanData.practiceStartDate).toISOString() : null,
+        practiceStartDate: cleanData.practiceStartDate
+          ? new Date(cleanData.practiceStartDate).toISOString()
+          : null,
       };
 
-      const updated = await doctorApi.updateMyProfile(payload as Partial<Doctor>);
-      
+      const updated = await doctorApi.updateMyProfile(
+        payload as Partial<Doctor>,
+      );
+
       if (newPassword && currentPassword) {
         await userApi.changePassword(currentPassword, newPassword);
         toast.success("Cập nhật thông tin và mật khẩu thành công!");
@@ -103,7 +117,9 @@ export function useDoctorProfile() {
       setProfile(updated);
       setEditData({
         ...updated,
-        practiceStartDate: updated.practiceStartDate ? updated.practiceStartDate.split("T")[0] : "",
+        practiceStartDate: updated.practiceStartDate
+          ? updated.practiceStartDate.split("T")[0]
+          : "",
         qualificationString: updated.qualification?.join(", ") || "",
       });
       setIsEditing(false);
@@ -119,7 +135,9 @@ export function useDoctorProfile() {
     if (profile) {
       setEditData({
         ...profile,
-        practiceStartDate: profile.practiceStartDate ? profile.practiceStartDate.split("T")[0] : "",
+        practiceStartDate: profile.practiceStartDate
+          ? profile.practiceStartDate.split("T")[0]
+          : "",
         qualificationString: profile.qualification?.join(", ") || "",
       });
     }

@@ -41,11 +41,9 @@ export const AppointmentStatus = {
   pending: 'pending',
   confirmed: 'confirmed',
   waiting: 'waiting',
-  in_progress: 'in_progress',
   examined: 'examined',
   completed: 'completed',
-  cancelled: 'cancelled',
-  no_show: 'no_show'
+  cancelled: 'cancelled'
 } as const
 
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]

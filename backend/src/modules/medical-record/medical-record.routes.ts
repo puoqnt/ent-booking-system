@@ -49,6 +49,14 @@ router.post(
   validateData(createMedicalRecordDto),
   medicalRecordController.create,
 );
+
+// Route cho bác sĩ lấy bệnh án của mình
+router.get(
+  "/doctor",
+  authGuard,
+  medicalRecordController.getForDoctor,
+);
+
 router.get("/", authGuard, AdminGuard, medicalRecordController.getAll);
 
 /**

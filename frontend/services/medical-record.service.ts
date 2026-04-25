@@ -1,5 +1,9 @@
 import instance from "@/config/axiosClient";
-import { CreateMedicalRecordPayload } from "../types/medical-record";
+import {
+  CreateMedicalRecordPayload,
+  MedicalRecordFilter,
+  MedicalRecordResponse,
+} from "../types/medical-record";
 
 export const medicalRecordApi = {
   /**
@@ -13,8 +17,18 @@ export const medicalRecordApi = {
   /**
    * Lấy lịch sử bệnh án của một bệnh nhân
    */
-  getByPatientId: async (patientId: string) => {
+  getByPatientId: async (patientId: string): Promise<MedicalRecordResponse[]> => {
     const res = await instance.get(`/medical-records/patient/${patientId}`);
+    return res.data;
+  },
+
+  /**
+   * Lấy danh sách bệnh án do bác sĩ phụ trách
+   */
+  getForDoctor: async (
+    params?: MedicalRecordFilter,
+  ): Promise<MedicalRecordResponse[]> => {
+    const res = await instance.get("/medical-records/doctor", { params });
     return res.data;
   },
 };

@@ -1,6 +1,9 @@
 import { prisma } from "../../config/config.database";
 import { AppError } from "../../common/middlewares/error.middleware";
-import { CreateMedicalRecordDto, FilterMedicalRecordDto } from "./medical-record.dto";
+import {
+  CreateMedicalRecordDto,
+  FilterMedicalRecordDto,
+} from "./medical-record.dto";
 
 // Tự động sinh mã recordCode: BA-YYMMDD-XXXX
 const generateRecordCode = (): string => {
@@ -21,7 +24,8 @@ export const medicalRecordService = {
       include: { medicalRecord: true },
     });
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
-    if (appointment.medicalRecord) throw new AppError("Lịch hẹn này đã có bệnh án", 409);
+    if (appointment.medicalRecord)
+      throw new AppError("Lịch hẹn này đã có bệnh án", 409);
     if (appointment.status !== "waiting") {
       throw new AppError("Chỉ tạo bệnh án cho ca khám đang chờ (WAITING)", 400);
     }
@@ -31,7 +35,9 @@ export const medicalRecordService = {
     let isUnique = false;
     while (!isUnique) {
       recordCode = generateRecordCode();
-      const existing = await prisma.medicalRecord.findUnique({ where: { recordCode } });
+      const existing = await prisma.medicalRecord.findUnique({
+        where: { recordCode },
+      });
       if (!existing) isUnique = true;
     }
 
@@ -45,15 +51,16 @@ export const medicalRecordService = {
           recordCode,
           createdBy: createdByUserId,
           followUpDate: followUpDate ? new Date(followUpDate) : null,
-          attachments: [],
+          attachments: data.attachments || [],
           // Nếu có prescriptionItems, tạo luôn
-          ...(prescriptionItems && prescriptionItems.length > 0 && {
-            prescriptionItems: {
-              createMany: {
-                data: prescriptionItems,
+          ...(prescriptionItems &&
+            prescriptionItems.length > 0 && {
+              prescriptionItems: {
+                createMany: {
+                  data: prescriptionItems,
+                },
               },
-            },
-          }),
+            }),
         },
         include: {
           appointment: {
@@ -98,36 +105,67 @@ export const medicalRecordService = {
     return result;
   },
 
-  // [Admin] Danh sách bệnh án (filter: isDispensed, date)
+  // [Admin/Doctor] Danh sách bệnh án (filter: isDispensed, date, patientId, doctorId)
   findAll: async (query: FilterMedicalRecordDto) => {
-    const where: any = {};
-    if (query.isDispensed !== undefined) where.isDispensed = query.isDispensed;
-    if (query.patientId) {
-      where.appointment = { patientId: query.patientId };
-    }
-    if (query.date) {
-      const start = new Date(query.date);
-      const end = new Date(query.date);
-      end.setDate(end.getDate() + 1);
-      where.createdAt = { gte: start, lt: end };
-    }
+    try {
+      const where: any = {};
+      
+      if (query.isDispensed !== undefined) {
+        where.isDispensed = query.isDispensed;
+      }
+      
+      // Sử dụng trực tiếp trường patientId và doctorId của MedicalRecord (hiệu năng cao hơn)
+      if (query.patientId) {
+        where.patientId = query.patientId;
+      }
+      
+      if (query.doctorId) {
+        where.doctorId = query.doctorId;
+      }
 
-    return await prisma.medicalRecord.findMany({
-      where,
-      include: {
-        appointment: {
-          include: {
-            patient: { select: { id: true, fullName: true, phone: true, patientCode: true } },
-            timeSlot: {
-              include: {
-                doctor: { select: { id: true, fullName: true, title: true } },
+      if (query.date) {
+        const start = new Date(query.date);
+        const end = new Date(query.date);
+        end.setDate(end.getDate() + 1);
+        where.createdAt = { gte: start, lt: end };
+      }
+
+      console.log("[DEBUG-DB] MedicalRecord.findMany where:", JSON.stringify(where, null, 2));
+
+      const records = await prisma.medicalRecord.findMany({
+        where,
+        include: {
+          appointment: {
+            include: {
+              patient: {
+                select: {
+                  id: true,
+                  fullName: true,
+                  phone: true,
+                  patientCode: true,
+                  gender: true,
+                  address: true,
+                },
+              },
+              timeSlot: {
+                include: {
+                  doctor: { select: { id: true, fullName: true, title: true } },
+                },
               },
             },
           },
+          prescriptionItems: {
+            include: { medicine: true },
+          },
         },
-      },
-      orderBy: { createdAt: "desc" },
-    });
+        orderBy: { createdAt: "desc" },
+      });
+
+      return records;
+    } catch (error: any) {
+      console.error("[ERROR-DB] MedicalRecord.findAll failed:", error);
+      throw new AppError("Lỗi truy vấn dữ liệu bệnh án: " + error.message, 500);
+    }
   },
 
   // [Admin] Tra cứu bệnh án theo mã recordCode (dùng ở quầy thuốc)
@@ -150,7 +188,8 @@ export const medicalRecordService = {
         },
       },
     });
-    if (!record) throw new AppError("Không tìm thấy bệnh án với mã: " + recordCode, 404);
+    if (!record)
+      throw new AppError("Không tìm thấy bệnh án với mã: " + recordCode, 404);
     return record;
   },
 
@@ -179,7 +218,8 @@ export const medicalRecordService = {
   dispense: async (id: string, dispensedByUserId: string) => {
     const record = await prisma.medicalRecord.findUnique({ where: { id } });
     if (!record) throw new AppError("Không tìm thấy bệnh án", 404);
-    if (record.isDispensed) throw new AppError("Bệnh án này đã được cấp thuốc trước đó", 409);
+    if (record.isDispensed)
+      throw new AppError("Bệnh án này đã được cấp thuốc trước đó", 409);
 
     return await prisma.medicalRecord.update({
       where: { id },

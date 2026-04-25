@@ -1,50 +1,61 @@
 import z from "zod";
 
-const vitalSignsSchema = z.object({
-  pulse:         z.number().optional(), // Mạch (nhịp/phút)
-  temp:          z.number().optional(), // Nhiệt độ (°C)
-  bloodPressure: z.string().optional(), // Huyết áp VD: "120/80"
-  weight:        z.number().optional(), // Cân nặng (kg)
-}).optional();
+const vitalSignsSchema = z
+  .object({
+    pulse: z.number().optional(), // Mạch (nhịp/phút)
+    temp: z.number().optional(), // Nhiệt độ (°C)
+    bloodPressure: z.string().optional(), // Huyết áp VD: "120/80"
+    weight: z.number().optional(), // Cân nặng (kg)
+  })
+  .optional();
 
 export const createMedicalRecordDto = z.object({
   appointmentId: z.string().uuid(),
-  patientId:     z.string().uuid(),
-  doctorId:      z.string().uuid(),
+  patientId: z.string().uuid(),
+  doctorId: z.string().uuid(),
 
   chiefComplaint: z.string().min(1, "Lý do khám không được để trống"),
   medicalHistory: z.string().optional(),
 
   // Khám TMH chuyên khoa
-  examEar:    z.string().optional(),
-  examNose:   z.string().optional(),
+  examEar: z.string().optional(),
+  examNose: z.string().optional(),
   examThroat: z.string().optional(),
 
   diagnosis: z.string().min(1, "Chẩn đoán không được để trống"),
   icd10Code: z.string().optional(),
 
   endoscopyResult: z.string().optional(),
-  labResults:      z.string().optional(),
+  labResults: z.string().optional(),
 
   treatmentPlan: z.string().optional(),
-  notes:         z.string().optional(),
-  followUpDate:  z.string().optional(), // ISO date
+  notes: z.string().optional(),
+  followUpDate: z.string().optional(), // ISO date
 
   vitalSigns: vitalSignsSchema,
 
-  prescriptionItems: z.array(z.object({
-    medicineId:  z.string().uuid(),
-    quantity:    z.number().int().positive(),
-    instruction: z.string().optional(),
-  })).optional(),
+  prescriptionItems: z
+    .array(
+      z.object({
+        medicineId: z.string().uuid(),
+        quantity: z.number().int().positive(),
+        instruction: z.string().optional(),
+      }),
+    )
+    .optional(),
+  attachments: z.array(z.string()).optional(),
 });
 
 export const filterMedicalRecordDto = z.object({
-  isDispensed: z.enum(["true", "false"]).optional().transform((val) =>
-    val === "true" ? true : val === "false" ? false : undefined
-  ),
-  date:      z.string().optional(),
+  isDispensed: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((val) =>
+      val === "true" ? true : val === "false" ? false : undefined,
+    ),
+  date: z.string().optional(),
   patientId: z.string().uuid().optional(),
+  doctorId: z.string().uuid().optional(),
 });
 
 export type CreateMedicalRecordDto = z.infer<typeof createMedicalRecordDto>;

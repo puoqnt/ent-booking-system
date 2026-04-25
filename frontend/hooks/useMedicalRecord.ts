@@ -10,6 +10,7 @@ import {
 } from "../types/medical-record";
 import { message } from "antd";
 import dayjs from "dayjs";
+import instance from "@/config/axiosClient";
 
 export function useMedicalRecord() {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
@@ -50,6 +51,7 @@ export function useMedicalRecord() {
   const [prescription, setPrescription] = useState<PrescriptionItem[]>([
     { medicineId: "", quantity: 1, instruction: "" },
   ]);
+  const [attachments, setAttachments] = useState<string[]>([]);
 
   // Pre-fill chiefComplaint từ symptoms khi chọn bệnh nhân
   useEffect(() => {
@@ -69,6 +71,7 @@ export function useMedicalRecord() {
       setNotes("");
       setVitalSigns({});
       setPrescription([{ medicineId: "", quantity: 1, instruction: "" }]);
+      setAttachments([]);
     }
   }, [selectedAppointment]);
 
@@ -142,7 +145,33 @@ export function useMedicalRecord() {
     setPrescription(nextPrescription);
   };
 
-  // ── 4. Submit Record
+  // ── 4. Image Actions (Base64)
+  const uploadImages = async (files: File[]) => {
+    try {
+      const base64Promises = files.map((file) => {
+        return new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target?.result as string);
+          reader.onerror = (e) => reject(e);
+          reader.readAsDataURL(file);
+        });
+      });
+
+      const base64Strings = await Promise.all(base64Promises);
+      setAttachments((prev) => [...prev, ...base64Strings]);
+      message.success(`Đã thêm ${base64Strings.length} ảnh`);
+    } catch (error) {
+      console.error("Base64 conversion error:", error);
+      message.error("Lỗi khi xử lý ảnh");
+    }
+  };
+
+  const deleteAttachment = (url: string) => {
+    setAttachments((prev) => prev.filter((u) => u !== url));
+    message.success("Đã gỡ ảnh");
+  };
+
+  // ── 5. Submit Record
   const handleSubmit = async () => {
     if (!selectedAppointment) return;
     if (!chiefComplaint.trim()) {
@@ -177,12 +206,14 @@ export function useMedicalRecord() {
         followUpDate: followUpDate || undefined,
         vitalSigns: hasVitalSigns ? vitalSigns : undefined,
         prescriptionItems: cleanPrescription,
+        attachments: attachments,
       });
 
       message.success("Đã hoàn tất bệnh án và kê đơn!");
 
       // Reset
       setSelectedAppointment(null);
+      setAttachments([]);
       fetchWaitingPatients();
     } catch (error: unknown) {
       console.error("Save record error:", error);
@@ -232,6 +263,11 @@ export function useMedicalRecord() {
     addMedication,
     removeMedication,
     updateMedication,
+    // Attachments
+    attachments,
+    setAttachments,
+    uploadImages,
+    deleteAttachment,
     // Misc
     handleSubmit,
     isDirty,

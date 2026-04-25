@@ -40,6 +40,12 @@ export const errorHandler = (
         message: "Không tìm thấy bản ghi yêu cầu",
       });
     }
+    // Lỗi sai định dạng dữ liệu (VD: truyền string không phải UUID vào trường UUID)
+    if (prismaErr.code === "P2023") {
+      return res.status(400).json({
+        message: "Định dạng dữ liệu không hợp lệ (Inconsistent column data)",
+      });
+    }
   }
 
   // 3. Validation / JSON parse errors
