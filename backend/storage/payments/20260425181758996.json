@@ -1,0 +1,16 @@
+{
+  "appointmentData": {
+    "timeSlotId": "virtual:984b3a5d-5219-4ae3-851c-76861aeea8c9:2026-05-18:08:00",
+    "symptoms": "Dau tai",
+    "bookForSelf": true,
+    "patientInfo": {
+      "fullName": "Nguyen Van A",
+      "phone": "0987654321",
+      "dateOfBirth": "1990-01-01",
+      "gender": "male",
+      "address": "Hanoi"
+    }
+  },
+  "amount": 50000,
+  "userId": "a2d3e7e8-625a-425c-97a4-930ed6c8bac2"
+}

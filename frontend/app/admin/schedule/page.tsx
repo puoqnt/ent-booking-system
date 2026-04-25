@@ -12,7 +12,9 @@ import { ManualModePanel } from "@/components/admins/schedule/ManualModePanel";
 import { WeekCalendar } from "@/components/admins/schedule/WeekCalendar";
 import { toLocalDateString, todayVN } from "@/lib/datetime";
 import { TimeSlotView } from "@/components/admins/schedule/TimeSlotView";
+import { AppointmentSchedule } from "@/components/admins/schedule/AppointmentSchedule";
 import { RecurringScheduleModal } from "@/components/admins/schedule/RecurringScheduleModal";
+import { WorkDayExceptionModal } from "@/components/admins/schedule/WorkDayExceptionModal";
 
 function getWeekStart(date: Date) {
   const d = new Date(date);
@@ -34,6 +36,7 @@ export default function SchedulePage() {
   // Modes
   const [mode, setMode] = useState<"view" | "manual">("view");
   const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
+  const [isExceptionModalOpen, setIsExceptionModalOpen] = useState(false);
 
   // View mode
   const [selectedDate, setSelectedDate] = useState<string>(
@@ -215,13 +218,15 @@ export default function SchedulePage() {
 
   const slotCountByDate: Record<string, number> = {};
   slots.forEach((s) => {
-    const key = s.slotDate.split("T")[0];
+    const d = typeof s.slotDate === "string" ? new Date(s.slotDate) : s.slotDate;
+    const key = toLocalDateString(d);
     slotCountByDate[key] = (slotCountByDate[key] ?? 0) + 1;
   });
 
-  const currentDaySlots = slots.filter((s) =>
-    s.slotDate.startsWith(selectedDate),
-  );
+  const currentDaySlots = slots.filter((s) => {
+    const d = typeof s.slotDate === "string" ? new Date(s.slotDate) : s.slotDate;
+    return toLocalDateString(d) === selectedDate;
+  });
   const morningSlots = currentDaySlots.filter((s) => s.session === "morning");
   const afternoonSlots = currentDaySlots.filter(
     (s) => s.session === "afternoon",
@@ -250,6 +255,7 @@ export default function SchedulePage() {
         onModeChange={handleModeChange}
         onGenerate3Weeks={handleGenerate3Weeks}
         onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
+        onOpenExceptionModal={() => setIsExceptionModalOpen(true)}
         onGoToToday={handleGoToToday}
         onRefresh={loadSlots}
         generating={generating}
@@ -293,9 +299,20 @@ export default function SchedulePage() {
         )}
       </div>
 
+      <AppointmentSchedule
+        onGoToToday={handleGoToToday}
+      />
+
       <RecurringScheduleModal
         isOpen={isRecurringModalOpen}
         onClose={() => setIsRecurringModalOpen(false)}
+        doctorId={selectedDoctorId}
+        doctorName={doctors.find((d) => d.id === selectedDoctorId)?.fullName}
+      />
+
+      <WorkDayExceptionModal
+        isOpen={isExceptionModalOpen}
+        onClose={() => setIsExceptionModalOpen(false)}
         doctorId={selectedDoctorId}
         doctorName={doctors.find((d) => d.id === selectedDoctorId)?.fullName}
       />

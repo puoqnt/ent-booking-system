@@ -6,6 +6,7 @@ import { validateData } from "../../common/middlewares/validate.middleware";
 import {
   createRecurringScheduleDto,
   updateRecurringScheduleDto,
+  syncRecurringScheduleDto,
   createExceptionDto,
 } from "./schedule.dto";
 
@@ -44,6 +45,7 @@ const router = Router();
  */
 router.get("/recurring", authGuard, AdminGuard, scheduleController.getRecurring);
 router.post("/recurring", authGuard, AdminGuard, validateData(createRecurringScheduleDto), scheduleController.createRecurring);
+router.post("/recurring/sync", authGuard, AdminGuard, validateData(syncRecurringScheduleDto), scheduleController.syncRecurring);
 
 /**
  * @swagger

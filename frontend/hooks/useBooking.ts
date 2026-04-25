@@ -112,10 +112,13 @@ export function useBooking() {
       }
     }
 
-    return Array.from(map.values()).sort(
-      (a, b) =>
-        new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
-    );
+    return Array.from(map.values()).sort((a, b) => {
+      const da = new Date(a.startTime);
+      const db = new Date(b.startTime);
+      const ta = da.getUTCHours() * 60 + da.getUTCMinutes();
+      const tb = db.getUTCHours() * 60 + db.getUTCMinutes();
+      return ta - tb;
+    });
   }, [store.slots, store.selectedSession]);
 
   const needsPatientInfo = !user || !store.bookForSelf;

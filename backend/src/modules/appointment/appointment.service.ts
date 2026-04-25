@@ -7,6 +7,12 @@ import {
   CancelAppointmentDto,
 } from "./appointment.dto";
 import { auditLogService } from "../audit-log/audit-log.service";
+import {
+  VIRTUAL_PREFIX,
+  SESSION_HOURS,
+  SLOT_DURATION_MINUTES,
+} from "../timeslot/timeslot.service";
+import { isSameDateVN } from "../../common/utils/datetime.util";
 
 const generateAppointmentCode = (): string => {
   const now = new Date();
@@ -25,7 +31,7 @@ const generatePatientCode = async (
   let code = "";
   let isUnique = false;
   const pm = (tx as any).patient;
-  
+
   while (!isUnique) {
     const rand = String(Math.floor(Math.random() * 9000) + 1000);
     code = `BN${yyyy}${rand}`;
@@ -40,32 +46,13 @@ const normalizeFullName = (name: string): string =>
 
 //
 export const appointmentService = {
-  create: async (data: CreateAppointmentDto, userId?: string, externalTx?: any) => {
-    const slot = await (externalTx || prisma).timeSlot.findUnique({
-      where: { id: data.timeSlotId },
-    });
-
-    if (!slot) {
-      throw new AppError("Không tìm thấy ca khám", 404);
-    }
-    if (slot.status !== "available") {
-      throw new AppError(
-        "Ca khám không còn nhận đặt lịch (đã đầy hoặc bị khóa)",
-        400,
-      );
-    }
-    if (slot.bookedCount >= slot.maxPatients) {
-      throw new AppError("Ca khám đã hết chỗ", 400);
-    }
-
-    // Không cho đặt ngày đã qua
+  create: async (
+    data: CreateAppointmentDto,
+    userId?: string,
+    externalTx?: any,
+  ) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const slotDate = new Date(slot.slotDate);
-    slotDate.setHours(0, 0, 0, 0);
-    if (slotDate < today) {
-      throw new AppError("Không thể đặt lịch cho ngày đã qua", 400);
-    }
 
     // Phân loại người đặt
     const isBookingForSelf = !!userId && data.bookForSelf === true;
@@ -79,6 +66,112 @@ export const appointmentService = {
     }
 
     const execute = async (tx: any) => {
+      let finalSlotId = data.timeSlotId;
+
+      // XỬ LÝ VIRTUAL SLOT: Nếu ID bắt đầu bằng virtual:, tạo TimeSlot thật
+      if (finalSlotId.startsWith(VIRTUAL_PREFIX)) {
+        const parts = finalSlotId.split(":");
+        if (parts.length < 5)
+          throw new AppError("ID ca khám ảo không hợp lệ", 400);
+
+        const doctorId = parts[1];
+        const dateStr = parts[2];
+        const hours = Number(parts[3]);
+        const minutes = Number(parts[4]);
+
+        const slotDate = new Date(dateStr);
+        const startTime = new Date(
+          Date.UTC(
+            slotDate.getFullYear(),
+            slotDate.getMonth(),
+            slotDate.getDate(),
+            hours,
+            minutes,
+            0,
+            0,
+          ),
+        );
+        const endTime = new Date(startTime);
+        endTime.setUTCMinutes(
+          startTime.getUTCMinutes() + SLOT_DURATION_MINUTES,
+        );
+
+        // Kiểm tra tính hợp lệ của Virtual Slot so với lịch định kỳ/ngoại lệ
+        const dayOfWeek = slotDate.getDay();
+        const recurring = await (tx as any).doctorRecurringSchedule.findFirst({
+          where: { doctorId, dayOfWeek, isActive: true },
+        });
+        const exception = await (tx as any).doctorWorkDayException.findFirst({
+          where: { doctorId, exceptionDate: slotDate },
+        });
+
+        // Nếu có exception nghỉ cả ngày hoặc nghỉ buổi đó thì không cho đặt
+        if (exception && !exception.isAvailable) {
+          throw new AppError(
+            "Bác sĩ không có lịch khám vào thời gian này (Nghỉ)",
+            400,
+          );
+        }
+        // Nếu không có lịch định kỳ và không có ngoại lệ làm thêm thì không cho đặt
+        if (!recurring && (!exception || !exception.isAvailable)) {
+          throw new AppError(
+            "Bác sĩ không có lịch khám vào thời gian này",
+            400,
+          );
+        }
+
+        // Tạo TimeSlot thật (dùng create để fail nếu đã có người khác tạo trước bằng ID vật lý)
+        // Lưu ý: createMany skipDuplicates có thể dùng nếu muốn an toàn hơn, nhưng ở đây ta dùng updateOrCreate hoặc check trước.
+        const existingSlot = await (tx as any).timeSlot.findFirst({
+          where: { doctorId, slotDate, startTime },
+        });
+
+        if (existingSlot) {
+          finalSlotId = existingSlot.id;
+        } else {
+          // Xác định session từ giờ
+          let session: "morning" | "afternoon" | "evening" = "morning";
+          if (hours >= 18) session = "evening";
+          else if (hours >= (SESSION_HOURS as any).afternoon?.start || hours >= 13) session = "afternoon";
+
+          const newSlot = await (tx as any).timeSlot.create({
+            data: {
+              doctorId,
+              slotDate,
+              session,
+              startTime,
+              endTime,
+              status: "available",
+              maxPatients: 1,
+            },
+          });
+          finalSlotId = newSlot.id;
+        }
+      }
+
+      const slot = await (tx as any).timeSlot.findUnique({
+        where: { id: finalSlotId },
+      });
+
+      if (!slot) {
+        throw new AppError("Không tìm thấy ca khám", 404);
+      }
+      if (slot.status !== "available") {
+        throw new AppError(
+          "Ca khám không còn nhận đặt lịch (đã đầy hoặc bị khóa)",
+          400,
+        );
+      }
+      if (slot.bookedCount >= slot.maxPatients) {
+        throw new AppError("Ca khám đã hết chỗ", 400);
+      }
+
+      const slotDateObj = new Date(slot.slotDate);
+      slotDateObj.setHours(0, 0, 0, 0);
+      if (slotDateObj < today) {
+        throw new AppError("Không thể đặt lịch cho ngày đã qua", 400);
+      }
+
       let finalPatientId: string;
 
       if (isBookingForSelf) {
@@ -103,19 +196,22 @@ export const appointmentService = {
               gender: info.gender || existingPatient.gender,
               email: info.email || existingPatient.email,
               address: info.address || existingPatient.address,
-              dateOfBirth: info.dateOfBirth ? new Date(info.dateOfBirth) : existingPatient.dateOfBirth
-            }
+              dateOfBirth: info.dateOfBirth
+                ? new Date(info.dateOfBirth)
+                : existingPatient.dateOfBirth,
+            },
           });
         }
-        
+
         finalPatientId = existingPatient.id;
       } else {
         if (data.patientId) {
           const exist = await (tx as any).patient.findUnique({
             where: { id: data.patientId },
           });
-          if (!exist) throw new AppError("Không tìm thấy hồ sơ bệnh nhân gốc", 404);
-          
+          if (!exist)
+            throw new AppError("Không tìm thấy hồ sơ bệnh nhân gốc", 404);
+
           if (data.patientInfo) {
             const info = data.patientInfo;
             await (tx as any).patient.update({
@@ -126,7 +222,7 @@ export const appointmentService = {
                 gender: info.gender || exist.gender,
                 email: info.email || exist.email,
                 address: info.address || exist.address,
-              }
+              },
             });
           }
           finalPatientId = data.patientId;
@@ -147,29 +243,29 @@ export const appointmentService = {
               new Date(p.dateOfBirth).toDateString() === incomingDOB,
           );
 
-        if (matchedPatient) {
-          // Tìm thấy → dùng patientId cũ
-          finalPatientId = matchedPatient.id;
-        } else {
-          // GIA CỐ: Kiểm tra lại một lần nữa bằng findFirst để tránh Race Condition
-          const doubleCheck = await (tx as any).patient.findFirst({
-             where: {
+          if (matchedPatient) {
+            // Tìm thấy → dùng patientId cũ
+            finalPatientId = matchedPatient.id;
+          } else {
+            // GIA CỐ: Kiểm tra lại một lần nữa bằng findFirst để tránh Race Condition
+            const doubleCheck = await (tx as any).patient.findFirst({
+              where: {
                 fullName: patientInfo.fullName,
                 phone: patientInfo.phone,
-                dateOfBirth: new Date(patientInfo.dateOfBirth)
-             }
-          });
+                dateOfBirth: new Date(patientInfo.dateOfBirth),
+              },
+            });
 
-          if (doubleCheck) {
-             finalPatientId = doubleCheck.id;
-          } else {
-            // Không tìm thấy thực sự → tạo Patient mới
-            const patientCode = await generatePatientCode(
-              patientInfo.phone,
-              tx as any,
-            );
+            if (doubleCheck) {
+              finalPatientId = doubleCheck.id;
+            } else {
+              // Không tìm thấy thực sự → tạo Patient mới
+              const patientCode = await generatePatientCode(
+                patientInfo.phone,
+                tx as any,
+              );
 
-            try {
+              try {
                 const newPatient = await (tx as any).patient.create({
                   data: {
                     patientCode,
@@ -182,21 +278,24 @@ export const appointmentService = {
                   },
                 });
                 finalPatientId = newPatient.id;
-            } catch (error: any) {
+              } catch (error: any) {
                 // Nếu vẫn lỗi P2002 (Unique), thử lấy lại lần cuối
-                if (error.code === 'P2002') {
-                    const lastTry = await (tx as any).patient.findFirst({
-                        where: { phone: patientInfo.phone, fullName: patientInfo.fullName }
-                    });
-                    if (!lastTry) throw error;
-                    finalPatientId = lastTry.id;
+                if (error.code === "P2002") {
+                  const lastTry = await (tx as any).patient.findFirst({
+                    where: {
+                      phone: patientInfo.phone,
+                      fullName: patientInfo.fullName,
+                    },
+                  });
+                  if (!lastTry) throw error;
+                  finalPatientId = lastTry.id;
                 } else {
-                    throw error;
+                  throw error;
                 }
+              }
             }
           }
         }
-      }
       }
 
       //  Tạo Appointment
@@ -213,7 +312,7 @@ export const appointmentService = {
       const appointment = await (tx as any).appointment.create({
         data: {
           patientId: finalPatientId,
-          timeSlotId: data.timeSlotId,
+          timeSlotId: finalSlotId,
           symptoms: data.symptoms ?? null,
           appointmentCode,
           status: "pending",
@@ -268,7 +367,7 @@ export const appointmentService = {
     if (externalTx) {
       return await execute(externalTx);
     }
-    
+
     return await prisma.$transaction(execute);
   },
 
@@ -278,7 +377,7 @@ export const appointmentService = {
     if (!doctor) throw new Error("Không tìm thấy thông tin Bác sĩ");
 
     const timeSlotCondition: any = { doctorId: doctor.id };
-    
+
     if (query.date) {
       const parsedDate = new Date(query.date);
       if (!isNaN(parsedDate.getTime())) {
@@ -287,15 +386,19 @@ export const appointmentService = {
     }
 
     const whereCondition: any = {
-      timeSlot: timeSlotCondition
+      timeSlot: timeSlotCondition,
     };
-    
-    if (query.phone) whereCondition.patient = { phone: { contains: query.phone } };
-    
+
+    if (query.phone)
+      whereCondition.patient = { phone: { contains: query.phone } };
+
     if (query.status) {
       if (query.status.includes(",")) {
         whereCondition.status = {
-          in: query.status.split(",").map((s) => s.trim()).filter(Boolean)
+          in: query.status
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
         };
       } else {
         whereCondition.status = query.status.trim();
@@ -312,8 +415,14 @@ export const appointmentService = {
       include: {
         patient: {
           select: {
-            id: true, fullName: true, phone: true, patientCode: true,
-            dateOfBirth: true, gender: true, email: true, address: true,
+            id: true,
+            fullName: true,
+            phone: true,
+            patientCode: true,
+            dateOfBirth: true,
+            gender: true,
+            email: true,
+            address: true,
           },
         },
         timeSlot: {
@@ -329,22 +438,28 @@ export const appointmentService = {
   // SEARCH APPOINTMENT
   search: async (query: SearchAppointmentDto) => {
     const whereCondition: any = {};
-    if (query.phone) whereCondition.patient = { phone: { contains: query.phone } };
+    if (query.phone)
+      whereCondition.patient = { phone: { contains: query.phone } };
     if (query.date) {
       const parsedDate = new Date(query.date);
       if (isNaN(parsedDate.getTime())) {
-        console.warn(`[Search Warning]: Invalid date format received: "${query.date}"`);
+        console.warn(
+          `[Search Warning]: Invalid date format received: "${query.date}"`,
+        );
       } else {
         whereCondition.timeSlot = { slotDate: parsedDate };
       }
     }
-    
+
     if (query.status) {
       if (query.status.includes(",")) {
         // Trim whitespace to avoid Prisma enum validation errors
-        const statusArray = query.status.split(",").map(s => s.trim()).filter(Boolean);
+        const statusArray = query.status
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
         whereCondition.status = {
-          in: statusArray
+          in: statusArray,
         };
       } else {
         whereCondition.status = query.status.trim();
@@ -355,7 +470,7 @@ export const appointmentService = {
     if (query.sort === "slotDate_desc") {
       // Đơn giản hóa orderBy thành object đơn lẻ để tối ưu tương thích
       orderBy = {
-        timeSlot: { slotDate: "desc" }
+        timeSlot: { slotDate: "desc" },
       };
     }
 
@@ -542,7 +657,6 @@ export const appointmentService = {
     return updated;
   },
 
-
   // FINISH EXAM: WAITING → EXAMINED (Bác sĩ chốt bệnh án, chờ phát thuốc)
   finishExam: async (id: string) => {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
@@ -576,7 +690,9 @@ export const appointmentService = {
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
 
     if (appointment.status !== "examined") {
-      throw new AppError("Chỉ có thể hoàn thành ca đã được bác sĩ chốt bệnh án (EXAMINED)");
+      throw new AppError(
+        "Chỉ có thể hoàn thành ca đã được bác sĩ chốt bệnh án (EXAMINED)",
+      );
     }
 
     const updated = await prisma.appointment.update({

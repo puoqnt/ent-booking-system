@@ -23,6 +23,15 @@ export const filterRecurringScheduleDto = z.object({
   doctorId: z.string().uuid(),
 });
 
+export const syncRecurringScheduleDto = z.object({
+  doctorId: z.string().uuid(),
+  items: z.array(z.object({
+    dayOfWeek: z.number().int().min(0).max(6),
+    session: z.enum(["morning", "afternoon", "evening"]),
+    isActive: z.boolean(),
+  })),
+});
+
 // ============ WORK DAY EXCEPTION ============
 
 export const createExceptionDto = z.object({
@@ -42,5 +51,6 @@ export const filterExceptionDto = z.object({
 export type CreateRecurringScheduleDto = z.infer<typeof createRecurringScheduleDto>;
 export type UpdateRecurringScheduleDto = z.infer<typeof updateRecurringScheduleDto>;
 export type FilterRecurringScheduleDto = z.infer<typeof filterRecurringScheduleDto>;
+export type SyncRecurringScheduleDto = z.infer<typeof syncRecurringScheduleDto>;
 export type CreateExceptionDto = z.infer<typeof createExceptionDto>;
 export type FilterExceptionDto = z.infer<typeof filterExceptionDto>;

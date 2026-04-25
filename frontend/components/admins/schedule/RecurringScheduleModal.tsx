@@ -192,9 +192,7 @@ export const RecurringScheduleModal = ({
               <Clock className="w-5 h-5 text-amber-600 shrink-0" />
               <p className="text-xs text-amber-800 leading-relaxed">
                 <span className="font-bold">Lưu ý:</span> Cấu hình này thay đổi
-                lịch &quot;Khung làm việc&quot; của bác sĩ. Nhấn nút{" "}
-                <strong>&quot;Tự động sinh 3 tuần&quot;</strong>
-                để hệ thống tạo ra các ca khám thực tế dựa trên khung này.
+                lịch &quot;Khung làm việc&quot; của bác sĩ.
               </p>
             </div>
 

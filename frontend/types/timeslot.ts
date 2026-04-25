@@ -27,6 +27,7 @@ export interface TimeSlot {
   bookedCount: number;
   maxPatients: number;
   status: SlotStatus;
+  isVirtual?: boolean;
 }
 
 export interface TimeSlotQuery {

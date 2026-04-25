@@ -22,6 +22,7 @@ interface ScheduleHeaderProps {
   onModeChange: (mode: "view" | "manual") => void;
   onGenerate3Weeks: () => void;
   onOpenRecurringModal: () => void;
+  onOpenExceptionModal: () => void;
   onGoToToday: () => void;
   onRefresh: () => void;
   generating: boolean;
@@ -34,11 +35,10 @@ export function ScheduleHeader({
   onDoctorChange,
   mode,
   onModeChange,
-  onGenerate3Weeks,
   onOpenRecurringModal,
+  onOpenExceptionModal,
   onGoToToday,
   onRefresh,
-  generating,
   loading,
 }: ScheduleHeaderProps) {
   const [showCreateMenu, setShowCreateMenu] = useState(false);
@@ -112,7 +112,7 @@ export function ScheduleHeader({
               className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 disabled:opacity-50 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
             >
               <Zap className="w-4 h-4" />
-              Tùy chọn thủ công
+              Tùy chọn
               <ChevronDown
                 className={`w-4 h-4 transition-transform ${showCreateMenu ? "rotate-180" : ""}`}
               />
@@ -120,41 +120,6 @@ export function ScheduleHeader({
 
             {showCreateMenu && (
               <div className="absolute top-full left-0 mt-2 z-50 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden min-w-[220px] animate-in fade-in slide-in-from-top-2 duration-150">
-                <button
-                  onClick={() => {
-                    onModeChange("manual");
-                    setShowCreateMenu(false);
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-amber-50 hover:text-amber-700 transition-colors text-left"
-                >
-                  <PenLine className="w-4 h-4 shrink-0" />
-                  <div>
-                    <p className="font-semibold">Tạo ca thủ công</p>
-                    <p className="text-xs text-gray-400">Chọn ngày giờ tự do</p>
-                  </div>
-                </button>
-                <div className="border-t border-gray-100" />
-                <button
-                  onClick={() => {
-                    onGenerate3Weeks();
-                    setShowCreateMenu(false);
-                  }}
-                  disabled={generating}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50 transition-colors text-left"
-                >
-                  {generating ? (
-                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                  ) : (
-                    <Sparkles className="w-4 h-4 shrink-0" />
-                  )}
-                  <div>
-                    <p className="font-semibold">Tạo 3 tuần kế tiếp</p>
-                    <p className="text-xs text-gray-400">
-                      Tự động sinh lịch theo mẫu
-                    </p>
-                  </div>
-                </button>
-                <div className="border-t border-gray-100" />
                 <button
                   onClick={() => {
                     onOpenRecurringModal();
@@ -167,6 +132,22 @@ export function ScheduleHeader({
                     <p className="font-semibold">Cấu hình định kỳ</p>
                     <p className="text-xs text-gray-400">
                       Thiết lập lịch lặp lại
+                    </p>
+                  </div>
+                </button>
+                <div className="border-t border-gray-100" />
+                <button
+                  onClick={() => {
+                    onOpenExceptionModal();
+                    setShowCreateMenu(false);
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors text-left"
+                >
+                  <CalendarDays className="w-4 h-4 shrink-0" />
+                  <div>
+                    <p className="font-semibold">Quản lý ngày nghỉ</p>
+                    <p className="text-xs text-gray-400">
+                      Thiết lập nghỉ lễ/ngoại lệ
                     </p>
                   </div>
                 </button>

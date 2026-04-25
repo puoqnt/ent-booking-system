@@ -43,7 +43,7 @@ const ROUTES = {
 
 const mainNavList = [
   { name: "Giới thiệu", path: ROUTES.ABOUTS },
-  { name: "Đội ngũ chuyên gia", path: ROUTES.DOCTORS },
+  { name: "Chuyên gia đầu nghành", path: ROUTES.DOCTORS },
   {
     name: "Dành cho người bệnh",
     path: ROUTES.PATIENTS,

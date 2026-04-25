@@ -11,6 +11,10 @@ export interface UserProfile {
   fullName: string;
   phone?: string;
   avatarUrl?: string;
+  dateOfBirth?: string;
+  gender?: GenderType;
+  address?: string;
+  email?: string;
 }
 
 export interface User {

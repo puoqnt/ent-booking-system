@@ -37,11 +37,11 @@ export const timeslotController = {
     }
   },
 
-  // Admin: lấy tất cả slots bất kể trạng thái
+  // Admin: lấy tất cả slots bất kể trạng thái (bao gồm virtual slots)
   getAllAdmin: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const filter = filterTimeSlotDto.parse(req.query);
-      const slots = await timeslotService.findAllAdmin(filter);
+      const slots = await timeslotService.findAll(filter);
       res.json(slots);
     } catch (error: any) {
       if (error.name === "ZodError") return res.status(400).json({ errors: error.errors });

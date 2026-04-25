@@ -4,6 +4,7 @@ import {
   CreateRecurringScheduleDto,
   UpdateRecurringScheduleDto,
   FilterRecurringScheduleDto,
+  SyncRecurringScheduleDto,
   CreateExceptionDto,
   FilterExceptionDto,
 } from "./schedule.dto";
@@ -33,7 +34,9 @@ export const scheduleService = {
 
   // Sửa lịch định kỳ
   updateRecurring: async (id: string, data: UpdateRecurringScheduleDto) => {
-    const existing = await prisma.doctorRecurringSchedule.findUnique({ where: { id } });
+    const existing = await prisma.doctorRecurringSchedule.findUnique({
+      where: { id },
+    });
     if (!existing) throw new AppError("Không tìm thấy lịch định kỳ", 404);
 
     const { startDate, endDate, ...rest } = data;
@@ -41,17 +44,66 @@ export const scheduleService = {
       where: { id },
       data: {
         ...rest,
-        ...(startDate !== undefined && { startDate: startDate ? new Date(startDate) : null }),
-        ...(endDate !== undefined && { endDate: endDate ? new Date(endDate) : null }),
+        ...(startDate !== undefined && {
+          startDate: startDate ? new Date(startDate) : null,
+        }),
+        ...(endDate !== undefined && {
+          endDate: endDate ? new Date(endDate) : null,
+        }),
       },
     });
   },
 
   // Xóa lịch định kỳ
   deleteRecurring: async (id: string) => {
-    const existing = await prisma.doctorRecurringSchedule.findUnique({ where: { id } });
+    const existing = await prisma.doctorRecurringSchedule.findUnique({
+      where: { id },
+    });
     if (!existing) throw new AppError("Không tìm thấy lịch định kỳ", 404);
     return await prisma.doctorRecurringSchedule.delete({ where: { id } });
+  },
+
+  // Đồng bộ lịch định kỳ hàng loạt
+  syncRecurring: async (data: SyncRecurringScheduleDto) => {
+    const { doctorId, items } = data;
+
+    return await prisma.$transaction(async (tx) => {
+      // Xóa toàn bộ lịch cũ của bác sĩ này
+      await tx.doctorRecurringSchedule.deleteMany({
+        where: { doctorId },
+      });
+
+      // Tạo lại các lịch mới (chỉ những cái isActive)
+      const activeItems = items.filter((item) => item.isActive);
+      if (activeItems.length > 0) {
+        await tx.doctorRecurringSchedule.createMany({
+          data: activeItems.map((item) => ({
+            doctorId,
+            dayOfWeek: item.dayOfWeek,
+            session: item.session,
+            isActive: true,
+          })),
+        });
+      }
+
+      // Xóa các TimeSlot vật lý trong tương lai mà CHƯA có ai đặt lịch (trống)
+      const today = new Date();
+      today.setUTCHours(0, 0, 0, 0);
+
+      await tx.timeSlot.deleteMany({
+        where: {
+          doctorId,
+          slotDate: { gte: today },
+          appointments: { none: {} }, // Chỉ xóa ca chưa có appointment nào
+        },
+      });
+
+      // Trả về danh sách mới
+      return await tx.doctorRecurringSchedule.findMany({
+        where: { doctorId },
+        orderBy: [{ dayOfWeek: "asc" }, { session: "asc" }],
+      });
+    });
   },
 
   // ============ WORK DAY EXCEPTION ============
@@ -86,7 +138,9 @@ export const scheduleService = {
 
   // Xóa ngày ngoại lệ
   deleteException: async (id: string) => {
-    const existing = await prisma.doctorWorkDayException.findUnique({ where: { id } });
+    const existing = await prisma.doctorWorkDayException.findUnique({
+      where: { id },
+    });
     if (!existing) throw new AppError("Không tìm thấy ngày ngoại lệ", 404);
     return await prisma.doctorWorkDayException.delete({ where: { id } });
   },
