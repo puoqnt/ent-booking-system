@@ -3,14 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import {
   CalendarDays,
-  Loader2,
   RefreshCw,
-  Sparkles,
   User2,
   Zap,
   Settings,
   ChevronDown,
-  PenLine,
 } from "lucide-react";
 import { Doctor } from "@/types/doctor";
 
@@ -20,8 +17,6 @@ interface ScheduleHeaderProps {
   onDoctorChange: (id: string) => void;
   mode: "view" | "manual";
   onModeChange: (mode: "view" | "manual") => void;
-  onGenerate3Weeks: () => void;
-  onOpenRecurringModal: () => void;
   onOpenExceptionModal: () => void;
   onGoToToday: () => void;
   onRefresh: () => void;
@@ -35,7 +30,6 @@ export function ScheduleHeader({
   onDoctorChange,
   mode,
   onModeChange,
-  onOpenRecurringModal,
   onOpenExceptionModal,
   onGoToToday,
   onRefresh,
@@ -120,22 +114,6 @@ export function ScheduleHeader({
 
             {showCreateMenu && (
               <div className="absolute top-full left-0 mt-2 z-50 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden min-w-[220px] animate-in fade-in slide-in-from-top-2 duration-150">
-                <button
-                  onClick={() => {
-                    onOpenRecurringModal();
-                    setShowCreateMenu(false);
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors text-left"
-                >
-                  <Settings className="w-4 h-4 shrink-0" />
-                  <div>
-                    <p className="font-semibold">Cấu hình định kỳ</p>
-                    <p className="text-xs text-gray-400">
-                      Thiết lập lịch lặp lại
-                    </p>
-                  </div>
-                </button>
-                <div className="border-t border-gray-100" />
                 <button
                   onClick={() => {
                     onOpenExceptionModal();

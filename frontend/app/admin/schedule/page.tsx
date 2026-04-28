@@ -13,8 +13,9 @@ import { WeekCalendar } from "@/components/admins/schedule/WeekCalendar";
 import { toLocalDateString, todayVN } from "@/lib/datetime";
 import { TimeSlotView } from "@/components/admins/schedule/TimeSlotView";
 import { AppointmentSchedule } from "@/components/admins/schedule/AppointmentSchedule";
-import { RecurringScheduleModal } from "@/components/admins/schedule/RecurringScheduleModal";
 import { WorkDayExceptionModal } from "@/components/admins/schedule/WorkDayExceptionModal";
+import { SessionConfig } from "@/types/schedule";
+import { sessionConfigApi } from "@/services/session-config.service";
 
 function getWeekStart(date: Date) {
   const d = new Date(date);
@@ -35,7 +36,6 @@ export default function SchedulePage() {
 
   // Modes
   const [mode, setMode] = useState<"view" | "manual">("view");
-  const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
   const [isExceptionModalOpen, setIsExceptionModalOpen] = useState(false);
 
   // View mode
@@ -45,15 +45,8 @@ export default function SchedulePage() {
 
   // Manual mode
   const [manualDates, setManualDates] = useState<Set<string>>(new Set());
-  const [manualSessions, setManualSessions] = useState<{
-    morning: boolean;
-    afternoon: boolean;
-    evening: boolean;
-  }>({
-    morning: true,
-    afternoon: true,
-    evening: false,
-  });
+  const [manualSessions, setManualSessions] = useState<Record<string, boolean>>({});
+  const [sessionConfigs, setSessionConfigs] = useState<SessionConfig[]>([]);
 
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loading, setLoading] = useState(false);
@@ -70,13 +63,24 @@ export default function SchedulePage() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Load doctors
+  // Load doctors & session configs
   useEffect(() => {
-    doctorApi
-      .getDoctors()
-      .then((list) => {
-        setDoctors(list);
-        if (list.length > 0) setSelectedDoctorId(list[0].id);
+    Promise.all([
+      doctorApi.getDoctors(),
+      sessionConfigApi.getAll()
+    ])
+      .then(([docList, configs]) => {
+        setDoctors(docList);
+        if (docList.length > 0) setSelectedDoctorId(docList[0].id);
+        
+        setSessionConfigs(configs);
+        
+        // Default checked for active sessions
+        const initSessions: Record<string, boolean> = {};
+        configs.forEach((c) => {
+          initSessions[c.session] = c.isActive;
+        });
+        setManualSessions(initSessions);
       })
       .catch(() => {});
   }, []);
@@ -104,73 +108,6 @@ export default function SchedulePage() {
   useEffect(() => {
     loadSlots();
   }, [loadSlots]);
-
-  // Handle Generate Actions
-  async function handleGenerate3Weeks() {
-    if (!selectedDoctorId) return;
-    setGenerating(true);
-    try {
-      const res = await timeslotApi.generateNext3Weeks(selectedDoctorId);
-      const count = res?.count ?? 0;
-      setToast({
-        type: "success",
-        msg: `✅ Đã tự động sinh ${count} ca khám cho 3 tuần tới (dựa trên lịch mặc định)`,
-      });
-      loadSlots();
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "Sinh lịch thất bại";
-      setToast({ type: "error", msg });
-    } finally {
-      setGenerating(false);
-    }
-  }
-
-  async function handleGenerateManual() {
-    if (manualDates.size === 0) {
-      setToast({ type: "error", msg: "Bạn chưa chọn ngày nào trên lịch." });
-      return;
-    }
-    const sessionsToGen: string[] = [];
-    if (manualSessions.morning) sessionsToGen.push("morning");
-    if (manualSessions.afternoon) sessionsToGen.push("afternoon");
-    if (manualSessions.evening) sessionsToGen.push("evening");
-
-    if (sessionsToGen.length === 0) {
-      setToast({
-        type: "error",
-        msg: "Bạn phải chọn ít nhất 1 buổi (Sáng, Chiều) để tạo lịch.",
-      });
-      return;
-    }
-
-    setGenerating(true);
-    try {
-      const res = await timeslotApi.generate({
-        doctorId: selectedDoctorId,
-        dates: Array.from(manualDates),
-        sessions: sessionsToGen,
-      });
-      const count = res?.count ?? 0;
-      setToast({
-        type: "success",
-        msg: `✅ Đã sinh thủ công ${count} ca khám cho ${manualDates.size} ngày đã chọn`,
-      });
-
-      // Thành công => reset manual mode về view mode
-      setManualDates(new Set());
-      setMode("view");
-      loadSlots();
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "Tạo lịch thủ công thất bại";
-      setToast({ type: "error", msg });
-    } finally {
-      setGenerating(false);
-    }
-  }
 
   function handleDayClick(dateStr: string) {
     if (mode === "view") {
@@ -204,9 +141,38 @@ export default function SchedulePage() {
     const today = new Date();
     setWeekStart(getWeekStart(today));
     setSelectedDate(toLocalDateString(today));
-    // if (mode === "manual") {
-    //   handleModeChange("view");
-    // }
+  }
+
+  async function handleManualGenerate() {
+    if (manualDates.size === 0) {
+      setToast({ type: "error", msg: "Vui lòng chọn ít nhất 1 ngày" });
+      return;
+    }
+    const sessions = Object.entries(manualSessions)
+      .filter(([_, val]) => val)
+      .map(([key]) => key);
+
+    if (sessions.length === 0) {
+      setToast({ type: "error", msg: "Vui lòng chọn ít nhất 1 buổi" });
+      return;
+    }
+
+    setGenerating(true);
+    try {
+      await timeslotApi.generate({
+        doctorId: selectedDoctorId,
+        dates: Array.from(manualDates),
+        sessions,
+      });
+      setToast({ type: "success", msg: "Đã sinh khung giờ thành công!" });
+      setManualDates(new Set());
+      setMode("view");
+      loadSlots();
+    } catch {
+      setToast({ type: "error", msg: "Có lỗi khi tạo lịch khám" });
+    } finally {
+      setGenerating(false);
+    }
   }
 
   // Tính toán dữ liệu tuần và slots
@@ -218,19 +184,17 @@ export default function SchedulePage() {
 
   const slotCountByDate: Record<string, number> = {};
   slots.forEach((s) => {
-    const d = typeof s.slotDate === "string" ? new Date(s.slotDate) : s.slotDate;
+    const d =
+      typeof s.slotDate === "string" ? new Date(s.slotDate) : s.slotDate;
     const key = toLocalDateString(d);
     slotCountByDate[key] = (slotCountByDate[key] ?? 0) + 1;
   });
 
   const currentDaySlots = slots.filter((s) => {
-    const d = typeof s.slotDate === "string" ? new Date(s.slotDate) : s.slotDate;
+    const d =
+      typeof s.slotDate === "string" ? new Date(s.slotDate) : s.slotDate;
     return toLocalDateString(d) === selectedDate;
   });
-  const morningSlots = currentDaySlots.filter((s) => s.session === "morning");
-  const afternoonSlots = currentDaySlots.filter(
-    (s) => s.session === "afternoon",
-  );
 
   return (
     <div className="min-h-screen pb-10">
@@ -253,8 +217,6 @@ export default function SchedulePage() {
         onDoctorChange={setSelectedDoctorId}
         mode={mode}
         onModeChange={handleModeChange}
-        onGenerate3Weeks={handleGenerate3Weeks}
-        onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
         onOpenExceptionModal={() => setIsExceptionModalOpen(true)}
         onGoToToday={handleGoToToday}
         onRefresh={loadSlots}
@@ -264,13 +226,14 @@ export default function SchedulePage() {
 
       {mode === "manual" && (
         <ManualModePanel
+          generating={generating}
           manualDatesCount={manualDates.size}
           manualSessions={manualSessions}
-          onSessionChange={(session, value) =>
-            setManualSessions((s) => ({ ...s, [session]: value }))
-          }
-          onGenerate={handleGenerateManual}
-          generating={generating}
+          onSessionChange={(session, value) => {
+            setManualSessions((prev) => ({ ...prev, [session]: value }));
+          }}
+          onGenerate={handleManualGenerate}
+          sessionConfigs={sessionConfigs}
         />
       )}
 
@@ -291,24 +254,15 @@ export default function SchedulePage() {
             <TimeSlotView
               loading={loading}
               selectedDate={selectedDate}
-              morningSlots={morningSlots}
-              afternoonSlots={afternoonSlots}
+              currentDaySlots={currentDaySlots}
+              sessionConfigs={sessionConfigs}
               onCreateManualClick={() => handleModeChange("manual")}
             />
           </div>
         )}
       </div>
 
-      <AppointmentSchedule
-        onGoToToday={handleGoToToday}
-      />
-
-      <RecurringScheduleModal
-        isOpen={isRecurringModalOpen}
-        onClose={() => setIsRecurringModalOpen(false)}
-        doctorId={selectedDoctorId}
-        doctorName={doctors.find((d) => d.id === selectedDoctorId)?.fullName}
-      />
+      <AppointmentSchedule onGoToToday={handleGoToToday} />
 
       <WorkDayExceptionModal
         isOpen={isExceptionModalOpen}

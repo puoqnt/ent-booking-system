@@ -17,16 +17,40 @@ import {
 import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
 import { useMedicalRecord } from "../../../hooks/useMedicalRecord";
 import { AppointmentResponse } from "../../../types/appointment";
-import {
-  Select,
-  InputNumber,
-  Modal,
-  Upload,
-  Button,
-  message,
-  Image,
-} from "antd";
-import instance from "@/config/axiosClient";
+import { Select, InputNumber, Modal, Upload, Image } from "antd";
+
+// CONTANTS
+const VITAL_SIGNS_CONFIG = [
+  { key: "pulse", label: "Mạch", unit: "n/p", type: "number" },
+  { key: "temp", label: "T.Độ", unit: "\u00b0C", type: "number" },
+  { key: "bloodPressure", label: "H.Áp", unit: "mmHg", type: "text" },
+  { key: "respiratoryRate", label: "N.Thở", unit: "l/p", type: "number" },
+  { key: "spo2", label: "SpO2", unit: "%", type: "number" },
+  { key: "consciousness", label: "Tri giác", unit: "", type: "text" },
+  { key: "skinMucosa", label: "Da niêm", unit: "", type: "text" },
+] as const;
+
+const TYMPANOMETRY_OPTIONS = [
+  { label: "Type A (Bình thường)", value: "Type A" },
+  { label: "Type B (Dịch tai giữa)", value: "Type B" },
+  { label: "Type C (Tắc vòi nhĩ)", value: "Type C" },
+  { label: "Type As (Xơ nhĩ)", value: "Type As" },
+  { label: "Type Ad (Lỏng lẻo xương con)", value: "Type Ad" },
+];
+
+const VA_GRADE_OPTIONS = [
+  { label: "Cấp độ 1 (<25%)", value: "1" },
+  { label: "Cấp độ 2 (25-50%)", value: "2" },
+  { label: "Cấp độ 3 (50-75%)", value: "3" },
+  { label: "Cấp độ 4 (>75%)", value: "4" },
+];
+
+const ENT_EXAM_FIELDS = [
+  { key: "ear", label: "Tai" },
+  { key: "nose", label: "Mũi - Xoang" },
+  { key: "throat", label: "Họng - Thanh quản" },
+  { key: "neck", label: "Vùng cổ" },
+] as const;
 
 export default function DoctorRecordsPage() {
   const {
@@ -36,32 +60,45 @@ export default function DoctorRecordsPage() {
     setSelectedAppointment,
     chiefComplaint,
     setChiefComplaint,
+    diseaseProcess,
+    setDiseaseProcess,
     medicalHistory,
     setMedicalHistory,
+    familyHistory,
+    setFamilyHistory,
     examEar,
     setExamEar,
     examNose,
     setExamNose,
     examThroat,
     setExamThroat,
+    examNeck,
+    setExamNeck,
     diagnosis,
     setDiagnosis,
+    differentialDiagnosis,
+    setDifferentialDiagnosis,
     icd10Code,
     setIcd10Code,
-    followUpDate,
-    setFollowUpDate,
     endoscopyResult,
     setEndoscopyResult,
     labResults,
     setLabResults,
     treatmentPlan,
     setTreatmentPlan,
+    prognosis,
+    setPrognosis,
     notes,
     setNotes,
     vitalSigns,
     setVitalSigns,
+    hearingLevel,
+    setHearingLevel,
+    tympanometry,
+    setTympanometry,
+    vaGrade,
+    setVaGrade,
     attachments,
-    setAttachments,
     uploadImages,
     deleteAttachment,
     prescription,
@@ -110,6 +147,11 @@ export default function DoctorRecordsPage() {
       setSelectedAppointment(p);
     }
   };
+
+  // Get unique usage routes from medicines for dropdown
+  const routeOptions = Array.from(
+    new Set(medicines.map((m) => m.usageRoute).filter(Boolean) as string[]),
+  ).map((route) => ({ label: route.toUpperCase(), value: route }));
 
   return (
     <div className="min-h-screen pb-12 p-6 md:p-8 bg-slate-50/50">
@@ -239,250 +281,340 @@ export default function DoctorRecordsPage() {
                   </h2>
                 </div>
 
-                <div className="p-6 space-y-5">
-                  {/* Lý do khám */}
-                  <div>
+                <div className="p-6 space-y-6">
+                  {/* I. Lý do vào viện */}
+                  <section>
                     <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Lý do khám bệnh chính{" "}
-                      <span className="text-red-500">*</span>
+                      I. Lý do vào viện <span className="text-red-500">*</span>
                     </label>
                     <textarea
                       rows={2}
                       value={chiefComplaint}
                       onChange={(e) => setChiefComplaint(e.target.value)}
-                      placeholder="Lý do bệnh nhân đến khám..."
+                      placeholder="Triệu chứng chính khiến bệnh nhân đi khám (VD: đau họng, chảy mủ tai...)"
                       className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
                     />
-                  </div>
+                  </section>
 
-                  {/* Tiền sử bệnh */}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Tiền sử bệnh
+                  {/* II. Hỏi bệnh */}
+                  <section className="space-y-4">
+                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide">
+                      II. Hỏi bệnh
                     </label>
-                    <textarea
-                      rows={2}
-                      value={medicalHistory}
-                      onChange={(e) => setMedicalHistory(e.target.value)}
-                      placeholder="Tiền sử bệnh của bệnh nhân..."
-                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
-                    />
-                  </div>
-
-                  {/* Sinh hiệu */}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Sinh hiệu
-                    </label>
-                    <div className="grid grid-cols-4 gap-3">
-                      {(
-                        [
-                          {
-                            key: "pulse",
-                            label: "Mạch",
-                            unit: "nhịp/phút",
-                            type: "number",
-                          },
-                          {
-                            key: "temp",
-                            label: "Nhiệt độ",
-                            unit: "\u00b0C",
-                            type: "number",
-                          },
-                          {
-                            key: "bloodPressure",
-                            label: "Huyết áp",
-                            unit: "mmHg",
-                            type: "text",
-                          },
-                          {
-                            key: "weight",
-                            label: "Cân nặng",
-                            unit: "kg",
-                            type: "number",
-                          },
-                        ] as const
-                      ).map(({ key, label, unit, type }) => (
-                        <div key={key}>
-                          <p className="text-[10px] font-semibold text-gray-400 mb-1">
-                            {label}
+                    <div className="grid grid-cols-1 gap-4">
+                      <div>
+                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                          1. Quá trình bệnh lý
+                        </p>
+                        <textarea
+                          rows={2}
+                          value={diseaseProcess}
+                          onChange={(e) => setDiseaseProcess(e.target.value)}
+                          placeholder="Khởi phát, diễn tiến, điều trị trước đó..."
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            2. Tiền sử bản thân
                           </p>
-                          <div className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus-within:border-blue-400 transition-colors">
-                            <input
-                              type={type}
-                              placeholder="—"
-                              value={
-                                ((vitalSigns as Record<string, unknown>)[
-                                  key
-                                ] as string) ?? ""
-                              }
-                              onChange={(e) =>
-                                setVitalSigns((prev) => ({
-                                  ...prev,
-                                  [key]:
-                                    type === "number"
-                                      ? e.target.value
-                                        ? Number(e.target.value)
-                                        : undefined
-                                      : e.target.value || undefined,
-                                }))
-                              }
-                              className="flex-1 bg-transparent text-sm outline-none w-full min-w-0"
-                            />
-                            <span className="text-[10px] text-gray-400 whitespace-nowrap">
-                              {unit}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Khám TMH */}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Khám TMH
-                    </label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {(
-                        [
-                          {
-                            key: "ear",
-                            label: "🦴 Tai",
-                            val: examEar,
-                            setter: setExamEar,
-                          },
-                          {
-                            key: "nose",
-                            label: "👃 Mũi",
-                            val: examNose,
-                            setter: setExamNose,
-                          },
-                          {
-                            key: "throat",
-                            label: "🗣️ Họng",
-                            val: examThroat,
-                            setter: setExamThroat,
-                          },
-                        ] as const
-                      ).map(({ key, label, val, setter }) => (
-                        <div
-                          key={key}
-                          className="bg-slate-50 border border-gray-200 rounded-xl overflow-hidden"
-                        >
-                          <div className="px-3 py-2 border-b border-gray-100 bg-white">
-                            <p className="text-xs font-bold text-gray-600">
-                              {label}
-                            </p>
-                          </div>
                           <textarea
-                            rows={3}
-                            value={val}
-                            onChange={(e) => setter(e.target.value)}
-                            placeholder="Ghi nhận..."
-                            className="w-full p-3 bg-transparent text-sm outline-none resize-none"
+                            rows={2}
+                            value={medicalHistory}
+                            onChange={(e) => setMedicalHistory(e.target.value)}
+                            placeholder="Bệnh mạn tính, phẫu thuật, dị ứng..."
+                            className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
                           />
                         </div>
-                      ))}
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            3. Tiền sử gia đình
+                          </p>
+                          <textarea
+                            rows={2}
+                            value={familyHistory}
+                            onChange={(e) => setFamilyHistory(e.target.value)}
+                            placeholder="Các bệnh liên quan..."
+                            className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  </section>
 
-                  {/* Chẩn đoán */}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                      Chẩn đoán bệnh <span className="text-red-500">*</span>
+                  {/* III. Khám lâm sàng */}
+                  <section className="space-y-4">
+                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide">
+                      III. Khám lâm sàng
                     </label>
-                    <textarea
-                      rows={2}
-                      value={diagnosis}
-                      onChange={(e) => setDiagnosis(e.target.value)}
-                      placeholder="Nhập chẩn đoán lâm sàng..."
-                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 focus:bg-white outline-none transition-all text-sm font-semibold"
-                    />
-                  </div>
 
-                  {/* ICD-10 + Ngày tái khám */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Mã ICD-10
-                      </label>
-                      <input
-                        type="text"
-                        value={icd10Code}
-                        onChange={(e) => setIcd10Code(e.target.value)}
-                        placeholder="VD: J06.9"
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
-                      />
+                    {/* 1. Khám toàn thân (Sinh hiệu) */}
+                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                      <p className="text-[11px] font-bold text-slate-500 mb-3 uppercase">
+                        1. Khám toàn thân (Sinh hiệu)
+                      </p>
+                      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                        {VITAL_SIGNS_CONFIG.map(
+                          ({ key, label, unit, type }) => (
+                            <div key={key}>
+                              <p className="text-[10px] font-semibold text-gray-400 mb-1">
+                                {label}
+                              </p>
+                              <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg px-2 py-1.5 focus-within:border-blue-400 transition-colors">
+                                <input
+                                  type={type}
+                                  placeholder="—"
+                                  value={
+                                    ((vitalSigns as Record<string, unknown>)[
+                                      key
+                                    ] as string) ?? ""
+                                  }
+                                  onChange={(e) =>
+                                    setVitalSigns((prev) => ({
+                                      ...prev,
+                                      [key]:
+                                        type === "number"
+                                          ? e.target.value
+                                            ? Number(e.target.value)
+                                            : undefined
+                                          : e.target.value || undefined,
+                                    }))
+                                  }
+                                  className="flex-1 bg-transparent text-xs outline-none w-full min-w-0"
+                                />
+                                {unit && (
+                                  <span className="text-[9px] text-gray-400">
+                                    {unit}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          ),
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Ngày tái khám
-                      </label>
-                      <input
-                        type="date"
-                        value={followUpDate}
-                        onChange={(e) => setFollowUpDate(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
-                      />
-                    </div>
-                  </div>
 
-                  {/* Chỉ định CLS + Kết quả nội soi */}
-                  <div className="grid grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Chỉ định CLS
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={treatmentPlan}
-                        onChange={(e) => setTreatmentPlan(e.target.value)}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
-                        placeholder="VD: Nội soi Tai Mũi Họng..."
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Kết quả nội soi
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={endoscopyResult}
-                        onChange={(e) => setEndoscopyResult(e.target.value)}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
-                        placeholder="Ghi nhận kết quả nội soi..."
-                      />
-                    </div>
-                  </div>
+                    {/* 2. Khám chuyên khoa TMH (Tại chỗ) */}
+                    <div className="space-y-3">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase">
+                        2. Khám chuyên khoa TMH (Tại chỗ)
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        {ENT_EXAM_FIELDS.map(({ key, label }) => {
+                          // Local values/setters mapping
+                          const val =
+                            key === "ear"
+                              ? examEar
+                              : key === "nose"
+                                ? examNose
+                                : key === "throat"
+                                  ? examThroat
+                                  : examNeck;
+                          const setter =
+                            key === "ear"
+                              ? setExamEar
+                              : key === "nose"
+                                ? setExamNose
+                                : key === "throat"
+                                  ? setExamThroat
+                                  : setExamNeck;
 
-                  {/* Xét nghiệm + Lời dặn */}
-                  <div className="grid grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Kết quả xét nghiệm
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={labResults}
-                        onChange={(e) => setLabResults(e.target.value)}
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
-                        placeholder="Ghi nhận kết quả xét nghiệm..."
-                      />
+                          return (
+                            <div
+                              key={key}
+                              className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm"
+                            >
+                              <div className="px-3 py-1.5 border-b border-gray-50 bg-gray-50/30">
+                                <p className="text-[11px] font-bold text-gray-600">
+                                  {label}
+                                </p>
+                              </div>
+                              <textarea
+                                rows={3}
+                                value={val}
+                                onChange={(e) => setter(e.target.value)}
+                                placeholder="Ghi nhận..."
+                                className="w-full p-3 bg-transparent text-xs outline-none resize-none"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Các chỉ số đo lường */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            Ngưỡng nghe (dB)
+                          </p>
+                          <input
+                            type="text"
+                            value={hearingLevel}
+                            onChange={(e) => setHearingLevel(e.target.value)}
+                            placeholder="VD: 20 dB"
+                            className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs outline-none focus:border-blue-400 transition-colors"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            Nhĩ lượng
+                          </p>
+                          <Select
+                            className="w-full h-8 text-xs"
+                            size="small"
+                            placeholder="Chọn Type..."
+                            value={tympanometry || undefined}
+                            onChange={setTympanometry}
+                            options={TYMPANOMETRY_OPTIONS}
+                            allowClear
+                          />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            Cấp độ VA
+                          </p>
+                          <Select
+                            className="w-full h-8 text-xs"
+                            size="small"
+                            placeholder="Chọn cấp độ..."
+                            value={vaGrade || undefined}
+                            onChange={setVaGrade}
+                            options={VA_GRADE_OPTIONS}
+                            allowClear
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* IV. Cận lâm sàng */}
+                  <section className="space-y-4">
+                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide">
+                      IV. Cận lâm sàng
+                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                          1. Nội soi Tai Mũi Họng
+                        </p>
+                        <textarea
+                          rows={3}
+                          value={endoscopyResult}
+                          onChange={(e) => setEndoscopyResult(e.target.value)}
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                          placeholder="Mô tả hình ảnh nội soi..."
+                        />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                          2. Xét nghiệm, X-Quang, CT...
+                        </p>
+                        <textarea
+                          rows={3}
+                          value={labResults}
+                          onChange={(e) => setLabResults(e.target.value)}
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                          placeholder="Kết quả các xét nghiệm khác..."
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* V. Chẩn đoán */}
+                  <section className="space-y-4">
+                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide">
+                      V. Chẩn đoán
+                    </label>
+                    <div className="grid grid-cols-1 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="md:col-span-2">
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            1. Chẩn đoán xác định{" "}
+                            <span className="text-red-500">*</span>
+                          </p>
+                          <textarea
+                            rows={2}
+                            value={diagnosis}
+                            onChange={(e) => setDiagnosis(e.target.value)}
+                            placeholder="Bệnh lý chính..."
+                            className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm font-bold text-blue-700"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                            Mã ICD-10
+                          </p>
+                          <input
+                            type="text"
+                            value={icd10Code}
+                            onChange={(e) => setIcd10Code(e.target.value)}
+                            placeholder="VD: J06.9"
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-400 transition-colors"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                          2. Chẩn đoán phân biệt
+                        </p>
+                        <textarea
+                          rows={2}
+                          value={differentialDiagnosis}
+                          onChange={(e) =>
+                            setDifferentialDiagnosis(e.target.value)
+                          }
+                          placeholder="Các bệnh lý cần phân biệt..."
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* VI. Điều trị & Tiên lượng */}
+                  <section className="space-y-4">
+                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide">
+                      VI. Điều trị & Tiên lượng
+                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="md:col-span-2">
+                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                          1. Hướng điều trị (Nội khoa/Ngoại khoa)
+                        </p>
+                        <textarea
+                          rows={2}
+                          value={treatmentPlan}
+                          onChange={(e) => setTreatmentPlan(e.target.value)}
+                          placeholder="Phương pháp điều trị cụ thể..."
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                        />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                          2. Tiên lượng
+                        </p>
+                        <textarea
+                          rows={2}
+                          value={prognosis}
+                          onChange={(e) => setPrognosis(e.target.value)}
+                          placeholder="Đánh giá diễn tiến..."
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
+                        />
+                      </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">
-                        Lời dặn bác sĩ
-                      </label>
+                      <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                        3. Lời dặn / Ghi chú khác
+                      </p>
                       <textarea
-                        rows={3}
+                        rows={2}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Lời dặn của bác sĩ..."
                         className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-400 outline-none text-sm"
-                        placeholder="VD: Kiêng nước đá, uống thuốc sau ăn..."
                       />
                     </div>
-                  </div>
+                  </section>
                 </div>
               </div>
 
@@ -630,7 +762,19 @@ export default function DoctorRecordsPage() {
                           }
                         />
                       </div>
-                      <div className="flex-[1.5]">
+                      <div className="w-32">
+                        <Select
+                          placeholder="Đường dùng"
+                          className="w-full h-10"
+                          value={item.usageRoute || undefined}
+                          onChange={(val) =>
+                            updateMedication(index, "usageRoute", val)
+                          }
+                          options={routeOptions}
+                          allowClear
+                        />
+                      </div>
+                      <div className="flex-1">
                         <input
                           placeholder="Hướng dẫn sử dụng..."
                           value={item.instruction}

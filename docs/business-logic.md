@@ -1,7 +1,7 @@
 # ENT Booking System — Business Logic Documentation
 
 > Tài liệu này mô tả toàn bộ nghiệp vụ hệ thống đặt lịch phòng khám.
-> Cập nhật lần cuối: 2026-03-25
+> Cập nhật lần cuối: 2026-04-28 (Đã đồng bộ với thực tế Codebase)
 
 ---
 
@@ -61,6 +61,20 @@
 - `GET /api/staff/:id`: [Admin] Chi tiết nhân sự.
 - `PATCH /api/staff/:id`: [Admin] Cập nhật thông tin nhân sự.
 - `PATCH /api/staff/profile/me`: [Staff] Nhân viên tự cập nhật profile.
+
+---
+
+### 3.1. Module `audit-log` — Truy vết thao tác (Mới)
+
+**Bảng quản lý:** `AuditLog`
+
+**Chức năng:**
+- **Ghi nhận sự kiện:** Tự động ghi lại các hành động nhạy cảm (Tạo/Sửa/Xóa dữ liệu quan trọng).
+- **Chi tiết thay đổi:** Lưu `action` (CREATE, UPDATE, DELETE), `tableName`, `recordId`, và đặc biệt là `oldValues` vs `newValues` dưới dạng JSON để phục vụ việc đối soát hoặc phục hồi khi có sự cố.
+- **Định danh:** Gắn chặt với `userId` thực hiện hành động.
+
+**Danh sách API:**
+- `GET /api/audit-logs`: [Admin] Truy vấn lịch sử thao tác toàn hệ thống (hỗ trợ filter theo user, table, date).
 
 ---
 
@@ -161,6 +175,52 @@
 - `GET /api/medical-records/:recordCode`: Tra cứu bệnh án theo mã (dùng tại quầy thuốc).
 - `GET /api/medical-records/patient/:patientId`: Lịch sử bệnh án của 1 bệnh nhân.
 - `PATCH /api/medical-records/:id/dispense`: [Admin] Xác nhận đã cấp phát thuốc.
+
+---
+
+### 8.1. Module `medicine` & `category` — Quản lý Dược phẩm (Nâng cấp)
+
+**Bảng quản lý:** `Medicine`, `Category`
+
+**Chức năng:**
+- **Danh mục thuốc:** Quản lý tên thuốc, tên biệt dược, hàm lượng, đường dùng (usageRoute - luôn lowercase để chuẩn hóa).
+- **Phân loại:** Thuốc được gán vào các `Category` (Kháng sinh, Giảm đau, ...) để dễ quản lý và báo cáo.
+- **Tồn kho:** Quản lý số lượng thực tế (`stockQty`), ngưỡng cảnh báo tồn thấp (`minStockQty`).
+- **Kê đơn:** Tích hợp trực tiếp vào `MedicalRecord` thông qua `PrescriptionItem`.
+
+**Danh sách API:**
+- `GET /api/medicines`: Danh sách thuốc (hỗ trợ search-as-you-type).
+- `POST /api/medicines`: [Admin] Nhập thuốc mới.
+- `GET /api/categories`: Danh sách danh mục thuốc.
+
+---
+
+### 8.2. Module `payment` — Thanh toán & VNPay (Mới)
+
+**Bảng quản lý:** `Payment`
+
+**Chức năng:**
+- **Tích hợp VNPay:** Tạo link thanh toán online cho các giao dịch đặt cọc hoặc thanh toán viện phí.
+- **Trạng thái thanh toán:** `PENDING`, `SUCCESS`, `FAILED`, `EXPIRED`.
+- **Cronjob dọn dẹp:** Tự động quét và chuyển trạng thái `EXPIRED` cho các giao dịch `PENDING` quá 15 phút mà không có kết quả từ cổng thanh toán.
+
+**Danh sách API:**
+- `POST /api/payments/create-url`: Tạo link thanh toán VNPay.
+- `GET /api/payments/vnpay-return`: Xử lý kết quả trả về từ VNPay (IPN/Return URL).
+
+---
+
+### 11. Module `session-config` — Cấu hình Ca khám & Định mức (Mới)
+
+**Bảng quản lý:** `SessionConfig`
+
+**Chức năng:**
+- **Định mức ca khám:** Quy định số lượng bệnh nhân tối đa cho từng khung giờ (Sáng/Chiều/Tối).
+- **Cấu hình linh hoạt:** Cho phép Admin điều chỉnh quota khám mà không cần can thiệp vào code, phục vụ việc tăng/giảm tải cho phòng khám theo thời điểm.
+
+**Danh sách API:**
+- `GET /api/session-configs`: Lấy cấu hình định mức hiện tại.
+- `PATCH /api/session-configs/:id`: Cập nhật định mức.
 
 ---
 

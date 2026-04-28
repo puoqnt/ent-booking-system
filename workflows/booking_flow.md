@@ -1,76 +1,51 @@
 # 🏥 WORKFLOW: ĐẶT LỊCH KHÁM (BOOKING FLOW)
 
-**Mô tả:** Quy trình xử lý API Đặt lịch khám (Booking) từ người dùng. Luồng này yêu cầu tính chính xác cao về định danh bệnh nhân và đảm bảo toàn vẹn dữ liệu bằng Database Transaction.
+**Mô tả:** Quy trình xử lý đặt lịch khám (Booking) cho cả Bệnh nhân (Frontend) và Lễ tân (Admin Dashboard). Luồng này đảm bảo tính chính xác về định danh bệnh nhân và tính khả dụng của ca khám.
 
 ---
 
-## 1. Điều kiện tiên quyết (Validation)
-- Người dùng gửi payload gồm: `timeSlotId`, `phone`, `fullName`, `dateOfBirth`, `symptoms`, và `userId` (nếu có).
-- Hệ thống kiểm tra ca khám (`TimeSlot`):
-  - Khung giờ phải tồn tại.
-  - Khung giờ phải có `status === 'available'`.
-  - Giới hạn sức chứa (`maxPatients`) luôn là **1 Bệnh nhân / 1 Ca khám**.
-  - Ràng buộc: `bookedCount` phải `< maxPatients` (đồng nghĩa với `bookedCount === 0`).
-  - *Nếu sai (ca đã có người đặt): Từ chối và trả về lỗi 400 Bad Request ngay lập tức.*
+## 1. Luồng Admin Booking (3 Bước tại Quầy)
+Dành cho Lễ tân đặt lịch trực tiếp khi bệnh nhân đến quầy hoặc gọi điện. Quy trình gồm 3 bước slide-panel:
 
-## 2. Phân loại người đặt (User vs Guest)
-- **Guest (Khách vãng lai):** Chưa có tài khoản, nhập tay toàn bộ thông tin vào form. `userId` sẽ là `null`.
-- **User (Đã đăng nhập):** Form tự điền `defaultValue` từ profile. 
-  - Đặt cho bản thân -> truyền `userId` của họ.
-  - Đặt hộ người thân -> `userId` truyền `null`.
+### Bước 1: Tìm kiếm & Chọn Bệnh nhân
+- Lễ tân nhập Số điện thoại hoặc Mã bệnh nhân.
+- Hệ thống tìm kiếm trong bảng `Patient` (hỗ trợ nhiều người chung 1 SĐT).
+- Nếu là khách mới: Admin nhấn "Thêm bệnh nhân mới" để tạo hồ sơ nhanh (sinh `patientCode` tự động).
 
-## 3. Xác định Hồ sơ Bệnh nhân (Lookup Patient)
-Hệ thống KHÔNG được ghi đè (UPDATE) thông tin cá nhân từ form đặt lịch. Tìm kiếm theo các bước:
-- **Bước 3.1:** Tìm danh sách bệnh nhân dựa vào `phone` (`@@index` giúp tối ưu tốc độ).
-- **Bước 3.2:** Lọc tiếp bằng bộ định danh kép: `fullName` (đã normalize bỏ dấu cách thừa, chuyển chữ thường) VÀ `dateOfBirth`.
-- **Bước 3.3 (NẾU KHỚP):** 
-  - Lấy `patientId` của hồ sơ cũ. 
-  - **Tuyệt đối không cập nhật** các thông tin khác gửi lên từ form vào `Patient`.
-- **Bước 3.4 (NẾU KHÔNG KHỚP):** 
-  - Tạo `Patient` mới.
-  - **Sinh `patientCode` Bắt Buộc:** Áp dụng công thức có yếu tố thời gian để chống Race Condition (Ví dụ: `BN-${Date.now().toString().slice(-4)}${count}`).
+### Bước 2: Chọn Khung giờ & Bác sĩ
+- Admin chọn Ngày khám và Bác sĩ.
+- **Tính năng Virtual Slot (Quan trọng):** 
+  - Hệ thống hiển thị cả các `TimeSlot` đã được sinh (`available`) và các **Virtual Slots** (khung giờ từ lịch định kỳ `DoctorRecurringSchedule` nhưng chưa được sinh bản ghi `TimeSlot`).
+  - Khi Admin chọn một Virtual Slot, Backend sẽ tự động thực hiện:
+    1. Tạo bản ghi `TimeSlot` mới cho ngày đó.
+    2. Chuyển trạng thái sang `booked`.
+    3. Gắn lịch hẹn vào `TimeSlot` vừa tạo.
 
-## 4. Khởi tạo Lịch hẹn (Create Appointment)
-Tạo bản ghi `Appointment` mới liên kết với `patientId` (vừa tìm thấy hoặc vừa tạo):
-- `timeSlotId`: Trỏ tới ca khám.
-- `status`: Mặc định là `pending`.
-- `symptoms`: Ghi nhận triệu chứng từ form.
-- **BẮT BUỘC SINH `appointmentCode`:** Sinh mã giao dịch duy nhất (Ví dụ: `LH-${Date.now().toString().slice(-6)}`) để làm tham chiếu cho VNPay và Lễ tân.
+### Bước 3: Xác nhận & Thanh toán
+- Hiển thị tóm tắt thông tin: Bệnh nhân, Bác sĩ, Thời gian, Tiền cọc.
+- Admin chọn phương thức thanh toán (Tiền mặt hoặc VNPay).
+- **Hoàn tất:** Trạng thái `Appointment` chuyển sang `confirmed` (đối với Admin booking).
 
-## 5. Khóa Khung giờ (Update TimeSlot) và Giải phóng khi hủy
-- **Khi Đặt Lịch:** Tăng `bookedCount` lên 1. Vì `maxPatients` = 1, `bookedCount` đạt tối đa lập tức, hệ thống tự động khóa `status` thành `'booked'`. Các user khác sẽ không thể đặt trùng vào khung giờ này (tránh lặp ca).
-- **Khi Hủy Lịch:** Nếu một lịch hẹn bị hủy (do Admin từ chối, do bị user tự cancel), hệ thống sẽ giảm `bookedCount` về 0 và chuyển `status` sang `'available'` để trả lại "Slot Trống" trên giao diện Đặt Lịch.
+---
 
-## 6. Cập nhật Thống kê Bệnh nhân (Update Patient Stats)
-Cập nhật ba field thống kê trên bản ghi `Patient`:
-- `firstVisitDate`: Gán bằng ngày hiện tại (nhưng chỉ gán nếu trường này đang là `null`).
-- `lastVisitDate`: Luôn cập nhật thành ngày giờ hiện tại.
-- `totalVisits`: Tăng thêm 1 (`totalVisits: { increment: 1 }`).
+## 2. Luồng Bệnh nhân Tự đặt lịch (Frontend)
+- **Xác thực:** Nếu đã đăng nhập, hệ thống tự lấy `patientId`. Nếu chưa, yêu cầu nhập thông tin `patientInfo` (Guest Mode).
+- **Chọn Slot:** Chỉ được chọn các `TimeSlot` có trạng thái `available`.
+- **Thanh toán cọc:** Bắt buộc thanh toán qua VNPay để xác nhận lịch. Sau khi thanh toán thành công (webhook từ VNPay), trạng thái chuyển từ `pending` -> `confirmed`.
 
-## 7. Tính Toàn Vẹn Dữ Liệu (PRISMA TRANSACTION)
-- **Luật Thép:** Toàn bộ các Bước 3, 4, 5, và 6 **BẮT BUỘC** phải được đặt bên trong một khối `prisma.$transaction`. 
-- Nếu bất kỳ bước nào (ví dụ tạo Appointment thành công nhưng Update TimeSlot thất bại), toàn bộ quá trình sẽ bị Rollback để tránh việc "giữ chỗ ảo" hoặc sai lệch thống kê.
+---
 
-## 8. Xác nhận từ Admin (Admin Confirmation)
-Sau khi đặt lịch thành công (`pending`), Admin sẽ thực hiện các bước sau trong trang quản trị:
-- **Xác nhận trạng thái:** Admin kiểm tra thông tin và nhấn "Xác nhận hoàn thành".
-- **Chuyển đổi trạng thái:** Hệ thống cập nhật `Appointment.status` từ `pending` sang `completed`.
-- **Đồng bộ hóa:** UI của bệnh nhân tại mục "Lịch sử khám bệnh" sẽ tự động chuyển từ "Chờ xác nhận" sang "Đã khám xong".
+## 3. Quy tắc Ràng buộc (Business Rules)
+- **Định danh Bệnh nhân:** Tìm kiếm ưu tiên theo `phone`. Nếu trùng SĐT, đối chiếu `fullName` và `dateOfBirth`.
+- **Mã Lịch hẹn:** Mỗi `Appointment` luôn có một `appointmentCode` duy nhất (VD: `LH2404280001`).
+- **Khóa Slot:** Khi `bookedCount >= maxPatients`, slot chuyển sang `booked` và không thể đặt thêm.
+- **Tính toàn vẹn:** Mọi thao tác (Tạo BN + Tạo Lịch + Cập nhật Slot) đều nằm trong `prisma.$transaction`.
 
-## 9. Hành vi Giao diện & Quản lý Slot (UI Behavior & Slot Management)
-Để đảm bảo trải nghiệm người dùng và tránh đặt trùng lịch:
-- **Vô hiệu hóa Slot:** Khi một khung giờ (TimeSlot) đã có 1 bệnh nhân đặt (`bookedCount >= maxPatients`, mặc định `maxPatients = 1`), khung giờ đó BẮT BUỘC phải:
-  - Hiển thị màu xám hoặc trạng thái disable.
-  - Hiển thị nhãn/tooltip thông báo "Hết chỗ".
-  - Ngăn chặn hành động click chọn của người dùng.
-- **Hiển thị trạng thái bệnh nhân:**
-  - `pending`: Hiển thị "Chờ xác nhận" (thường dùng màu vàng/cam).
-  - `completed`: Hiển thị "Đã khám xong" (thường dùng màu xanh lá).
-
-## 10. Admin Đặt lịch hộ (Admin/Staff Manual Booking)
-Dành cho trường hợp bệnh nhân gọi điện thoại hoặc đến trực tiếp tại quầy:
-- **Tiếp nhận:** Admin/Lễ tân lấy thông tin bệnh nhân (SĐT, Họ tên).
-- **Chọn khung giờ:** Admin chọn khung giờ (`TimeSlot`) còn trống trên giao diện quản lý lịch.
-- **Tạo lịch hẹn:** Admin thực hiện tạo mã lịch hẹn cho bệnh nhân. Trạng thái có thể được xác nhận ngay lập tức (`confirmed`) hoặc `pending` tùy theo quy trình phòng khám.
-- **Đồng bộ hóa:** Slot đó sẽ ngay lập tức được đánh dấu là `booked` trên toàn hệ thống để tránh trùng lặp.
-
+## 4. Trạng thái Lịch hẹn (State Machine)
+1. `pending`: Chờ thanh toán cọc (chỉ dành cho khách tự đặt).
+2. `confirmed`: Đã xác nhận (đã cọc hoặc Admin đặt hộ).
+3. `checked_in`: Bệnh nhân đã có mặt tại phòng khám.
+4. `in_progress`: Đang trong phòng khám cùng bác sĩ.
+5. `examined`: Đã khám xong, chờ phát thuốc/thanh toán viện phí.
+6. `completed`: Đã nhận thuốc và hoàn tất mọi thủ tục.
+7. `cancelled`: Lịch bị hủy (nhả slot về `available`).

@@ -42,3 +42,22 @@ model DoctorWorkDayException {
   @@unique([doctorId, exceptionDate, session])
   @@map("doctor_work_day_exceptions")
 }
+
+// SESSION CONFIG (Cấu hình khung giờ các buổi - Global)
+model SessionConfig {
+  id           String      @id @default(uuid()) @db.Uuid
+  session      SessionType @unique
+  label        String      @db.VarChar(50) // "Buổi Sáng"
+  startHour    Int         // 8
+  startMinute  Int         @default(0)
+  endHour      Int         // 12
+  endMinute    Int         @default(0)
+  slotDuration Int         @default(30) // phút mỗi slot
+  isActive     Boolean     @default(true)
+  displayOrder Int         @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("session_configs")
+}

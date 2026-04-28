@@ -10,6 +10,7 @@ import {
   UserCog,
   LayoutGrid,
   Pill,
+  Clock,
 } from "lucide-react";
 
 export const adminNavItems: AdminNavItem[] = [
@@ -22,7 +23,7 @@ export const adminNavItems: AdminNavItem[] = [
   },
   {
     id: "booking",
-    title: "Lịch khám",
+    title: "Lịch hẹn",
     icon: CalendarPlus,
     href: ROUTES.ADMIN_BOOKING,
     badgeVariant: "warning",
@@ -30,10 +31,17 @@ export const adminNavItems: AdminNavItem[] = [
   },
   {
     id: "schedule",
-    title: "Ca khám",
+    title: "Lịch khám",
     icon: CalendarDays,
     href: ROUTES.ADMIN_SCHEDULE,
-    description: "Lịch theo Calendar, quản lý timeslots",
+    description: "Lịch theo Calendar, quản lý lịch làm việc",
+  },
+  {
+    id: "session-config",
+    title: "Ca & Khung giờ",
+    icon: Clock,
+    href: ROUTES.ADMIN_SESSION_CONFIG,
+    description: "Cấu hình giờ bắt đầu, kết thúc & thời lượng ca",
   },
   {
     id: "patients",

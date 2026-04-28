@@ -1,4 +1,4 @@
-import { Prisma } from "../../../prisma/generated/prisma/client";
+import { Prisma } from "../../../prisma/generated/prisma";
 import { prisma } from "../../config/config.database";
 import {
   CreateStaffDto,

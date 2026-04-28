@@ -1,29 +1,30 @@
 "use client";
 
 import { Loader2, Zap } from "lucide-react";
+import { SessionConfig } from "@/types/schedule";
 
 interface ManualModePanelProps {
   manualDatesCount: number;
-  manualSessions: {
-    morning: boolean;
-    afternoon: boolean;
-    evening: boolean;
-  };
+  sessionConfigs: SessionConfig[];
+  manualSessions: Record<string, boolean>;
   onSessionChange: (
-    session: "morning" | "afternoon" | "evening",
+    session: string,
     value: boolean,
   ) => void;
-  onGenerate: () => void;
   generating: boolean;
 }
 
 export function ManualModePanel({
   manualDatesCount,
+  sessionConfigs,
   manualSessions,
   onSessionChange,
-  onGenerate,
   generating,
-}: ManualModePanelProps) {
+  onGenerate,
+}: ManualModePanelProps & { onGenerate?: () => void }) {
+  const activeConfigs = sessionConfigs
+    .filter(c => c.isActive)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
   return (
     <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl mb-5 shadow-sm animate-in fade-in zoom-in-95 duration-200">
       <h3 className="font-bold text-amber-800 flex items-center gap-2 mb-1">
@@ -48,29 +49,25 @@ export function ManualModePanel({
         <div className="w-px h-8 bg-gray-200"></div>
 
         <div className="flex gap-4">
-          <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={manualSessions.morning}
-              onChange={(e) => onSessionChange("morning", e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600"
-            />
-            Buổi Sáng
-          </label>
-          <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={manualSessions.afternoon}
-              onChange={(e) => onSessionChange("afternoon", e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600"
-            />
-            Buổi Chiều
-          </label>
+          {activeConfigs.map((cfg) => (
+            <label
+              key={cfg.session}
+              className="flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                checked={manualSessions[cfg.session] || false}
+                onChange={(e) => onSessionChange(cfg.session, e.target.checked)}
+                className="w-4 h-4 rounded text-indigo-600"
+              />
+              {cfg.label}
+            </label>
+          ))}
         </div>
 
         <button
-          onClick={onGenerate}
           disabled={generating || manualDatesCount === 0}
+          onClick={onGenerate}
           className="ml-auto flex items-center gap-2 bg-amber-600/80 hover:bg-amber-600 disabled:opacity-50 text-white font-bold py-2 px-6 rounded-xl transition-colors shadow-sm"
         >
           {generating && <Loader2 className="w-4 h-4 animate-spin" />} Tạo lịch

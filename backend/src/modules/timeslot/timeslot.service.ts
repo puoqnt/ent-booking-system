@@ -1,4 +1,5 @@
 import { prisma } from "../../config/config.database";
+import { SessionType } from "../../../prisma/generated/prisma";
 import { AppError } from "../../common/middlewares/error.middleware";
 import {
   FilterTimeSlotDto,
@@ -11,14 +12,8 @@ import {
   tomorrowVN,
   daysFromNowVN,
 } from "../../common/utils/datetime.util";
+import { sessionConfigService } from "../session-config/session-config.service";
 
-// Định nghĩa khoảng thời gian cho các ca (Session)
-export const SESSION_HOURS = {
-  morning: { start: 8, end: 12 }, // 08:00 – 12:00
-  afternoon: { start: 14, end: 18 }, // 14:00 – 18:00
-};
-
-export const SLOT_DURATION_MINUTES = 30;
 export const VIRTUAL_PREFIX = "virtual";
 
 // Helper: Sinh ID ảo cho slot
@@ -29,7 +24,7 @@ const generateVirtualId = (doctorId: string, date: Date, startTime: Date) => {
 };
 
 export const timeslotService = {
-  // Sinh khung giờ tự động hoặc thủ công
+  // Sinh khung giờ tự động
   generateSlots: async (data: GenerateTimeSlotsDto) => {
     const { doctorId, startDate, endDate, dates, sessions } = data;
 
@@ -73,11 +68,11 @@ export const timeslotService = {
     today.setUTCHours(0, 0, 0, 0); // start of today UTC
 
     for (const currentDate of daysToProcess) {
+      // Lấy cấu hình session từ DB cho ngày cụ thể
+      const sessionConfigMap = await sessionConfigService.getActiveSessionsMap();
+
       // Bỏ qua nếu ngày nhỏ hơn ngày hiện tại (cấm đặt lịch quá khứ)
       if (currentDate < today) continue;
-
-      // Lỗi logic ngày nghỉ: Bỏ qua không sinh khung giờ khám vào Chủ Nhật (getDay() === 0)
-      // if (currentDate.getDay() === 0) continue;
 
       const sessionsToWork = new Set<string>();
 
@@ -107,32 +102,48 @@ export const timeslotService = {
       }
 
       sessionsToWork.forEach((session) => {
-        const sessionTime =
-          SESSION_HOURS[session as keyof typeof SESSION_HOURS];
-        if (!sessionTime) return;
+        const sessionCfg = sessionConfigMap[session];
+        if (!sessionCfg) return; // Session không có config hoặc không active
 
+        const slotDuration = sessionCfg.slotDuration;
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
         const date = currentDate.getDate();
 
         let currentSlotStart = new Date(
-          Date.UTC(year, month, date, sessionTime.start, 0, 0, 0),
+          Date.UTC(
+            year,
+            month,
+            date,
+            sessionCfg.startHour,
+            sessionCfg.startMinute,
+            0,
+            0,
+          ),
         );
         const sessionEndTime = new Date(
-          Date.UTC(year, month, date, sessionTime.end, 0, 0, 0),
+          Date.UTC(
+            year,
+            month,
+            date,
+            sessionCfg.endHour,
+            sessionCfg.endMinute,
+            0,
+            0,
+          ),
         );
 
         while (currentSlotStart < sessionEndTime) {
           const slotEnd = new Date(currentSlotStart);
           slotEnd.setUTCMinutes(
-            currentSlotStart.getUTCMinutes() + SLOT_DURATION_MINUTES,
+            currentSlotStart.getUTCMinutes() + slotDuration,
           );
 
           if (slotEnd <= sessionEndTime) {
             newSlots.push({
               doctorId,
               slotDate: currentDate,
-              session: session as "morning" | "afternoon" | "evening",
+              session: session as SessionType,
               startTime: new Date(currentSlotStart),
               endTime: new Date(slotEnd),
               status: "available",
@@ -263,26 +274,46 @@ export const timeslotService = {
             }
           });
 
-          sessionsToWork.forEach((session) => {
-            const sessionTime =
-              SESSION_HOURS[session as keyof typeof SESSION_HOURS];
-            if (!sessionTime) return;
+          // Lấy cấu hình session từ DB cho ngày cụ thể
+          const sessionConfigMap =
+            await sessionConfigService.getActiveSessionsMap();
 
+          sessionsToWork.forEach((session) => {
+            const sessionCfg = sessionConfigMap[session];
+            if (!sessionCfg) return;
+
+            const slotDuration = sessionCfg.slotDuration;
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
             const date = currentDate.getDate();
 
             let currentSlotStart = new Date(
-              Date.UTC(year, month, date, sessionTime.start, 0, 0, 0),
+              Date.UTC(
+                year,
+                month,
+                date,
+                sessionCfg.startHour,
+                sessionCfg.startMinute,
+                0,
+                0,
+              ),
             );
             const sessionEndTime = new Date(
-              Date.UTC(year, month, date, sessionTime.end, 0, 0, 0),
+              Date.UTC(
+                year,
+                month,
+                date,
+                sessionCfg.endHour,
+                sessionCfg.endMinute,
+                0,
+                0,
+              ),
             );
 
             while (currentSlotStart < sessionEndTime) {
               const slotEnd = new Date(currentSlotStart);
               slotEnd.setUTCMinutes(
-                currentSlotStart.getUTCMinutes() + SLOT_DURATION_MINUTES,
+                currentSlotStart.getUTCMinutes() + slotDuration,
               );
 
               if (slotEnd <= sessionEndTime) {
@@ -358,28 +389,6 @@ export const timeslotService = {
       throw new AppError("Không thể xóa ca khám đã có bệnh nhân đặt", 409);
 
     return await prisma.timeSlot.delete({ where: { id } });
-  },
-
-  // Sinh lịch tự động 3 tuần kế tiếp (từ ngày mai)
-  generateNext3Weeks: async (doctorId: string) => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(0, 0, 0, 0);
-
-    const endDate = new Date(tomorrow);
-    endDate.setDate(endDate.getDate() + 20); // 3 tuần = 21 ngày (ngày mai + 20)
-
-    const startDateStr = tomorrowVN();
-    const endDateStr = daysFromNowVN(21); // 3 tuần = ngày mai + 20 ngày
-
-    // Tái sử dụng logic generateSlots, bọc trong transaction
-    return await prisma.$transaction(async () => {
-      return timeslotService.generateSlots({
-        doctorId,
-        startDate: startDateStr,
-        endDate: endDateStr,
-      });
-    });
   },
 
   // Lấy tất cả slots (Admin view — không filter available-only)

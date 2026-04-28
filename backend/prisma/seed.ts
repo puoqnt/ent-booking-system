@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, NotificationType } from "./generated/prisma/client";
+import { PrismaClient, NotificationType } from "./generated/prisma";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -68,6 +68,18 @@ async function main() {
     create: {
       password: SEED_PASSWORD,
       email: "admin@entkham.vn",
+      roleId: roleAdmin.id,
+      isActive: true,
+      isVerified: true,
+    },
+  });
+
+  const adminGmailUser = await prisma.user.upsert({
+    where: { email: "admin@gmail.com" },
+    update: {},
+    create: {
+      password: SEED_PASSWORD,
+      email: "admin@gmail.com",
       roleId: roleAdmin.id,
       isActive: true,
       isVerified: true,
@@ -179,6 +191,19 @@ async function main() {
     },
   });
 
+  // 1 Doctor User
+  const doctorUserAccount = await prisma.user.upsert({
+    where: { email: "doctor.hung@gmail.com" },
+    update: {},
+    create: {
+      password: SEED_PASSWORD,
+      email: "doctor.hung@gmail.com",
+      roleId: roleDoctor.id,
+      isActive: true,
+      isVerified: true,
+    },
+  });
+
   console.log("   ✅ 10 users created");
   console.log("   🔑 Mật khẩu chung: 123456\n");
 
@@ -273,8 +298,11 @@ async function main() {
   console.log("🩺 Tạo Doctor...");
   const doctor = await prisma.doctor.upsert({
     where: { slug: "bs-nguyen-van-hung" },
-    update: {},
+    update: {
+      userId: doctorUserAccount.id,
+    },
     create: {
+      userId: doctorUserAccount.id,
       slug: "bs-nguyen-van-hung",
       title: "ThS.BS",
       fullName: "Nguyễn Văn Hùng",
@@ -284,7 +312,7 @@ async function main() {
       bio: "Hơn 15 năm kinh nghiệm trong lĩnh vực Tai Mũi Họng, từng công tác tại Bệnh viện Tai Mũi Họng TW.",
       practiceStartDate: new Date("2010-06-01"),
       phone: "0956789012",
-      email: "bs.hung@entkham.vn",
+      email: "doctor.hung@gmail.com",
       isActive: true,
       isAcceptingPatients: true,
     },
@@ -643,16 +671,14 @@ async function main() {
       await prisma.medicalRecord.create({
         data: {
           appointmentId: appointment3.id,
+          patientId: patient3.id,
+          doctorId: doctor.id,
           recordCode,
+          chiefComplaint: "Nghẹt mũi mãn tính, khó thở",
           diagnosis: "Viêm mũi dị ứng mãn tính độ III",
           icd10Code: "J30.1",
-          prescription:
-            "Thuốc rửa mũi NaCl 0.9%, Thuốc xịt Nasonex 50mcg x 2 nhát mỗi lỗ mũi/ngày, uống Cetirizin 10mg 1v/ngày",
           treatmentPlan:
             "Điều trị 2 tuần, tái khám sau 14 ngày. Tránh khói bụi, vật nuôi.",
-          entSymptoms:
-            "Nghẹt mũi 2 bên, chảy nước mũi trong, hắt hơi > 5 lần/ngày",
-          followUpDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
           notes: "Bệnh nhân dị ứng phấn hoa mùa. Tư vấn môi trường sống.",
           createdBy: nurse1User.id,
           isDispensed: true,
@@ -679,14 +705,14 @@ async function main() {
       await prisma.medicalRecord.create({
         data: {
           appointmentId: appointment2.id,
+          patientId: patient2.id,
+          doctorId: doctor.id,
           recordCode: recordCode2,
+          chiefComplaint: "Đau tai trái, ù tai",
           diagnosis: "Viêm tai giữa cấp tính",
           icd10Code: "H66.0",
-          prescription:
-            "Amoxicillin 500mg x 3 lần/ngày x 7 ngày. Nhỏ tai Otipax 3 giọt x 2 lần/ngày.",
           hearingTestResult:
             "Ngưỡng nghe tần số 500-4000Hz tăng 25-30dB tai trái",
-          entSymptoms: "Đau tai trái, ù tai, nghe kém, sốt nhẹ",
           notes: "Hẹn kiểm tra lại sau 1 tuần",
           createdBy: nurse2User.id,
           isDispensed: false,
@@ -701,6 +727,55 @@ async function main() {
   // 10. NOTIFICATIONS (5 thông báo)
   // ==============================
   console.log("🔔 Tạo Notifications...");
+
+  // ==============================
+  // 11. SESSION CONFIGS (Cấu hình ca khám)
+  // ==============================
+  const sessions = ["morning", "afternoon", "evening"] as const;
+
+  for (const session of sessions) {
+    let label = "";
+    let startHour = 0;
+    let endHour = 0;
+    let displayOrder = 0;
+
+    if (session === "morning") {
+      label = "Buổi Sáng";
+      startHour = 8;
+      endHour = 12;
+      displayOrder = 1;
+    } else if (session === "afternoon") {
+      label = "Buổi Chiều";
+      startHour = 14;
+      endHour = 18;
+      displayOrder = 2;
+    } else {
+      label = "Buổi Tối";
+      startHour = 18;
+      endHour = 21;
+      displayOrder = 3;
+    }
+
+    await prisma.sessionConfig.upsert({
+      where: { session: session as any },
+      update: {
+        label,
+        startHour,
+        endHour,
+        isActive: true,
+        displayOrder,
+      },
+      create: {
+        session: session as any,
+        label,
+        startHour,
+        endHour,
+        isActive: true,
+        displayOrder,
+      },
+    });
+  }
+  console.log("   ✅ Đã cấu hình ca khám mặc định (Sáng, Chiều, Tối)\n");
 
   await prisma.notification.createMany({
     data: [

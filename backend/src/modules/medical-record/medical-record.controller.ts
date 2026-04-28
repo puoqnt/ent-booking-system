@@ -52,7 +52,7 @@ export const medicalRecordController = {
 
       // 2. Parse query và gán doctorId
       const parsed = filterMedicalRecordDto.safeParse(req.query);
-      const queryData = parsed.success ? { ...parsed.data } : {};
+      const queryData: any = parsed.success ? { ...parsed.data } : {};
       queryData.doctorId = doctor.id;
 
       console.log("[DEBUG-CONTROLLER] Final queryData:", JSON.stringify(queryData));

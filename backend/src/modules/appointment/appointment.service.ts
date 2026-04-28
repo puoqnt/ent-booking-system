@@ -9,10 +9,9 @@ import {
 import { auditLogService } from "../audit-log/audit-log.service";
 import {
   VIRTUAL_PREFIX,
-  SESSION_HOURS,
-  SLOT_DURATION_MINUTES,
 } from "../timeslot/timeslot.service";
 import { isSameDateVN } from "../../common/utils/datetime.util";
+import { SessionType } from "../../../prisma/generated/prisma";
 
 const generateAppointmentCode = (): string => {
   const now = new Date();
@@ -79,6 +78,24 @@ export const appointmentService = {
         const hours = Number(parts[3]);
         const minutes = Number(parts[4]);
 
+        // Lấy cấu hình session động từ DB
+        const sessionConfigs = await (tx as any).sessionConfig.findMany({ where: { isActive: true } });
+        
+        // Tìm session phù hợp với giờ bắt đầu
+        const startTotalMinutes = hours * 60 + minutes;
+        const matchedCfg = sessionConfigs.find((c: any) => {
+          const cfgStart = c.startHour * 60 + c.startMinute;
+          const cfgEnd = c.endHour * 60 + c.endMinute;
+          return startTotalMinutes >= cfgStart && startTotalMinutes < cfgEnd;
+        });
+
+        if (!matchedCfg) {
+          throw new AppError("Khung giờ không nằm trong bất kỳ buổi khám nào được cấu hình", 400);
+        }
+
+        const slotDuration = matchedCfg.slotDuration;
+        const session = matchedCfg.session as SessionType;
+
         const slotDate = new Date(dateStr);
         const startTime = new Date(
           Date.UTC(
@@ -93,25 +110,33 @@ export const appointmentService = {
         );
         const endTime = new Date(startTime);
         endTime.setUTCMinutes(
-          startTime.getUTCMinutes() + SLOT_DURATION_MINUTES,
+          startTime.getUTCMinutes() + slotDuration,
         );
 
         // Kiểm tra tính hợp lệ của Virtual Slot so với lịch định kỳ/ngoại lệ
         const dayOfWeek = slotDate.getDay();
+        
+        // Nghỉ Chủ Nhật
+        if (dayOfWeek === 0) {
+          throw new AppError("Phòng khám không làm việc vào Chủ Nhật", 400);
+        }
+
         const recurring = await (tx as any).doctorRecurringSchedule.findFirst({
-          where: { doctorId, dayOfWeek, isActive: true },
+          where: { doctorId, dayOfWeek, session, isActive: true },
         });
         const exception = await (tx as any).doctorWorkDayException.findFirst({
-          where: { doctorId, exceptionDate: slotDate },
+          where: { doctorId, exceptionDate: slotDate, OR: [{ session: null }, { session }] },
         });
 
         // Nếu có exception nghỉ cả ngày hoặc nghỉ buổi đó thì không cho đặt
-        if (exception && !exception.isAvailable) {
+        const sessionOff = exception && !exception.isAvailable;
+        if (sessionOff) {
           throw new AppError(
             "Bác sĩ không có lịch khám vào thời gian này (Nghỉ)",
             400,
           );
         }
+
         // Nếu không có lịch định kỳ và không có ngoại lệ làm thêm thì không cho đặt
         if (!recurring && (!exception || !exception.isAvailable)) {
           throw new AppError(
@@ -121,7 +146,6 @@ export const appointmentService = {
         }
 
         // Tạo TimeSlot thật (dùng create để fail nếu đã có người khác tạo trước bằng ID vật lý)
-        // Lưu ý: createMany skipDuplicates có thể dùng nếu muốn an toàn hơn, nhưng ở đây ta dùng updateOrCreate hoặc check trước.
         const existingSlot = await (tx as any).timeSlot.findFirst({
           where: { doctorId, slotDate, startTime },
         });
@@ -129,11 +153,6 @@ export const appointmentService = {
         if (existingSlot) {
           finalSlotId = existingSlot.id;
         } else {
-          // Xác định session từ giờ
-          let session: "morning" | "afternoon" | "evening" = "morning";
-          if (hours >= 18) session = "evening";
-          else if (hours >= (SESSION_HOURS as any).afternoon?.start || hours >= 13) session = "afternoon";
-
           const newSlot = await (tx as any).timeSlot.create({
             data: {
               doctorId,

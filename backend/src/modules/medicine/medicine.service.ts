@@ -18,9 +18,13 @@ export const generateMedicineCode = async (): Promise<string> => {
 export const medicineService = {
   create: async (data: CreateMedicineDto) => {
     const medicineCode = await generateMedicineCode();
+    const normalizedData = {
+      ...data,
+      usageRoute: data.usageRoute?.toLowerCase().trim() || null,
+    };
     return await prisma.medicine.create({
       data: {
-        ...data,
+        ...normalizedData,
         medicineCode,
       },
       include: { category: true },
@@ -56,9 +60,13 @@ export const medicineService = {
     if (!medicine) {
       throw new AppError("Không tìm thấy thuốc", 404);
     }
+    const normalizedData = {
+      ...data,
+      usageRoute: data.usageRoute ? data.usageRoute.toLowerCase().trim() : data.usageRoute,
+    };
     return await prisma.medicine.update({
       where: { id },
-      data,
+      data: normalizedData,
       include: { category: true },
     });
   },

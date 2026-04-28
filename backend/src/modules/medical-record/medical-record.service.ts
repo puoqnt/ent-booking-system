@@ -44,20 +44,22 @@ export const medicalRecordService = {
     // 3. Thực thi nghiệp vụ trong TRANSACTION
     const result = await prisma.$transaction(async (tx) => {
       // 3a. Tạo bệnh án
-      const { followUpDate, prescriptionItems, ...rest } = data;
+      const { prescriptionItems, ...rest } = data;
       const record = await tx.medicalRecord.create({
         data: {
           ...rest,
           recordCode,
           createdBy: createdByUserId,
-          followUpDate: followUpDate ? new Date(followUpDate) : null,
           attachments: data.attachments || [],
           // Nếu có prescriptionItems, tạo luôn
           ...(prescriptionItems &&
             prescriptionItems.length > 0 && {
               prescriptionItems: {
                 createMany: {
-                  data: prescriptionItems,
+                  data: prescriptionItems.map((item) => ({
+                    ...item,
+                    usageRoute: item.usageRoute?.toLowerCase().trim() || null,
+                  })),
                 },
               },
             }),

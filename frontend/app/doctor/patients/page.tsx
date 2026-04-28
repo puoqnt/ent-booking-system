@@ -22,16 +22,12 @@ import { useState } from "react";
 import { Badge, Tag, Tooltip } from "antd";
 
 export default function DoctorMedicalRecordsPage() {
-  const {
-    dateFilter,
-    setDateFilter,
-    records,
-    loading,
-    error,
-  } = useMedicalRecordHistory();
+  const { dateFilter, setDateFilter, records, loading, error } =
+    useMedicalRecordHistory();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedRecord, setSelectedRecord] = useState<MedicalRecordResponse | null>(null);
+  const [selectedRecord, setSelectedRecord] =
+    useState<MedicalRecordResponse | null>(null);
 
   const filteredRecords = records.filter((rec) => {
     if (!searchTerm) return true;
@@ -39,8 +35,9 @@ export default function DoctorMedicalRecordsPage() {
     const patientName = rec.appointment?.patient?.fullName?.toLowerCase() || "";
     const patientPhone = rec.appointment?.patient?.phone || "";
     const recordCode = rec.recordCode?.toLowerCase() || "";
-    const patientCode = rec.appointment?.patient?.patientCode?.toLowerCase() || "";
-    
+    const patientCode =
+      rec.appointment?.patient?.patientCode?.toLowerCase() || "";
+
     return (
       patientName.includes(term) ||
       patientPhone.includes(term) ||
@@ -57,7 +54,7 @@ export default function DoctorMedicalRecordsPage() {
             <ClipboardList className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
               Lịch sử Bệnh án
             </h1>
             <p className="text-sm text-gray-500 font-medium mt-0.5">
@@ -125,8 +122,12 @@ export default function DoctorMedicalRecordsPage() {
         ) : filteredRecords.length === 0 ? (
           <div className="p-16 text-center text-slate-500">
             <ClipboardList className="w-16 h-16 text-slate-200 mx-auto mb-4" />
-            <p className="font-bold text-lg text-slate-600">Không có bệnh án nào</p>
-            <p className="text-sm mt-1">Chưa có dữ liệu bệnh án phù hợp với bộ lọc hiện tại.</p>
+            <p className="font-bold text-lg text-slate-600">
+              Không có bệnh án nào
+            </p>
+            <p className="text-sm mt-1">
+              Chưa có dữ liệu bệnh án phù hợp với bộ lọc hiện tại.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -143,7 +144,10 @@ export default function DoctorMedicalRecordsPage() {
               </thead>
               <tbody className="divide-y divide-slate-50">
                 {filteredRecords.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-blue-50/30 transition-colors group">
+                  <tr
+                    key={rec.id}
+                    className="hover:bg-blue-50/30 transition-colors group"
+                  >
                     <td className="px-6 py-4">
                       <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">
                         {rec.recordCode}
@@ -155,7 +159,8 @@ export default function DoctorMedicalRecordsPage() {
                           {rec.appointment?.patient?.fullName}
                         </span>
                         <span className="text-xs text-gray-400 font-medium">
-                          {rec.appointment?.patient?.patientCode || rec.appointment?.patient?.phone}
+                          {rec.appointment?.patient?.patientCode ||
+                            rec.appointment?.patient?.phone}
                         </span>
                       </div>
                     </td>
@@ -174,9 +179,23 @@ export default function DoctorMedicalRecordsPage() {
                     </td>
                     <td className="px-6 py-4 text-center">
                       {rec.isDispensed ? (
-                        <Tag color="success" icon={<CheckCircle2 className="w-3 h-3" />} className="rounded-full px-3 py-0.5 font-bold"> ĐÃ CẤP </Tag>
+                        <Tag
+                          color="success"
+                          icon={<CheckCircle2 className="w-3 h-3" />}
+                          className="rounded-full px-3 py-0.5 font-bold"
+                        >
+                          {" "}
+                          ĐÃ CẤP{" "}
+                        </Tag>
                       ) : (
-                        <Tag color="warning" icon={<Clock className="w-3 h-3" />} className="rounded-full px-3 py-0.5 font-bold"> CHỜ </Tag>
+                        <Tag
+                          color="warning"
+                          icon={<Clock className="w-3 h-3" />}
+                          className="rounded-full px-3 py-0.5 font-bold"
+                        >
+                          {" "}
+                          CHỜ{" "}
+                        </Tag>
                       )}
                     </td>
                     <td className="px-6 py-4 text-right">
@@ -198,7 +217,10 @@ export default function DoctorMedicalRecordsPage() {
       {/* Modal chi tiết bệnh án */}
       {selectedRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setSelectedRecord(null)} />
+          <div
+            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            onClick={() => setSelectedRecord(null)}
+          />
           <div className="relative bg-white rounded-[2rem] shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-300">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-600 text-white">
               <div className="flex items-center gap-3">
@@ -207,10 +229,15 @@ export default function DoctorMedicalRecordsPage() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg">Chi Tiết Bệnh Án</h3>
-                  <p className="text-xs text-blue-100 font-bold opacity-80 uppercase tracking-widest">{selectedRecord.recordCode}</p>
+                  <p className="text-xs text-blue-100 font-bold opacity-80 uppercase tracking-widest">
+                    {selectedRecord.recordCode}
+                  </p>
                 </div>
               </div>
-              <button onClick={() => setSelectedRecord(null)} className="hover:bg-white/10 p-2 rounded-xl transition-colors">
+              <button
+                onClick={() => setSelectedRecord(null)}
+                className="hover:bg-white/10 p-2 rounded-xl transition-colors"
+              >
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -224,9 +251,15 @@ export default function DoctorMedicalRecordsPage() {
                       <User className="w-3.5 h-3.5" /> Bệnh nhân
                     </h4>
                     <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                      <p className="font-bold text-slate-800 text-base">{selectedRecord.appointment?.patient?.fullName}</p>
-                      <p className="text-sm text-slate-500 font-medium mt-1">{selectedRecord.appointment?.patient?.phone}</p>
-                      <p className="text-xs text-slate-400 mt-2 italic">{selectedRecord.appointment?.patient?.address}</p>
+                      <p className="font-bold text-slate-800 text-base">
+                        {selectedRecord.appointment?.patient?.fullName}
+                      </p>
+                      <p className="text-sm text-slate-500 font-medium mt-1">
+                        {selectedRecord.appointment?.patient?.phone}
+                      </p>
+                      <p className="text-xs text-slate-400 mt-2 italic">
+                        {selectedRecord.appointment?.patient?.address}
+                      </p>
                     </div>
                   </section>
 
@@ -237,20 +270,28 @@ export default function DoctorMedicalRecordsPage() {
                       </h4>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-rose-50 p-3 rounded-xl border border-rose-100">
-                          <p className="text-[10px] text-rose-400 font-bold uppercase">Mạch</p>
-                          <p className="text-sm font-extrabold text-rose-700">{selectedRecord.vitalSigns.pulse} <small>bpm</small></p>
+                          <p className="text-[10px] text-rose-400 font-bold uppercase">
+                            Mạch
+                          </p>
+                          <p className="text-sm font-extrabold text-rose-700">
+                            {selectedRecord.vitalSigns.pulse} <small>bpm</small>
+                          </p>
                         </div>
                         <div className="bg-amber-50 p-3 rounded-xl border border-amber-100">
-                          <p className="text-[10px] text-amber-400 font-bold uppercase">Nhiệt độ</p>
-                          <p className="text-sm font-extrabold text-amber-700">{selectedRecord.vitalSigns.temp}°C</p>
+                          <p className="text-[10px] text-amber-400 font-bold uppercase">
+                            Nhiệt độ
+                          </p>
+                          <p className="text-sm font-extrabold text-amber-700">
+                            {selectedRecord.vitalSigns.temp}°C
+                          </p>
                         </div>
                         <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
-                          <p className="text-[10px] text-blue-400 font-bold uppercase">Huyết áp</p>
-                          <p className="text-sm font-extrabold text-blue-700">{selectedRecord.vitalSigns.bloodPressure}</p>
-                        </div>
-                        <div className="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
-                          <p className="text-[10px] text-emerald-400 font-bold uppercase">Cân nặng</p>
-                          <p className="text-sm font-extrabold text-emerald-700">{selectedRecord.vitalSigns.weight}kg</p>
+                          <p className="text-[10px] text-blue-400 font-bold uppercase">
+                            Huyết áp
+                          </p>
+                          <p className="text-sm font-extrabold text-blue-700">
+                            {selectedRecord.vitalSigns.bloodPressure}
+                          </p>
                         </div>
                       </div>
                     </section>
@@ -261,60 +302,86 @@ export default function DoctorMedicalRecordsPage() {
                 <div className="md:col-span-2 space-y-8">
                   <section>
                     <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-                      <Stethoscope className="w-3.5 h-3.5" /> Chẩn đoán & Kết luận
+                      <Stethoscope className="w-3.5 h-3.5" /> Chẩn đoán & Kết
+                      luận
                     </h4>
                     <div className="space-y-4">
                       <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
-                        <p className="text-xs text-blue-500 font-bold uppercase mb-1">Chẩn đoán chính</p>
-                        <p className="font-bold text-blue-900 text-lg">{selectedRecord.diagnosis}</p>
-                        {selectedRecord.icd10Code && <span className="inline-block mt-2 text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded uppercase">ICD-10: {selectedRecord.icd10Code}</span>}
+                        <p className="text-xs text-blue-500 font-bold uppercase mb-1">
+                          Chẩn đoán chính
+                        </p>
+                        <p className="font-bold text-blue-900 text-lg">
+                          {selectedRecord.diagnosis}
+                        </p>
+                        {selectedRecord.icd10Code && (
+                          <span className="inline-block mt-2 text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded uppercase">
+                            ICD-10: {selectedRecord.icd10Code}
+                          </span>
+                        )}
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                          <p className="text-[10px] text-slate-400 font-bold uppercase mb-2">Triệu chứng (Lý do khám)</p>
-                          <p className="text-sm text-slate-700 font-medium leading-relaxed">{selectedRecord.chiefComplaint}</p>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase mb-2">
+                            Triệu chứng (Lý do khám)
+                          </p>
+                          <p className="text-sm text-slate-700 font-medium leading-relaxed">
+                            {selectedRecord.chiefComplaint}
+                          </p>
                         </div>
                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                          <p className="text-[10px] text-slate-400 font-bold uppercase mb-2">Lời dặn bác sĩ</p>
-                          <p className="text-sm text-slate-700 font-medium leading-relaxed">{selectedRecord.notes || "Không có ghi chú thêm."}</p>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase mb-2">
+                            Lời dặn bác sĩ
+                          </p>
+                          <p className="text-sm text-slate-700 font-medium leading-relaxed">
+                            {selectedRecord.notes || "Không có ghi chú thêm."}
+                          </p>
                         </div>
                       </div>
                     </div>
                   </section>
 
-                  {selectedRecord.prescriptionItems && selectedRecord.prescriptionItems.length > 0 && (
-                    <section>
-                      <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <Pill className="w-3.5 h-3.5" /> Đơn thuốc chỉ định
-                      </h4>
-                      <div className="border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-                        <table className="w-full text-left">
-                          <thead className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase">
-                            <tr>
-                              <th className="px-4 py-3">Tên thuốc</th>
-                              <th className="px-4 py-3 text-center">SL</th>
-                              <th className="px-4 py-3">Cách dùng</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-50">
-                            {selectedRecord.prescriptionItems.map((item, idx) => (
-                              <tr key={idx} className="text-sm">
-                                <td className="px-4 py-3 font-bold text-slate-700">{item.medicine.name}</td>
-                                <td className="px-4 py-3 text-center font-mono font-bold text-blue-600">{item.quantity} {item.medicine.unit}</td>
-                                <td className="px-4 py-3 text-xs text-slate-500 italic">{item.instruction}</td>
+                  {selectedRecord.prescriptionItems &&
+                    selectedRecord.prescriptionItems.length > 0 && (
+                      <section>
+                        <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                          <Pill className="w-3.5 h-3.5" /> Đơn thuốc chỉ định
+                        </h4>
+                        <div className="border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+                          <table className="w-full text-left">
+                            <thead className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase">
+                              <tr>
+                                <th className="px-4 py-3">Tên thuốc</th>
+                                <th className="px-4 py-3 text-center">SL</th>
+                                <th className="px-4 py-3">Cách dùng</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </section>
-                  )}
+                            </thead>
+                            <tbody className="divide-y divide-slate-50">
+                              {selectedRecord.prescriptionItems.map(
+                                (item, idx) => (
+                                  <tr key={idx} className="text-sm">
+                                    <td className="px-4 py-3 font-bold text-slate-700">
+                                      {item.medicine.name}
+                                    </td>
+                                    <td className="px-4 py-3 text-center font-mono font-bold text-blue-600">
+                                      {item.quantity} {item.medicine.unit}
+                                    </td>
+                                    <td className="px-4 py-3 text-xs text-slate-500 italic">
+                                      {item.instruction}
+                                    </td>
+                                  </tr>
+                                ),
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </section>
+                    )}
                 </div>
               </div>
             </div>
 
             <div className="p-6 border-t border-slate-100 bg-slate-50/50 flex justify-end">
-              <button 
+              <button
                 onClick={() => setSelectedRecord(null)}
                 className="bg-slate-800 text-white px-8 py-2.5 rounded-2xl font-bold hover:bg-slate-900 shadow-lg shadow-slate-200 transition-all"
               >

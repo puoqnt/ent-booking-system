@@ -43,6 +43,7 @@ const router = Router();
  *     responses:
  *       201: { description: Tạo thành công }
  */
+router.get("/recurring-public", scheduleController.getRecurring);
 router.get("/recurring", authGuard, AdminGuard, scheduleController.getRecurring);
 router.post("/recurring", authGuard, AdminGuard, validateData(createRecurringScheduleDto), scheduleController.createRecurring);
 router.post("/recurring/sync", authGuard, AdminGuard, validateData(syncRecurringScheduleDto), scheduleController.syncRecurring);

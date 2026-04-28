@@ -21,6 +21,7 @@ import paymentRoutes from "./modules/payment/payment.routes";
 import auditLogRoutes from "./modules/audit-log/audit-log.routes";
 import categoryRoutes from "./modules/category/category.routes";
 import medicineRoutes from "./modules/medicine/medicine.routes";
+import sessionConfigRoutes from "./modules/session-config/session-config.routes";
 import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
 
 const app = express();
@@ -59,11 +60,6 @@ app.use(
   }),
 );
 
-app.use((req, res, next) => {
-  console.info(`[API Request]: ${req.method} ${req.url}`);
-  next();
-});
-
 // Health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok", timestamp: new Date() });
@@ -87,6 +83,7 @@ app.use("/api/schedules", scheduleRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/medical-records", medicalRecordRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/session-configs", sessionConfigRoutes);
 
 // Global error handler — must be last
 app.use(errorHandler);

@@ -8,9 +8,8 @@ import { paymentApi } from "@/services/payment.service";
 import { userApi } from "@/services/user.service";
 import type { CreateAppointmentPayload } from "@/types/appointment";
 
-/**
- * Hook quản lý toàn bộ luồng Đặt lịch khám (Booking Flow)
- */
+import { BOOKING_CONSTANTS } from "@/constants/booking";
+
 export function useBooking() {
   const { user } = useAuthStore();
   const store = useBookingStore();
@@ -187,7 +186,7 @@ export function useBooking() {
     try {
       const paymentRes = await paymentApi.createPaymentUrl({
         appointmentData: buildPayload(),
-        amount: 50000,
+        amount: BOOKING_CONSTANTS.DEFAULT_DEPOSIT_AMOUNT,
       });
 
       const redirectUrl =
@@ -222,7 +221,9 @@ export function useBooking() {
         }
       } catch (err: unknown) {
         const error = err as { message?: string };
-        store.setPaymentError(error?.message || "Không thể xác thực giao dịch.");
+        store.setPaymentError(
+          error?.message || "Không thể xác thực giao dịch.",
+        );
       } finally {
         store.setPaymentSubmitting(false);
       }

@@ -24,17 +24,25 @@ export function useMedicalRecord() {
 
   // ── Form states ────────────────────────────────────────────────────────────
   const [chiefComplaint, setChiefComplaint] = useState("");
+  const [diseaseProcess, setDiseaseProcess] = useState("");
   const [medicalHistory, setMedicalHistory] = useState("");
+  const [familyHistory, setFamilyHistory] = useState("");
 
   // TMH chuyên khoa
   const [examEar, setExamEar] = useState("");
   const [examNose, setExamNose] = useState("");
   const [examThroat, setExamThroat] = useState("");
+  const [examNeck, setExamNeck] = useState("");
 
   // Chẩn đoán
   const [diagnosis, setDiagnosis] = useState("");
+  const [differentialDiagnosis, setDifferentialDiagnosis] = useState("");
   const [icd10Code, setIcd10Code] = useState("");
-  const [followUpDate, setFollowUpDate] = useState("");
+
+  // Chỉ số chuyên khoa
+  const [hearingLevel, setHearingLevel] = useState("");
+  const [tympanometry, setTympanometry] = useState("");
+  const [vaGrade, setVaGrade] = useState("");
 
   // Cận lâm sàng & kết quả
   const [endoscopyResult, setEndoscopyResult] = useState("");
@@ -42,6 +50,7 @@ export function useMedicalRecord() {
 
   // Kế hoạch & lời dặn
   const [treatmentPlan, setTreatmentPlan] = useState("");
+  const [prognosis, setPrognosis] = useState("");
   const [notes, setNotes] = useState("");
 
   // Sinh hiệu
@@ -49,7 +58,7 @@ export function useMedicalRecord() {
 
   // Kê đơn thuốc
   const [prescription, setPrescription] = useState<PrescriptionItem[]>([
-    { medicineId: "", quantity: 1, instruction: "" },
+    { medicineId: "", quantity: 1, usageRoute: "", instruction: "" },
   ]);
   const [attachments, setAttachments] = useState<string[]>([]);
 
@@ -58,19 +67,26 @@ export function useMedicalRecord() {
     if (selectedAppointment) {
       setChiefComplaint(selectedAppointment.symptoms ?? "");
       // Reset các field khác khi đổi bệnh nhân
+      setDiseaseProcess("");
       setMedicalHistory("");
+      setFamilyHistory("");
       setExamEar("");
       setExamNose("");
       setExamThroat("");
+      setExamNeck("");
       setDiagnosis("");
+      setDifferentialDiagnosis("");
       setIcd10Code("");
-      setFollowUpDate("");
       setEndoscopyResult("");
       setLabResults("");
       setTreatmentPlan("");
+      setPrognosis("");
       setNotes("");
       setVitalSigns({});
-      setPrescription([{ medicineId: "", quantity: 1, instruction: "" }]);
+      setHearingLevel("");
+      setTympanometry("");
+      setVaGrade("");
+      setPrescription([{ medicineId: "", quantity: 1, usageRoute: "", instruction: "" }]);
       setAttachments([]);
     }
   }, [selectedAppointment]);
@@ -85,6 +101,9 @@ export function useMedicalRecord() {
     diagnosis.trim() !== "" ||
     treatmentPlan.trim() !== "" ||
     notes.trim() !== "" ||
+    hearingLevel.trim() !== "" ||
+    tympanometry.trim() !== "" ||
+    vaGrade.trim() !== "" ||
     Object.values(vitalSigns).some((v) => v !== undefined && v !== "") ||
     prescription.some(
       (item) => item.medicineId || item.instruction || item.quantity > 1,
@@ -127,7 +146,7 @@ export function useMedicalRecord() {
   const addMedication = () => {
     setPrescription([
       ...prescription,
-      { medicineId: "", quantity: 1, instruction: "" },
+      { medicineId: "", quantity: 1, usageRoute: "", instruction: "" },
     ]);
   };
 
@@ -141,7 +160,16 @@ export function useMedicalRecord() {
     value: PrescriptionItem[K],
   ) => {
     const nextPrescription = [...prescription];
-    nextPrescription[index][field] = value;
+    (nextPrescription[index] as any)[field] = value;
+
+    // Auto-fill usageRoute if medicineId changed and it has a defined route
+    if (field === "medicineId" && value) {
+      const med = medicines.find((m) => m.id === value);
+      if (med?.usageRoute) {
+        nextPrescription[index].usageRoute = med.usageRoute;
+      }
+    }
+
     setPrescription(nextPrescription);
   };
 
@@ -193,17 +221,24 @@ export function useMedicalRecord() {
         patientId: selectedAppointment.patient.id,
         doctorId: selectedAppointment.timeSlot.doctor.id,
         chiefComplaint,
+        diseaseProcess: diseaseProcess || undefined,
         medicalHistory: medicalHistory || undefined,
+        familyHistory: familyHistory || undefined,
         examEar: examEar || undefined,
         examNose: examNose || undefined,
         examThroat: examThroat || undefined,
+        examNeck: examNeck || undefined,
         diagnosis,
+        differentialDiagnosis: differentialDiagnosis || undefined,
         icd10Code: icd10Code || undefined,
+        hearingLevel: hearingLevel || undefined,
+        tympanometry: tympanometry || undefined,
+        vaGrade: vaGrade || undefined,
         endoscopyResult: endoscopyResult || undefined,
         labResults: labResults || undefined,
         treatmentPlan: treatmentPlan || undefined,
+        prognosis: prognosis || undefined,
         notes: notes || undefined,
-        followUpDate: followUpDate || undefined,
         vitalSigns: hasVitalSigns ? vitalSigns : undefined,
         prescriptionItems: cleanPrescription,
         attachments: attachments,
@@ -234,30 +269,44 @@ export function useMedicalRecord() {
     // Form fields
     chiefComplaint,
     setChiefComplaint,
+    diseaseProcess,
+    setDiseaseProcess,
     medicalHistory,
     setMedicalHistory,
+    familyHistory,
+    setFamilyHistory,
     examEar,
     setExamEar,
     examNose,
     setExamNose,
     examThroat,
     setExamThroat,
+    examNeck,
+    setExamNeck,
     diagnosis,
     setDiagnosis,
+    differentialDiagnosis,
+    setDifferentialDiagnosis,
     icd10Code,
     setIcd10Code,
-    followUpDate,
-    setFollowUpDate,
     endoscopyResult,
     setEndoscopyResult,
     labResults,
     setLabResults,
     treatmentPlan,
     setTreatmentPlan,
+    prognosis,
+    setPrognosis,
     notes,
     setNotes,
     vitalSigns,
     setVitalSigns,
+    hearingLevel,
+    setHearingLevel,
+    tympanometry,
+    setTympanometry,
+    vaGrade,
+    setVaGrade,
     // Prescription
     prescription,
     addMedication,

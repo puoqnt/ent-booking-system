@@ -22,15 +22,18 @@ import { DatePicker, Tooltip } from "antd";
 import locale from "antd/es/date-picker/locale/vi_VN";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
+import { BOOKING_CONSTANTS } from "@/constants/booking";
+import { SessionConfig } from "@/types/schedule";
+import { sessionConfigApi } from "@/services/session-config.service";
 
 // Antd DatePicker locale
 dayjs.locale("vi");
 
-const SESSION_LABELS: Record<string, { label: string; icon: React.ReactNode }> =
-  {
-    morning: { label: "Buổi sáng", icon: <Sun className="w-4 h-4" /> },
-    afternoon: { label: "Buổi chiều", icon: <Sunset className="w-4 h-4" /> },
-  };
+const DEFAULT_SESSION_ICONS: Record<string, React.ReactNode> = {
+  morning: <Sun className="w-4 h-4" />,
+  afternoon: <Sunset className="w-4 h-4" />,
+  evening: <Moon className="w-4 h-4" />,
+};
 
 const STEPS = [
   { num: 1, label: "Thông tin", icon: User },
@@ -78,6 +81,11 @@ export default function BookingPage() {
   } = useBooking();
 
   const [showPhoneTooltip, setShowPhoneTooltip] = React.useState(false);
+  const [sessionConfigs, setSessionConfigs] = React.useState<SessionConfig[]>([]);
+
+  React.useEffect(() => {
+    sessionConfigApi.getAll().then(setSessionConfigs).catch(console.error);
+  }, []);
 
   React.useEffect(() => {
     // Tự động gán bác sĩ mặc định (Bác sĩ duy nhất của phòng khám)
@@ -513,23 +521,38 @@ export default function BookingPage() {
                           Chọn buổi
                         </label>
                         <div className="flex gap-3">
-                          {availableSessions.map((session) => {
-                            const info = SESSION_LABELS[session] || {
-                              label: session,
-                              icon: null,
-                            };
-                            const isActive = selectedSession === session;
-                            return (
-                              <button
-                                key={session}
-                                onClick={() => setSelectedSession(session)}
-                                className={`flex items-center gap-2 px-5 py-3 rounded-lg border-2 font-medium transition-all ${isActive ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"}`}
-                              >
-                                {info.icon}
-                                {info.label}
-                              </button>
-                            );
-                          })}
+                          {availableSessions
+                            .sort((a, b) => {
+                              const cfgA = sessionConfigs.find(
+                                (c) => c.session === a,
+                              );
+                              const cfgB = sessionConfigs.find(
+                                (c) => c.session === b,
+                              );
+                              return (
+                                (cfgA?.displayOrder ?? 0) -
+                                (cfgB?.displayOrder ?? 0)
+                              );
+                            })
+                            .map((session) => {
+                              const cfg = sessionConfigs.find(
+                                (c) => c.session === session,
+                              );
+                              const label = cfg ? cfg.label : session;
+                              const icon =
+                                DEFAULT_SESSION_ICONS[session] || null;
+                              const isActive = selectedSession === session;
+                              return (
+                                <button
+                                  key={session}
+                                  onClick={() => setSelectedSession(session)}
+                                  className={`flex items-center gap-2 px-5 py-3 rounded-lg border-2 font-medium transition-all ${isActive ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"}`}
+                                >
+                                  {icon}
+                                  {label}
+                                </button>
+                              );
+                            })}
                         </div>
                       </div>
                     )}
@@ -543,7 +566,9 @@ export default function BookingPage() {
                     </label>
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
                       {filteredSlots.map((slot) => {
-                        const isFull = slot.status !== "available" || slot.bookedCount >= slot.maxPatients;
+                        const isFull =
+                          slot.status !== "available" ||
+                          slot.bookedCount >= slot.maxPatients;
                         const isActive = selectedSlotId === slot.id;
                         return (
                           <button
@@ -652,7 +677,8 @@ export default function BookingPage() {
                       Phí đặt khám:
                     </span>
                     <span className="text-2xl font-extrabold text-blue-600">
-                      50.000 VNĐ
+                      {BOOKING_CONSTANTS.DEFAULT_DEPOSIT_AMOUNT.toLocaleString()}{" "}
+                      VNĐ
                     </span>
                   </div>
                 </div>

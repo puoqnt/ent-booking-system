@@ -34,3 +34,29 @@ export interface WorkDayException {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface SessionConfig {
+  id: string;
+  session: SessionType;
+  label: string;
+  startHour: number;
+  startMinute: number;
+  endHour: number;
+  endMinute: number;
+  slotDuration: number;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpsertSessionConfigPayload {
+  label: string;
+  startHour: number;
+  startMinute?: number;
+  endHour: number;
+  endMinute?: number;
+  slotDuration?: number;
+  isActive?: boolean;
+  displayOrder?: number;
+}

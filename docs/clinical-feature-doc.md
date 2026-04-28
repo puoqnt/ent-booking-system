@@ -32,7 +32,18 @@ Hệ thống sử dụng một chuỗi trạng thái (Enum Status) tuyến tính
 
 - **Dashboard / Lịch khám trong ngày:** Bảng điều khiển riêng biệt, chỉ load các lịch hẹn có trạng thái `WAITING` và `IN_PROGRESS`.
 - **Nút hành động nhanh:** Bấm **"Bắt đầu khám"** để đổi `WAITING` -> `IN_PROGRESS`.
-- **Màn hình Xử lý Bệnh án (Lõi hệ thống):**
-  - Khối 1 (Chẩn đoán): Form nhập Triệu chứng, Chẩn đoán lâm sàng, Lời dặn dò.
-  - Khối 2 (Kê đơn - Dynamic Form): Cho phép thêm/bớt nhiều loại thuốc, chọn từ thư viện thuốc, nhập số lượng, liều dùng chi tiết.
-  - Khối 3 (Hành động): Nút **"Lưu & Hoàn tất khám"** (đổi sang `EXAMINED`) và nút **"In Phiếu Kết Quả"** (xuất ra file PDF để đưa bệnh nhân).
+- **Màn hình Xử lý Bệnh án (Chuẩn MoH 14/BV1):**
+  - **Phần I. Lý do vào viện:** Triệu chứng chính khiến bệnh nhân đi khám.
+  - **Phần II. Hỏi bệnh:** 
+    - Quá trình bệnh lý (diễn tiến triệu chứng).
+    - Tiền sử (Bản thân & Gia đình).
+  - **Phần III. Khám lâm sàng:**
+    - **Khám toàn thân (Sinh hiệu):** Mạch, Nhiệt độ, Huyết áp, Nhịp thở, SpO2, Tri giác, Da niêm mạc. (Lưu ý: Đã loại bỏ trường Cân nặng).
+    - **Khám tại chỗ (TMH):** Khám Tai, Mũi - Xoang, Họng - Thanh quản, Vùng cổ.
+    - **Chỉ số chuyên sâu:** Ngưỡng nghe (dB), Nhĩ lượng (Type A/B/C/As/Ad), Cấp độ VA (1-4).
+  - **Phần IV. Cận lâm sàng:** Kết quả nội soi (hình ảnh/mô tả) và các xét nghiệm khác.
+  - **Phần V. Chẩn đoán:** Chẩn đoán xác định, Chẩn đoán phân biệt, Mã ICD-10.
+  - **Phần VI. Điều trị & Tiên lượng:** Hướng điều trị, Tiên lượng bệnh, Lời dặn bác sĩ. (Lưu ý: Đã loại bỏ trường Ngày tái khám để tập trung vào lời dặn).
+  - **Kê đơn thuốc:** Chọn từ danh mục thuốc chuẩn, tự động áp dụng đường dùng (lowercase), tính toán tổng tiền real-time.
+- **Hành động:** Nút **"Lưu & Hoàn tất khám"** (đổi sang `EXAMINED`) và nút **"In Phiếu Kết Quả"** (PDF).
+

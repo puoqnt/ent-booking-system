@@ -63,16 +63,25 @@ export default function MedicinesAdminPage() {
         )}
 
         <div className="p-4 border-b border-gray-100 flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 min-w-[300px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Tìm tên thuốc, mã thuốc..."
-              value={searchQ}
-              onChange={(e) => setSearchQ(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearchSubmit()}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
-            />
+          <div className="flex items-center gap-4">
+            <div className="relative min-w-[300px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Tìm tên thuốc, mã thuốc..."
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearchSubmit()}
+                className="w-80 pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+              />
+            </div>
+
+            {/* <Button
+              onClick={handleSearchSubmit}
+              className="h-9! border-gray-200! "
+            >
+              Tìm kiếm
+            </Button> */}
           </div>
           <Select
             placeholder="Lọc theo danh mục"
@@ -81,12 +90,6 @@ export default function MedicinesAdminPage() {
             onChange={setSelectedCategory}
             options={categories.map((c) => ({ label: c.name, value: c.id }))}
           />
-          <Button
-            onClick={handleSearchSubmit}
-            className="h-10 rounded-xl px-6 bg-gray-50 border-gray-200 hover:bg-gray-100"
-          >
-            Tìm kiếm
-          </Button>
         </div>
 
         <div className="overflow-x-auto">
@@ -107,6 +110,9 @@ export default function MedicinesAdminPage() {
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   Đơn vị
+                </th>
+                <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                  Đường dùng
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   Tồn kho
@@ -154,6 +160,11 @@ export default function MedicinesAdminPage() {
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
                       {med.unit}
+                    </td>
+                    <td className="px-6 py-4">
+                      <Tag className="rounded-md border-none bg-emerald-50 text-emerald-600 px-2 py-0.5 text-xs font-medium uppercase">
+                        {med.usageRoute || "N/A"}
+                      </Tag>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
@@ -265,6 +276,17 @@ export default function MedicinesAdminPage() {
             <InputNumber
               className="w-full rounded-lg h-10 flex items-center"
               min={0}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="usageRoute"
+            label="Đường dùng (ví dụ: uống, tiêm...)"
+            className="col-span-2"
+          >
+            <Input
+              placeholder="Ví dụ: uống, tiêm, nhỏ mắt, bôi..."
+              className="rounded-lg h-10"
             />
           </Form.Item>
 

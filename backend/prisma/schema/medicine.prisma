@@ -16,6 +16,7 @@ model Medicine {
   medicineCode String    @unique @db.VarChar(20)
   name         String    @db.VarChar(255)
   unit         String    @db.VarChar(50)
+  usageRoute   String?   @db.VarChar(100) // Đường dùng (uống, tiêm, nhỏ...)
   description  String?   @db.Text
   quantity     Int       @default(0) // Số lượng tồn kho
   categoryId   String?   @db.Uuid
@@ -34,6 +35,7 @@ model PrescriptionItem {
   medicalRecordId String  @db.Uuid
   medicineId      String  @db.Uuid
   quantity        Int // Số lượng bác sĩ kê
+  usageRoute      String? @db.VarChar(100) // Đường dùng khi kê đơn
   instruction     String? // Hướng dẫn: ví dụ "Sáng 1 viên, tối 1 viên sau ăn"
 
   medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id])

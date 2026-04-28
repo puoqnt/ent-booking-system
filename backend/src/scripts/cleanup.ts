@@ -44,7 +44,11 @@ async function main() {
   console.log(`\n⏳ Đang tiến hành tạo lại hệ thống ca khám mới chuẩn chỉ cho ${badSlots.length} bác sĩ...`);
   
   for (const doc of badSlots) {
-    await timeslotService.generateNext3Weeks(doc.doctorId);
+    await timeslotService.generateSlots({
+      doctorId: doc.doctorId,
+      startDate: tomorrow.toISOString(),
+      endDate: endDate.toISOString()
+    });
     console.log(`  -> Đã sinh lịch mới thành công cho bác sĩ id: ${doc.doctorId}`);
   }
 

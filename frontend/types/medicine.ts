@@ -15,6 +15,7 @@ export interface Medicine {
   medicineCode: string;
   name: string;
   unit: string;
+  usageRoute: string | null;
   description: string | null;
   quantity: number;
   categoryId?: string | null;
@@ -30,6 +31,7 @@ export interface MedicineFormValues {
   name: string;
   categoryId: string;
   unit: string;
+  usageRoute?: string;
   quantity: number;
   description?: string;
 }

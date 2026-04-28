@@ -20,7 +20,16 @@ async function main() {
     }
   });
 
-  const result = await timeslotService.generateNext3Weeks(doctor.id);
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const endDate = new Date(tomorrow);
+  endDate.setDate(endDate.getDate() + 20);
+
+  const result = await timeslotService.generateSlots({
+    doctorId: doctor.id,
+    startDate: tomorrow.toISOString(),
+    endDate: endDate.toISOString()
+  });
   console.log(`✅ Thành công! Đã sinh ${result.count} ca khám.`);
 
   // Kiểm tra 1 vài bản ghi vừa sinh

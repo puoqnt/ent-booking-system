@@ -9,14 +9,17 @@ import {
   User2,
   CalendarDays,
   Stethoscope,
-  Clock,
-  Sun,
   Sunset,
   Copy,
+  Moon,
+  Sun,
+  Clock,
 } from "lucide-react";
 import { formatTimeSlot, todayVN, formatDisplayDate } from "@/lib/datetime";
 import { useAdminBookingModal } from "@/hooks/useAdminBookingModal";
 import { notification, Tooltip } from "antd";
+import { sessionConfigApi } from "@/services/session-config.service";
+import { SessionConfig } from "@/types/schedule";
 
 interface Props {
   isOpen: boolean;
@@ -53,12 +56,16 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
     submitBooking,
     resetForm,
     handleChangePatient,
+    generateSessionSlots,
   } = useAdminBookingModal(onSuccess);
 
-  // Load doctors on mount
+  const [sessionConfigs, setSessionConfigs] = useState<SessionConfig[]>([]);
+
+  // Load doctors & configs on mount
   useEffect(() => {
     if (isOpen) {
       loadDoctors();
+      sessionConfigApi.getAll().then(setSessionConfigs).catch(console.error);
     }
   }, [isOpen, loadDoctors]);
 
@@ -91,34 +98,29 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
   const successDoctor = doctors.find((d) => d.id === selectedDoctorId);
   const successSlot = slots.find((s) => s.id === selectedSlotId);
 
-  // Grouped and sorted slots
+  // Grouped slots by session
   const groupedSlots = useMemo(() => {
-    const map = new Map<string, (typeof slots)[0]>();
-    for (const slot of slots) {
-      if (!map.has(slot.startTime)) {
-        map.set(slot.startTime, { ...slot });
-      } else {
-        const existing = map.get(slot.startTime)!;
-        if (
-          existing.bookedCount >= existing.maxPatients &&
-          slot.bookedCount < slot.maxPatients
-        ) {
-          existing.id = slot.id;
-        }
-        existing.bookedCount += slot.bookedCount;
-        existing.maxPatients += slot.maxPatients;
-      }
-    }
-    const aggregated = Array.from(map.values()).sort(
-      (a, b) =>
-        new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
-    );
+    const activeConfigs = sessionConfigs
+      .filter((c) => c.isActive)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
 
-    return {
-      morning: aggregated.filter((s) => s.session === "morning"),
-      afternoon: aggregated.filter((s) => s.session === "afternoon"),
-    };
-  }, [slots]);
+    return activeConfigs.map((cfg) => ({
+      ...cfg,
+      list: slots
+        .filter((s) => s.session === cfg.session)
+        .sort(
+          (a, b) =>
+            new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
+        ),
+    }));
+  }, [slots, sessionConfigs]);
+
+  const SESSION_ICONS: Record<string, React.ReactNode> = {
+    morning: <Sun className="w-3.5 h-3.5 text-amber-500" />,
+    afternoon: <Sunset className="w-3.5 h-3.5 text-orange-500" />,
+    evening: <Moon className="w-3.5 h-3.5 text-indigo-500" />,
+    night: <Clock className="w-3.5 h-3.5 text-slate-500" />,
+  };
 
   if (!isOpen) return null;
 
@@ -566,30 +568,34 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
                       <Clock className="w-3.5 h-3.5 text-blue-500" /> Chọn khung
                       giờ
                     </label>
-                    <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm min-h-[140px]">
-                      {loadingSlots ? (
-                        <div className="h-full flex flex-col items-center justify-center gap-2 text-gray-400 py-6">
-                          <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
-                          <span className="text-xs font-medium">
-                            Đang tải lịch...
-                          </span>
-                        </div>
-                      ) : slots.length === 0 ? (
-                        <div className="h-full flex flex-col items-center justify-center gap-2 text-gray-400 py-6">
-                          <Clock className="w-6 h-6 opacity-30" />
-                          <span className="text-xs font-medium">
-                            Bác sĩ không có lịch trống ngày này
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="space-y-4 max-h-[300px] overflow-y-auto pr-1">
-                          {groupedSlots.morning.length > 0 && (
-                            <div>
+                    {loadingSlots ? (
+                      <div className="h-full flex flex-col items-center justify-center gap-2 text-gray-400 py-6">
+                        <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
+                        <span className="text-xs font-medium">
+                          Đang tải lịch...
+                        </span>
+                      </div>
+                    ) : slots.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center gap-2 text-gray-400 py-6">
+                        <Clock className="w-6 h-6 opacity-30" />
+                        <span className="text-xs font-medium">
+                          Không có lịch trống
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="space-y-4 max-h-[300px] overflow-y-auto pr-1">
+                        {groupedSlots.map((group) => {
+                          if (group.list.length === 0) return null;
+                          return (
+                            <div key={group.session}>
                               <p className="text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                                <Sun className="w-3.5 h-3.5" /> Buổi sáng
+                                {SESSION_ICONS[group.session] || (
+                                  <Clock className="w-3.5 h-3.5" />
+                                )}{" "}
+                                {group.label}
                               </p>
-                              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                {groupedSlots.morning.map((s) => {
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                {group.list.map((s) => {
                                   const isFull =
                                     s.bookedCount >= s.maxPatients ||
                                     s.status !== "available";
@@ -629,58 +635,10 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
                                 })}
                               </div>
                             </div>
-                          )}
-
-                          {groupedSlots.afternoon.length > 0 && (
-                            <div>
-                              <p className="text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-wider flex items-center gap-1.5 mt-2">
-                                <Sunset className="w-3.5 h-3.5" /> Buổi chiều
-                              </p>
-                              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                {groupedSlots.afternoon.map((s) => {
-                                  const isFull =
-                                    s.bookedCount >= s.maxPatients ||
-                                    s.status !== "available";
-                                  const isSelected = selectedSlotId === s.id;
-                                  return (
-                                    <button
-                                      key={s.id}
-                                      disabled={isFull}
-                                      onClick={() => setSelectedSlotId(s.id)}
-                                      className={`py-2 px-1 text-center text-xs font-bold rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center ${
-                                        isFull
-                                          ? "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
-                                          : isSelected
-                                            ? "bg-blue-50 border-blue-600 text-blue-700 shadow-sm transform scale-[1.02]"
-                                            : "bg-white border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 text-gray-700"
-                                      }`}
-                                    >
-                                      <span
-                                        className={
-                                          isSelected
-                                            ? "text-blue-700 font-extrabold"
-                                            : "text-gray-900"
-                                        }
-                                      >
-                                        {formatTimeSlot(s.startTime)} -{" "}
-                                        {formatTimeSlot(s.endTime)}
-                                      </span>
-                                      <p
-                                        className={`text-[10px] mt-0.5 font-semibold leading-tight ${isFull ? "text-gray-300" : isSelected ? "text-blue-500" : "text-emerald-500"}`}
-                                      >
-                                        {isFull
-                                          ? "Kín lịch"
-                                          : `Còn ${s.maxPatients - s.bookedCount} chỗ`}
-                                      </p>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <div>

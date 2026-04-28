@@ -5,6 +5,7 @@ datasource db {
 
 // Tạo Prisma Client để dùng trong code
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client-js"
+  output          = "../generated/prisma"
+  previewFeatures = ["prismaSchemaFolder"]
 }

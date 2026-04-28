@@ -2,8 +2,6 @@ import { NextFunction, Request, Response } from "express";
 
 // Admin only
 export const AdminGuard = (req: Request, res: Response, next: NextFunction) => {
-  console.log(`[DEBUG-GUARD] Checking Admin permissions for ${req.method} ${req.path}`);
-  console.log(`[DEBUG-GUARD] User in request:`, req.user);
   if (!req.user) {
     return res
       .status(401)
@@ -19,7 +17,11 @@ export const AdminGuard = (req: Request, res: Response, next: NextFunction) => {
 };
 
 // Doctor only
-export const DoctorGuard = (req: Request, res: Response, next: NextFunction) => {
+export const DoctorGuard = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   if (!req.user) {
     return res
       .status(401)

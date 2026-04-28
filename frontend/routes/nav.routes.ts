@@ -28,6 +28,7 @@ const ROUTES = {
   ADMIN: "/admin",
   ADMIN_BOOKING: "/admin/booking",
   ADMIN_SCHEDULE: "/admin/schedule",
+  ADMIN_SESSION_CONFIG: "/admin/session-config",
   ADMIN_PATIENTS: "/admin/patients",
   ADMIN_DOCTORS: "/admin/doctors",
   ADMIN_EMR: "/admin/emr",
@@ -41,17 +42,25 @@ const ROUTES = {
   DEFAULT_AVATAR: "/assets/avatar/user.png",
 };
 
-const mainNavList = [
+export interface NavItem {
+  name: string;
+  path: string;
+  children?: NavItem[];
+}
+
+const mainNavList: NavItem[] = [
   { name: "Giới thiệu", path: ROUTES.ABOUTS },
-  { name: "Chuyên gia đầu nghành", path: ROUTES.DOCTORS },
-  {
-    name: "Dành cho người bệnh",
-    path: ROUTES.PATIENTS,
-    children: [
-      { name: "Đặt lịch khám", path: ROUTES.BOOKING },
-      { name: "Cách đặt lịch", path: ROUTES.HOW_TO_BOOK },
-    ],
-  },
+  { name: "Chuyên gia y tế", path: ROUTES.DOCTORS },
+  // {
+  //   name: "Dành cho người bệnh",
+  //   path: ROUTES.PATIENTS,
+  //   children: [
+  //     { name: "Đặt lịch khám", path: ROUTES.BOOKING },
+  //     { name: "Cách đặt lịch", path: ROUTES.HOW_TO_BOOK },
+  //   ],
+  // },
+  { name: "Đặt lịch khám", path: ROUTES.BOOKING },
+  { name: "Cách đặt lịch", path: ROUTES.HOW_TO_BOOK },
   { name: "Liên hệ", path: ROUTES.CONTACTS },
 ];
 

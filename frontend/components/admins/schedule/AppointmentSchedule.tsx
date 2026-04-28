@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   ChevronDown,
   CalendarClock,
@@ -11,34 +11,13 @@ import {
 import { Tooltip } from "antd";
 import { AppointmentResponse } from "@/types/appointment";
 import { appointmentApi } from "@/services/appointment.service";
+import { sessionConfigApi } from "@/services/session-config.service";
+import { SessionConfig } from "@/types/schedule";
 import { toLocalDateString } from "@/lib/datetime";
 
-// ─── Constants
-const TIME_SLOTS: {
-  n: number;
-  label: string;
-  endLabel: string;
-  minutes: number;
-}[] = [];
-let slotIdx = 1;
-for (let h = 8; h < 18; h++) {
-  TIME_SLOTS.push({
-    n: slotIdx++,
-    label: `${String(h).padStart(2, "0")}:00`,
-    endLabel: `${String(h).padStart(2, "0")}:30`,
-    minutes: h * 60,
-  });
-  const nextH = h + 1;
-  TIME_SLOTS.push({
-    n: slotIdx++,
-    label: `${String(h).padStart(2, "0")}:30`,
-    endLabel: `${String(nextH).padStart(2, "0")}:00`,
-    minutes: h * 60 + 30,
-  });
-}
+// TIME_SLOTS được sinh động từ API session-config (xem buildTimeSlots bên dưới)
 
 const ROW_HEIGHT = 78; // px per 30-min slot
-const GRID_START_MINUTES = 480; // 08:00 in minutes
 const SIDE_COL_WIDTH = 100; // px — enough for "HH:mm-HH:mm"
 
 const DAY_NAMES = [
@@ -50,7 +29,45 @@ const DAY_NAMES = [
   "Thứ 7",
   "Chủ Nhật",
 ];
-const BODY_HEIGHT = TIME_SLOTS.length * ROW_HEIGHT;
+
+// Helper: Sinh TIME_SLOTS động từ danh sách SessionConfig
+function buildTimeSlots(configs: SessionConfig[]) {
+  const activeConfigs = configs
+    .filter((c) => c.isActive)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  if (activeConfigs.length === 0) return [];
+
+  const minMins = Math.min(
+    ...activeConfigs.map((c) => c.startHour * 60 + c.startMinute),
+  );
+  const maxMins = Math.max(
+    ...activeConfigs.map((c) => c.endHour * 60 + c.endMinute),
+  );
+
+  const slots: {
+    n: number;
+    label: string;
+    endLabel: string;
+    minutes: number;
+  }[] = [];
+  let idx = 1;
+
+  for (let m = minMins; m < maxMins; m += 30) {
+    const h = Math.floor(m / 60);
+    const min = m % 60;
+    const endM = m + 30;
+    const endH = Math.floor(endM / 60);
+    const endMin = endM % 60;
+    slots.push({
+      n: idx++,
+      label: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`,
+      endLabel: `${String(endH).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`,
+      minutes: m,
+    });
+  }
+  return slots;
+}
 
 // ─── Status config
 type StatusKey =
@@ -145,6 +162,21 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusKey | "all">("all");
   const [loading, setLoading] = useState(false);
+  const [sessionConfigs, setSessionConfigs] = useState<SessionConfig[]>([]);
+
+  // Load session configs once on mount
+  useEffect(() => {
+    sessionConfigApi.getAll().then(setSessionConfigs).catch(console.error);
+  }, []);
+
+  // Build TIME_SLOTS và các giá trị phụ thuộc từ sessionConfigs
+  const timeSlots = useMemo(() => buildTimeSlots(sessionConfigs), [sessionConfigs]);
+  const gridStartMinutes = useMemo(() => {
+    const active = sessionConfigs.filter((c) => c.isActive).sort((a, b) => a.displayOrder - b.displayOrder);
+    if (active.length === 0) return 480; // fallback 08:00
+    return active[0].startHour * 60 + active[0].startMinute;
+  }, [sessionConfigs]);
+  const bodyHeight = timeSlots.length * ROW_HEIGHT;
 
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekEnd = weekDays[6];
@@ -298,13 +330,13 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
           </div>
 
           {/* ── Body  */}
-          <div className="flex" style={{ height: BODY_HEIGHT }}>
+          <div className="flex" style={{ height: bodyHeight }}>
             {/* Left */}
             <div
               className="flex flex-col border-r border-gray-200 shrink-0"
-              style={{ width: SIDE_COL_WIDTH, height: BODY_HEIGHT }}
+              style={{ width: SIDE_COL_WIDTH, height: bodyHeight }}
             >
-              {TIME_SLOTS.map((s) => (
+              {timeSlots.map((s) => (
                 <div
                   key={s.n}
                   className="bg-emerald-50 text-emerald-700 text-sm font-semibold flex items-center justify-center border-b border-emerald-100 last:border-b-0 shrink-0 px-1 text-center leading-tight"
@@ -328,10 +360,10 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                 <div
                   key={colIdx}
                   className="relative flex-1 border-r border-gray-200 last:border-r-0"
-                  style={{ height: BODY_HEIGHT }}
+                  style={{ height: bodyHeight }}
                 >
                   {/* Background rows */}
-                  {TIME_SLOTS.map((s) => (
+                  {timeSlots.map((s) => (
                     <div
                       key={s.n}
                       className={`border-b last:border-b-0 ${
@@ -348,7 +380,7 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                     const startMin = timeToMinutes(apt.timeSlot.startTime);
                     const endMin = timeToMinutes(apt.timeSlot.endTime);
                     const topPx =
-                      ((startMin - GRID_START_MINUTES) / 30) * ROW_HEIGHT + 2;
+                      ((startMin - gridStartMinutes) / 30) * ROW_HEIGHT + 2;
                     const heightPx = Math.max(
                       ((endMin - startMin) / 30) * ROW_HEIGHT - 4,
                       20,
@@ -392,9 +424,9 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                         {apt.timeSlot.session && (
                           <div>
                             <span className="opacity-60">Ca: </span>
-                            {apt.timeSlot.session === "morning"
-                              ? "Sáng"
-                              : "Chiều"}
+                            {sessionConfigs.find(
+                              (c) => c.session === apt.timeSlot.session,
+                            )?.label || apt.timeSlot.session}
                           </div>
                         )}
                         {apt.symptoms && (
@@ -446,9 +478,9 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
             {/* Right */}
             <div
               className="flex flex-col shrink-0"
-              style={{ width: SIDE_COL_WIDTH, height: BODY_HEIGHT }}
+              style={{ width: SIDE_COL_WIDTH, height: bodyHeight }}
             >
-              {TIME_SLOTS.map((s) => (
+              {timeSlots.map((s) => (
                 <div
                   key={s.n}
                   className="bg-emerald-50 text-emerald-700 text-sm font-semibold flex items-center justify-center border-b border-emerald-100 last:border-b-0 shrink-0 px-1 text-center leading-tight"

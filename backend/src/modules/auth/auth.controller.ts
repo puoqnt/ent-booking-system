@@ -9,7 +9,7 @@ const ACCESS_TOKEN_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: IS_PROD,
   sameSite: "lax" as const,
-  maxAge: 60 * 60 * 1000, // 1 giờ
+  maxAge: 24 * 60 * 60 * 1000, // 24 giờ
   path: "/",
 };
 
@@ -17,7 +17,7 @@ const REFRESH_TOKEN_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: IS_PROD,
   sameSite: "lax" as const,
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
+  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 ngày
   path: "/",
 };
 

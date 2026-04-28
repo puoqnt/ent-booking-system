@@ -1,26 +1,54 @@
 "use client";
-
-import { CalendarDays, Clock, Loader2, Sparkles } from "lucide-react";
+import dayjs from "dayjs";
+import {
+  CalendarDays,
+  Clock,
+  Loader2,
+  Moon,
+  Sparkles,
+  Sun,
+  Sunset,
+} from "lucide-react";
 import { TimeSlot } from "@/types/timeslot";
-
+import { SessionConfig } from "@/types/schedule";
 import { formatTimeSlot } from "@/lib/datetime";
 
 interface TimeSlotViewProps {
   loading: boolean;
   selectedDate: string;
-  morningSlots: TimeSlot[];
-  afternoonSlots: TimeSlot[];
+  currentDaySlots: TimeSlot[];
+  sessionConfigs: SessionConfig[];
   onCreateManualClick: () => void;
 }
 
 export function TimeSlotView({
   loading,
   selectedDate,
-  morningSlots,
-  afternoonSlots,
+  currentDaySlots,
+  sessionConfigs,
   onCreateManualClick,
 }: TimeSlotViewProps) {
-  const allEmpty = morningSlots.length === 0 && afternoonSlots.length === 0;
+  const allEmpty = currentDaySlots.length === 0;
+
+  // Icon mapping cho các buổi
+  const SESSION_ICONS: Record<string, React.ReactNode> = {
+    morning: <Sun className="w-3.5 h-3.5 text-amber-500" />,
+    afternoon: <Sunset className="w-3.5 h-3.5 text-orange-500" />,
+    evening: <Moon className="w-3.5 h-3.5 text-indigo-500" />,
+  };
+
+  // Nhóm slot theo session - Sử dụng cấu hình chuẩn
+  const activeConfigs = sessionConfigs
+    .filter((c) => c.isActive)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const groupedSlots = activeConfigs.map((cfg) => {
+    return {
+      session: cfg.session,
+      label: cfg.label,
+      list: currentDaySlots.filter((s) => s.session === cfg.session),
+    };
+  });
 
   return (
     <div className="p-5">
@@ -31,16 +59,12 @@ export function TimeSlotView({
         </h3>
         <div className="flex gap-4 text-[11px] font-semibold">
           <div className="flex items-center gap-1.5 opacity-80">
-            <span className="w-4 h-2.5 rounded-full bg-white border border-emerald-200"></span>{" "}
-            Trống
-          </div>
-          <div className="flex items-center gap-1.5 opacity-80">
-            <span className="w-4 h-2.5 rounded-full bg-slate-50 border border-slate-100"></span>{" "}
+            <span className="w-6 h-3 rounded-full bg-slate-50 border border-slate-600"></span>{" "}
             Đã kín lịch
           </div>
           <div className="flex items-center gap-1.5 opacity-80">
-            <span className="w-4 h-2.5 rounded-full bg-blue-50 border border-blue-200 border-dashed"></span>{" "}
-            Tự động (Virtual)
+            <span className="w-6 h-3 rounded-full bg-blue-50 border border-blue-600 border-dashed"></span>{" "}
+            Tự động
           </div>
         </div>
       </div>
@@ -64,14 +88,12 @@ export function TimeSlotView({
         </div>
       ) : (
         <div className="space-y-6">
-          {[
-            { label: "🌅 Buổi Sáng", list: morningSlots },
-            { label: "🌤 Buổi Chiều", list: afternoonSlots },
-          ]
+          {groupedSlots
             .filter((s) => s.list.length > 0)
-            .map(({ label, list }) => (
+            .map(({ label, list, session }) => (
               <div key={label}>
-                <p className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider pl-1">
+                <p className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider pl-1 flex items-center gap-2">
+                  {SESSION_ICONS[session] || <Clock className="w-3.5 h-3.5" />}
                   {label}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
@@ -101,7 +123,11 @@ export function TimeSlotView({
                           {formatTimeSlot(slot.endTime)}
                         </p>
                         <p className="text-[10px] mt-1 font-bold uppercase tracking-tight opacity-70">
-                          {isFull ? "Đã kín lịch" : isVirtual ? "Tự động" : "Trống"}
+                          {isFull
+                            ? "Đã kín lịch"
+                            : isVirtual
+                              ? "Tự động"
+                              : "Trống"}
                         </p>
                       </div>
                     );

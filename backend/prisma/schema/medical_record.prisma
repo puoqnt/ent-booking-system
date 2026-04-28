@@ -8,23 +8,30 @@ model MedicalRecord {
   recordCode String @unique @db.VarChar(15)
 
   chiefComplaint String
-  medicalHistory String?
+  diseaseProcess String? @db.Text // Quá trình bệnh lý
+  medicalHistory String? @db.Text // Tiền sử bản thân
+  familyHistory  String? @db.Text // Tiền sử gia đình
 
   // Khám TMH chuyên khoa
   examEar    String? @db.Text // Khám Tai
   examNose   String? @db.Text // Khám Mũi
   examThroat String? @db.Text // Khám Họng
+  examNeck   String? @db.Text // Khám vùng cổ
 
-  diagnosis String
-  icd10Code String? @db.VarChar(10)
+  diagnosis             String
+  differentialDiagnosis String? @db.Text // Chẩn đoán phân biệt
+  icd10Code             String? @db.VarChar(10)
 
   hearingTestResult String?
+  hearingLevel      String? // Ngưỡng nghe (dB)
+  tympanometry      String? // Nhĩ lượng (Type A, B, C...)
+  vaGrade           String? // Cấp độ VA (1, 2, 3, 4)
   endoscopyResult   String?
   labResults        String?
 
   treatmentPlan String?
+  prognosis     String? @db.Text // Tiên lượng
   notes         String?
-  followUpDate  DateTime? @db.Date
 
   isDispensed   Boolean   @default(false)
   dispensedById String?   @db.Uuid

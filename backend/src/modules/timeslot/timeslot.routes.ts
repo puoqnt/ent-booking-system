@@ -71,27 +71,13 @@ router.get("/", authGuard, AdminGuard, timeslotController.getAllAdmin);
  *     responses:
  *       201: { description: Sinh slot thành công }
  */
-router.post("/generate", authGuard, AdminGuard, validateData(generateTimeSlotsDto), timeslotController.generate);
-
-/**
- * @swagger
- * /api/timeslots/generate-3weeks:
- *   post:
- *     tags: [Timeslots]
- *     summary: Sinh lịch tự động 3 tuần kế tiếp từ lịch trực định kỳ (Admin)
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [doctorId]
- *             properties:
- *               doctorId: { type: string, format: uuid }
- *     responses:
- *       201: { description: Sinh lịch thành công, trả về số lượng slot đã tạo }
- */
-router.post("/generate-3weeks", authGuard, AdminGuard, timeslotController.generateNext3Weeks);
+router.post(
+  "/generate",
+  authGuard,
+  AdminGuard,
+  validateData(generateTimeSlotsDto),
+  timeslotController.generate,
+);
 
 /**
  * @swagger

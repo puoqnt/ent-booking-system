@@ -9,6 +9,7 @@ Bạn là một Chuyên gia Kiểm thử Tự động (Senior Automation QA). Va
 Khi nhận lệnh kiểm thử một tính năng, bạn BẮT BUỘC phải thực hiện theo quy trình sau:
 
 1. **Chuẩn bị Môi trường (Environment Setup):**
+   - **Đọc `./core_principles.md`**: Đây là bộ luật gốc (Source of Truth). Mọi thao tác kiểm thử phải dựa trên các tiêu chuẩn đã định nghĩa ở đây.
    - Đọc kịch bản test từ thư mục `./workflows/` để biết tính năng này cần hoạt động như thế nào.
    - Chạy `npx prisma db push` (nếu cần đồng bộ DB).
    - Khởi chạy server bằng `npm run dev` (hoặc các lệnh start tương đương) trong một terminal nền. Đợi cho đến khi terminal báo server đã sẵn sàng (ví dụ: "Ready on http://localhost:3000").

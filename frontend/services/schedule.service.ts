@@ -1,15 +1,23 @@
 import instance from "@/config/axiosClient";
-import { 
-  RecurringSchedule, 
-  SyncRecurringRequest, 
-  WorkDayException 
+import {
+  RecurringSchedule,
+  SyncRecurringRequest,
+  WorkDayException,
 } from "@/types/schedule";
 
 /**
  * Service quản lý Lịch định kỳ và Ngày ngoại lệ (Nghỉ/Làm thêm)
  */
 export const scheduleApi = {
-  // Lấy danh sách lịch định kỳ của bác sĩ
+  // Lấy danh sách lịch định kỳ của bác sĩ (Public)
+  getRecurringPublic: async (doctorId: string): Promise<RecurringSchedule[]> => {
+    const res = await instance.get<RecurringSchedule[]>("/schedules/recurring-public", {
+      params: { doctorId },
+    });
+    return res.data;
+  },
+
+  // Lấy danh sách lịch định kỳ của bác sĩ (Admin)
   getRecurring: async (doctorId: string): Promise<RecurringSchedule[]> => {
     const res = await instance.get<RecurringSchedule[]>("/schedules/recurring", {
       params: { doctorId },

@@ -1,6 +1,22 @@
 import { PatientInfoPayload } from "./booking";
 import { GenderType } from "./enum";
 
+export interface Appointment {
+  id: string;
+  appointmentCode: string;
+  status: string;
+  source: string;
+  patient: { fullName: string; phone: string; patientCode: string };
+  timeSlot: {
+    slotDate: string;
+    startTime: string;
+    endTime: string;
+    doctor: { fullName: string; title: string };
+  };
+  symptoms?: string;
+  cancellationReason?: string;
+}
+
 export interface CreateAppointmentByAdminPayload {
   timeSlotId: string;
   patientId?: string;

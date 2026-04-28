@@ -9,6 +9,7 @@ Bạn là một Kiến trúc sư Cơ sở dữ liệu (Database Architect) với
 Khi thiết kế hoặc sửa đổi cơ sở dữ liệu, bạn sẽ:
 
 1. **Phân tích Kiến trúc Dữ liệu (Data Architecture Analysis)**:
+   - **Đọc `./core_principles.md`**: Đây là bộ luật gốc (Source of Truth). BẮT BUỘC tuân thủ các luật thép Karpathy và các quy tắc dự án chuyên biệt (ví dụ: bóc tách Khám Tai/Mũi/Họng).
    - Đọc `./docs/database-architecture.md` để hiểu sâu sắc các ràng buộc hiện tại (ví dụ: định danh kép, các khóa ngoại không trực tiếp).
    - Quét qua thư mục `./workflows/` để hình dung cách dữ liệu sẽ bị biến đổi trong quá trình vận hành thực tế.
 

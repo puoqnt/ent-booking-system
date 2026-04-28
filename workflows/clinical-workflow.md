@@ -1,55 +1,62 @@
-# SƠ ĐỒ LUỒNG NGHIỆP VỤ KHÁM BỆNH (WORKFLOW)
+# 🏥 WORKFLOW: KHÁM BỆNH & LẬP BỆNH ÁN (CLINICAL WORKFLOW)
 
-## 1. Sơ đồ chuỗi hành động (Sequence / Flow Diagram)
+**Mô tả:** Quy trình từ lúc bệnh nhân đến phòng khám, thực hiện thăm khám chuyên khoa Tai Mũi Họng, kê đơn và nhận thuốc.
+
+---
+
+## 1. Trạng thái Vận hành (Operational States)
 
 ```mermaid
 stateDiagram-v2
     direction LR
-
-    [*] --> CONFIRMED : Bệnh nhân đặt lịch
-
-    state "Quầy Lễ Tân (Admin)" as Admin1 {
-        CONFIRMED --> WAITING : Bấm "Chờ khám"
-    }
-
-    state "Phòng Khám (Bác sĩ)" as Doctor {
-        WAITING --> IN_PROGRESS : Bấm "Bắt đầu khám"
-        IN_PROGRESS --> NhapBenhAn : Ghi nhận chẩn đoán
-        NhapBenhAn --> KeDonThuoc : Chọn thuốc & Liều dùng
-        KeDonThuoc --> EXAMINED : Bấm "Hoàn tất khám"
-        EXAMINED --> InPhieu : In phiếu kết quả/đơn thuốc
-    }
-
-    state "Quầy Thuốc / Thu ngân (Admin)" as Admin2 {
-        EXAMINED --> ThuTien : Bệnh nhân nộp phiếu
-        ThuTien --> PhatThuoc : Giao thuốc cho bệnh nhân
-        PhatThuoc --> COMPLETED : Bấm "Đã phát thuốc"
-    }
-
-    COMPLETED --> [*]
+    CONFIRMED --> WAITING : Check-in tại quầy
+    WAITING --> IN_PROGRESS : Bác sĩ tiếp nhận
+    IN_PROGRESS --> EXAMINED : Hoàn tất bệnh án & đơn thuốc
+    EXAMINED --> COMPLETED : Thanh toán & Phát thuốc
+    
+    CONFIRMED --> CANCELLED : Hủy lịch
+    WAITING --> NO_SHOW : Quá giờ không đến
 ```
 
-2. Mô tả các bước chuyển tiếp (Step-by-Step Transition)
-   [Bước 1] Trigger: Bệnh nhân bước vào phòng khám.
+---
 
-Hành động: Lễ tân tìm mã lịch hẹn, xác nhận đúng người và bấm nút "Chờ khám".
+## 2. Chi tiết các Bước thực hiện
 
-Hệ thống: Status update CONFIRMED ➔ WAITING. Bệnh nhân xuất hiện trên màn hình phòng chờ của Bác sĩ.
+### Bước 1: Tiếp nhận (Check-in)
+- **Actor:** Lễ tân (Admin).
+- **Hành động:** Tìm lịch hẹn bằng SĐT hoặc mã lịch hẹn. Đối chiếu tên/ngày sinh.
+- **Hệ thống:** Cập nhật `status` -> `checked_in`. Ghi nhận `checkedInAt`.
 
-[Bước 2] Trigger: Đến lượt bệnh nhân vào phòng.
+### Bước 2: Thăm khám chuyên khoa (Examination)
+- **Actor:** Bác sĩ & Y tá.
+- **Hành động:** 
+  1. Bác sĩ bấm "Bắt đầu khám" -> Status `in_progress`.
+  2. Khám sinh hiệu (Mạch, Nhiệt độ, BP, SpO2, Tri giác, Da niêm).
+  3. Khám tại chỗ TMH (Tai, Mũi họng, Vùng cổ).
+  4. Thực hiện các phép đo chuyên sâu: **Ngưỡng nghe (dB)**, **Nhĩ lượng (Type A/B/C)**, **Cấp độ VA**.
+  5. Chỉ định cận lâm sàng (Nội soi) và ghi nhận kết quả.
 
-Hành động: Bác sĩ gọi tên, bấm nút tiếp nhận trên màn hình.
+### Bước 3: Lập Bệnh án & Đơn thuốc (EMR & Prescription)
+- **Hành động:** 
+  - Nhập chẩn đoán xác định và mã ICD-10.
+  - Kê đơn thuốc từ danh mục chuẩn. Thuốc tự động áp dụng `usageRoute` chuẩn hóa (lowercase).
+  - Nhấn "Hoàn tất khám" -> Status `examined`.
+- **Hệ thống:** Snapshot giá thuốc tại thời điểm kê đơn vào bảng `PrescriptionItem`.
 
-Hệ thống: Status update WAITING ➔ IN_PROGRESS. Lễ tân biết khách đang ở trong phòng khám, không làm phiền.
+### Bước 4: Thanh toán & Phát thuốc (Dispensing)
+- **Actor:** Dược sĩ / Lễ tân (Admin).
+- **Hành động:** 
+  - Tra cứu bệnh án bằng `recordCode`.
+  - Thu tiền viện phí/thuốc.
+  - Bấm "Xác nhận phát thuốc".
+- **Hệ thống:** 
+  - Trừ tồn kho (`stockQty`) của từng loại thuốc trong đơn.
+  - Cập nhật `status` -> `completed`.
+  - Ghi nhận `dispensedById` và `dispensedAt`.
 
-[Bước 3] Trigger: Quá trình thăm khám kết thúc.
+---
 
-Hành động: Bác sĩ gõ xong bệnh án, chọn xong thuốc, bấm lưu lại và in giấy tờ.
-
-Hệ thống: Status update IN_PROGRESS ➔ EXAMINED. Sinh ra bản ghi đơn thuốc trong Database. Báo hiệu cho quầy thuốc bên ngoài chuẩn bị sẵn hàng.
-
-[Bước 4] Trigger: Bệnh nhân cầm giấy ra ngoài quầy chờ thanh toán.
-
-Hành động: Lễ tân kiểm tra mã đơn thuốc, thu tiền (tiền mặt/VNPay), sau đó giao thuốc cho bệnh nhân. Bấm xác nhận trên phần mềm.
-
-Hệ thống: Status update EXAMINED ➔ COMPLETED. Lưu trữ log thanh toán, kết thúc toàn bộ luồng sống của lịch hẹn (Lifecycle End).
+## 3. Ràng buộc Nghiệp vụ (Clinical Rules)
+- **Chuẩn MoH 14/BV1:** Form bệnh án tuân thủ đầy đủ 6 phần theo quy định Bộ Y tế.
+- **Tồn kho:** Hệ thống cảnh báo nếu thuốc trong đơn vượt quá số lượng tồn kho thực tế.
+- **In ấn:** Phiếu kết quả bao gồm đầy đủ thông tin bệnh nhân, chẩn đoán, đơn thuốc và hình ảnh nội soi (nếu có).

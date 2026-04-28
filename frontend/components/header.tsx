@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { mainNavList, ROUTES } from "@/routes/nav.routes";
+import { mainNavList, ROUTES, type NavItem } from "@/routes/nav.routes";
 import {
   Clock,
   PhoneCall,
@@ -21,12 +21,15 @@ import LogoIcon from "@/components/logo-icon";
 import { useAuthStore } from "@/store/useAuthStore";
 import { authApi } from "@/services/auth.service";
 import { textInfo as topHeader } from "@/constants/text-info";
+import { useClinicHours } from "@/hooks/useClinicHours";
 
 const Headers = () => {
   const { user, isAuthenticated } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { schedules: dynamicSchedules, loading: loadingHours } =
+    useClinicHours();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -36,8 +39,7 @@ const Headers = () => {
           const userData = res.data?.user;
           if (userData) useAuthStore.getState().setAuth(userData);
         })
-        .catch(() => {
-        });
+        .catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -79,13 +81,25 @@ const Headers = () => {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Clock size={14} className="text-blue-600" />
-              <span>
-                Giờ làm việc: {topHeader.workingHours} ({topHeader.weekdays})
-              </span>
-            </div>
-            <div className="flex items-center gap-2 lg:flex">
-              <MapPin size={14} className="text-blue-600" />
-              <span>{topHeader.address}</span>
+              <div className="flex items-center gap-3">
+                {loadingHours ? (
+                  <span className="animate-pulse">Đang tải lịch...</span>
+                ) : (
+                  dynamicSchedules.map((schedule, index) => (
+                    <span
+                      key={index}
+                      className={
+                        index > 0 ? "border-l border-slate-300 pl-3" : ""
+                      }
+                    >
+                      {schedule.days}:{" "}
+                      <strong className="text-slate-800">
+                        &quot;{schedule.time}&quot;
+                      </strong>
+                    </span>
+                  ))
+                )}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-6">
@@ -99,8 +113,8 @@ const Headers = () => {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Mail size={14} className="text-blue-600" />
-              <span>cskh@entkham.vn</span>
+              <MapPin size={14} className="text-blue-600" />
+              <span>{topHeader.address}</span>
             </div>
           </div>
         </div>
@@ -132,7 +146,7 @@ const Headers = () => {
           {/* Navigation Menu */}
           <nav className="hidden lg:flex flex-1 justify-center">
             <ul className="flex items-center gap-1 xl:gap-2">
-              {mainNavList.map((item) =>
+              {mainNavList.map((item: NavItem) =>
                 item.children ? (
                   // Dropdown item
                   <li key={item.name} className="relative group">

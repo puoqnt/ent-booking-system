@@ -18,25 +18,40 @@ async function main() {
     }
   });
 
+  // Lấy cấu hình session từ DB
+  const sessionConfigs = await prisma.sessionConfig.findMany({
+    where: { isActive: true }
+  });
+  const configMap = sessionConfigs.reduce((acc, c) => {
+    acc[c.session] = c;
+    return acc;
+  }, {} as Record<string, any>);
+
   const badSlots = allSlots.filter((slot) => {
     const date = new Date(slot.slotDate);
-    // Quy tắc 1: Nghỉ Chủ Nhật
+    // Quy tắc 1: Nghỉ Chủ Nhật (Vẫn giữ quy tắc này trừ khi có cấu hình khác)
     if (date.getDay() === 0) return true;
 
-    // Quy tắc 2: Chỉ cho phép ca sáng (morning) và chiều (afternoon)
-    if (slot.session !== "morning" && slot.session !== "afternoon") return true;
+    // Quy tắc 2: Kiểm tra session có trong config không
+    const cfg = configMap[slot.session];
+    if (!cfg) return true;
 
     // Quy tắc 3: Kiểm tra giờ bắt đầu/kết thúc (UTC)
-    // Lưu ý: startTime/endTime trong DB được lưu kiểu Time (Date object với ngày 1970 hoặc tương tự)
-    const startHour = new Date(slot.startTime).getUTCHours();
-    const endHour = new Date(slot.endTime).getUTCHours();
+    const startTime = new Date(slot.startTime);
+    const startHour = startTime.getUTCHours();
+    const startMin = startTime.getUTCMinutes();
+    
+    const endTime = new Date(slot.endTime);
+    const endHour = endTime.getUTCHours();
+    const endMin = endTime.getUTCMinutes();
 
-    if (slot.session === "morning") {
-      if (startHour < 8 || endHour > 12) return true;
-    }
-    if (slot.session === "afternoon") {
-      if (startHour < 14 || endHour > 18) return true;
-    }
+    const slotStartTotal = startHour * 60 + startMin;
+    const slotEndTotal = endHour * 60 + endMin;
+    
+    const cfgStartTotal = cfg.startHour * 60 + cfg.startMinute;
+    const cfgEndTotal = cfg.endHour * 60 + cfg.endMinute;
+
+    if (slotStartTotal < cfgStartTotal || slotEndTotal > cfgEndTotal) return true;
 
     return false;
   });

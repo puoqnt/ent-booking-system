@@ -1,22 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { appointmentApi } from "@/services/appointment.service";
 import { todayVN } from "@/lib/datetime";
-
-interface Appointment {
-  id: string;
-  appointmentCode: string;
-  status: string;
-  source: string;
-  patient: { fullName: string; phone: string; patientCode: string };
-  timeSlot: {
-    slotDate: string;
-    startTime: string;
-    endTime: string;
-    doctor: { fullName: string; title: string };
-  };
-  symptoms?: string;
-  cancellationReason?: string;
-}
+import { Appointment } from "@/types/appointment";
 
 export function useAdminBookingDashboard() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -25,9 +10,14 @@ export function useAdminBookingDashboard() {
   const [selectedDate, setSelectedDate] = useState(todayVN());
   const [listPhone, setListPhone] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">("createdAt_desc");
+  const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">(
+    "createdAt_desc",
+  );
 
-  const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [toast, setToast] = useState<{
+    type: "success" | "error";
+    msg: string;
+  } | null>(null);
 
   // Clear toast automatically
   useEffect(() => {
@@ -103,15 +93,21 @@ export function useAdminBookingDashboard() {
   return {
     appointments,
     loadingList,
-    dateMode, setDateMode,
-    selectedDate, setSelectedDate,
-    listPhone, setListPhone,
-    statusFilter, setStatusFilter,
-    sortMode, setSortMode,
-    toast, setToast,
+    dateMode,
+    setDateMode,
+    selectedDate,
+    setSelectedDate,
+    listPhone,
+    setListPhone,
+    statusFilter,
+    setStatusFilter,
+    sortMode,
+    setSortMode,
+    toast,
+    setToast,
     loadAppointments,
     confirmAppointment,
     cancelAppointment,
-    checkInAppointment
+    checkInAppointment,
   };
 }

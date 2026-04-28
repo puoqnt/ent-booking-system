@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { Modal, Button, DatePicker, Select, Input, Table, Tag, Popconfirm, message } from "antd";
-import { CalendarX, Plus, Trash2, Info } from "lucide-react";
 import { scheduleApi } from "@/services/schedule.service";
-import { WorkDayException } from "@/types/schedule";
+import { WorkDayException, SessionConfig } from "@/types/schedule";
+import { SessionType } from "@/types/enum";
 import dayjs from "dayjs";
+import { sessionConfigApi } from "@/services/session-config.service";
+import { CalendarX, Plus, Trash2, Info, Clock } from "lucide-react";
 
 interface WorkDayExceptionModalProps {
   isOpen: boolean;
@@ -27,7 +29,9 @@ export const WorkDayExceptionModal = ({
   // Form state
   const [newDate, setNewDate] = useState<dayjs.Dayjs | null>(null);
   const [isAvailable, setIsAvailable] = useState<boolean>(false); // Mặc định là Nghỉ
+  const [session, setSession] = useState<string>("all"); // Mặc định là Cả ngày
   const [reason, setReason] = useState("");
+  const [sessionConfigs, setSessionConfigs] = useState<SessionConfig[]>([]);
 
   useEffect(() => {
     if (isOpen && doctorId) {
@@ -38,8 +42,12 @@ export const WorkDayExceptionModal = ({
   const loadExceptions = async () => {
     setLoading(true);
     try {
-      const data = await scheduleApi.getExceptions(doctorId);
+      const [data, configs] = await Promise.all([
+        scheduleApi.getExceptions(doctorId),
+        sessionConfigApi.getAll()
+      ]);
       setExceptions(data);
+      setSessionConfigs(configs.sort((a, b) => a.displayOrder - b.displayOrder));
     } catch (error) {
       message.error("Không thể tải danh sách ngoại lệ");
     } finally {
@@ -58,10 +66,12 @@ export const WorkDayExceptionModal = ({
         doctorId,
         exceptionDate: newDate.format("YYYY-MM-DD"),
         isAvailable,
+        session: session === "all" ? undefined : (session as SessionType),
         reason: reason || undefined,
       });
       message.success("Thêm ngoại lệ thành công");
       setNewDate(null);
+      setSession("all");
       setReason("");
       loadExceptions();
     } catch (error) {
@@ -92,10 +102,17 @@ export const WorkDayExceptionModal = ({
       title: "Loại",
       dataIndex: "isAvailable",
       key: "isAvailable",
-      render: (available: boolean) => (
-        <Tag color={available ? "green" : "red"} className="rounded-lg px-3">
-          {available ? "Làm thêm" : "Nghỉ"}
-        </Tag>
+      render: (available: boolean, record: WorkDayException) => (
+        <div className="flex flex-col gap-1">
+          <Tag color={available ? "green" : "red"} className="rounded-lg px-3 w-fit">
+            {available ? "Làm thêm" : "Nghỉ"}
+          </Tag>
+          {record.session && (
+            <span className="text-[10px] font-bold text-slate-400 uppercase ml-1">
+              Ca: {sessionConfigs.find(c => c.session === record.session)?.label || record.session}
+            </span>
+          )}
+        </div>
       ),
     },
     {
@@ -152,9 +169,9 @@ export const WorkDayExceptionModal = ({
           <h4 className="text-sm font-bold text-slate-700 flex items-center gap-2">
             <Plus className="w-4 h-4" /> Thêm ngoại lệ mới
           </h4>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-500">Chọn ngày</label>
+              <label className="text-xs font-semibold text-slate-500">Ngày</label>
               <DatePicker 
                 className="w-full h-10 rounded-xl" 
                 value={newDate}
@@ -172,6 +189,21 @@ export const WorkDayExceptionModal = ({
                 options={[
                   { label: "Báo nghỉ", value: false },
                   { label: "Làm thêm (OT)", value: true },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-500">Phạm vi</label>
+              <Select 
+                className="w-full h-10 rounded-xl"
+                value={session}
+                onChange={setSession}
+                options={[
+                  { label: "Cả ngày", value: "all" },
+                  ...sessionConfigs.filter(c => c.isActive).map(c => ({
+                    label: `Chỉ ${c.label}`,
+                    value: c.session
+                  }))
                 ]}
               />
             </div>

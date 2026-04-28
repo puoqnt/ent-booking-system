@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Form, message } from "antd";
 import { medicineService, categoryService } from "@/services/medicine.service";
 import { Category, Medicine, MedicineFormValues } from "@/types/medicine";
@@ -13,7 +13,7 @@ export const useMedicineAdmin = () => {
   const [searchQ, setSearchQ] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [medRes, catRes] = await Promise.all([
@@ -32,11 +32,16 @@ export const useMedicineAdmin = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchQ, selectedCategory]);
 
+  // Debounce search
   useEffect(() => {
-    fetchData();
-  }, [selectedCategory]);
+    const timer = setTimeout(() => {
+      fetchData();
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [fetchData]);
 
   const handleSearchSubmit = () => {
     fetchData();

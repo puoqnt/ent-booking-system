@@ -1,0 +1,3 @@
+export const BOOKING_CONSTANTS = {
+  DEFAULT_DEPOSIT_AMOUNT: 50000,
+};

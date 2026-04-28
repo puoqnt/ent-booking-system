@@ -103,32 +103,80 @@
 - **Doctor module** (`/api/doctors`): GET all, GET/:id, POST (create), PATCH/:id (isAcceptingPatients), DELETE/:id → ✅ Đủ cho admin doctors page
 - **User confirmed**: ✅ "approve" (implicit — không yêu cầu thêm backend changes)
 
+### 2026-04-17 — Security & Profile Refinement
+#### [DONE] Tính năng Đổi & Reset mật khẩu
+- **Mô tả**: 
+  - User tự đổi mật khẩu (cần mật khẩu cũ).
+  - Admin reset mật khẩu cho bất kỳ user nào (không cần mật khẩu cũ).
+- **Files**: `backend/src/modules/auth/auth.controller.ts`, `backend/src/modules/user/user.service.ts`
+- **User confirmed**: ✅ "Approve"
+
+---
+
+### 2026-04-20 — Drug Management System
+#### [DONE] Module Medicine & Category
+- **Mô tả**: Quản lý danh mục thuốc, tồn kho, và phân loại. Hỗ trợ search-as-you-type với debounce 500ms.
+- **Files**: `backend/src/modules/medicine/*`, `backend/src/modules/category/*`
+- **User confirmed**: ✅ "Approve"
+
+---
+
+### 2026-04-24 — ENT Specialized EMR (MoH Standard)
+#### [DONE] Bệnh án Tai Mũi Họng chuẩn MoH 14/BV1
+- **Mô tả**: Tái cấu trúc form bệnh án thành 6 phần tiêu chuẩn của Bộ Y tế.
+- **Tính năng mới**: 
+  - Chỉ số chuyên môn: Ngưỡng nghe, Nhĩ lượng, Cấp độ VA.
+  - Sinh hiệu chuyên sâu: Tri giác, Da niêm.
+  - Loại bỏ: Cân nặng, Ngày tái khám (theo yêu cầu).
+- **Files**: `frontend/app/doctor/records/page.tsx`, `backend/prisma/schema/medical_record.prisma`
+- **User confirmed**: ✅ "Approve"
+
+---
+
+### 2026-04-25 — Admin Booking V2
+#### [DONE] Luồng đặt lịch 3 bước & Virtual Slot
+- **Mô tả**: Admin booking panel với 3 bước (Search BN -> Slot -> Payment). Hỗ trợ tự động sinh TimeSlot từ lịch định kỳ (Virtual Slot) ngay khi đặt lịch.
+- **Files**: `frontend/app/admin/booking/page.tsx`, `backend/src/modules/appointment/appointment.service.ts`
+- **User confirmed**: ✅ "Approve"
+
+---
+
+### 2026-04-28 — Documentation Synchronization
+#### [DONE] Cập nhật toàn bộ tài liệu dự án
+- **Mô tả**: Đồng bộ `docs/`, `workflows/`, và `memories/` với thực tế codebase. Chuyển đổi "Pharmacy Plan" thành tài liệu tính năng thực tế.
+- **User confirmed**: ✅ "hãy làm mọi thứ thật chi tiết"
+
 ---
 
 ## 📌 Ghi chú Kiến trúc quan trọng
 
 ### Quy tắc bất biến (không được thay đổi)
-1. **Không xóa component** có role Admin → chỉ thay đổi nội dung bên trong
+1. **Không xóa component** có role Admin/Doctor → chỉ thay đổi nội dung bên trong
 2. **Không xóa route/type** đang được dùng → thêm mới song song
 3. **Backend**: dùng `axiosClient` (không dùng `fetch` thẳng)
 4. **Server Components**: forward cookie thủ công theo `rules/core_principles.md`
+5. **Data Normalization**: `usageRoute` của thuốc luôn lưu **lowercase**.
 
-### Pattern đang dùng trong Admin Pages
-- **Mock data**: sử dụng tạm để UI functional, sẵn sàng replace bằng API call
-- **Tab switcher**: dùng local `useState` — không dùng URL query params
-- **Modals**: inline `useState` + fixed overlay — không dùng thư viện ngoài
-- **Active nav**: `usePathname()` exact match cho `/admin`, `startsWith` cho các route con
+### Pattern đang dùng
+- **Search-as-you-type**: Debounce 500ms + search trực tiếp qua `e.target.value`.
+- **Medical Records**: Tuân thủ mẫu 14/BV1 của Bộ Y tế.
+- **Virtual Slots**: Tự động chuyển đổi Lịch định kỳ thành TimeSlot khi Admin đặt lịch.
 
 ### Backend Modules hiện có
 ```
 backend/src/modules/
 ├── appointment/
+├── audit-log/
 ├── auth/
+├── category/
 ├── doctor/
 ├── medical-record/
+├── medicine/
 ├── notification/
 ├── patient/
+├── payment/ (VNPay)
 ├── schedule/
+├── session-config/
 ├── staff/
 ├── timeslot/
 └── user/
