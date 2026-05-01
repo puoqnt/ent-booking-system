@@ -125,11 +125,9 @@ export const userService = {
 
   // [Admin] Reset mật khẩu trực tiếp
   adminResetPassword: async (id: string, data: AdminResetPasswordDto) => {
-    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
-
     const user = await prisma.user.update({
       where: { id },
-      data: { password: hashedPassword },
+      data: { password: data.newPassword },
       select: { id: true, email: true, updatedAt: true },
     });
 

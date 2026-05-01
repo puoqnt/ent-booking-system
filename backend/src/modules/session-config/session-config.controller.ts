@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { sessionConfigService } from "./session-config.service";
-import { SessionType } from "../../../prisma/generated/prisma";
+import { SessionType } from "@prisma/client";
 
 const upsertSchema = z.object({
   label: z.string().min(1).max(50),

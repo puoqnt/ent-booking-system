@@ -60,7 +60,6 @@ export function startPaymentExpiryJob() {
         )
       );
 
-      console.log(`[Cron] Đã hủy ${expiredPayments.length} giao dịch hết hạn lúc ${now.toISOString()}`);
     } catch (error) {
       console.error('[Cron] Lỗi khi xử lý payment hết hạn:', error);
     }

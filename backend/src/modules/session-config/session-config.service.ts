@@ -1,5 +1,5 @@
 import { prisma } from "../../config/config.database";
-import { SessionType } from "../../../prisma/generated/prisma";
+import { SessionType } from "@prisma/client";
 import { UpsertSessionConfigDto } from "./session-config.dto";
 
 export const sessionConfigService = {

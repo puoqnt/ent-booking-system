@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import axios, { isAxiosError } from "axios";
 import { userApi } from "@/services/user.service";
 import { User, Role, CreateStaffDto, CreateDoctorDto } from "@/types/user";
 import { toast } from "react-hot-toast";
@@ -9,6 +10,10 @@ export const useUsers = (initialFilters = {}) => {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState(initialFilters);
+  const [resetTarget, setResetTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -48,7 +53,8 @@ export const useUsers = (initialFilters = {}) => {
       );
       fetchUsers();
     } catch (error) {
-      toast.error("Thao tác thất bại");
+      console.error("Toggle user status error:", error);
+      toast.error("Có lỗi xảy ra khi thay đổi trạng thái tài khoản");
     }
   };
 
@@ -58,26 +64,8 @@ export const useUsers = (initialFilters = {}) => {
       toast.success("Cập nhật quyền thành công");
       fetchUsers();
     } catch (error) {
-      toast.error("Cập nhật quyền thất bại");
-    }
-  };
-
-  const resetPassword = async (id: string, fullName: string) => {
-    const newPassword = Math.random().toString(36).slice(-8); // Random pass 8 ký tự
-    if (
-      confirm(
-        `Bạn có chắc chắn muốn đặt lại mật khẩu cho "${fullName}"? Mật khẩu mới sẽ là: ${newPassword}`,
-      )
-    ) {
-      try {
-        await userApi.resetPassword(id, newPassword);
-        alert(
-          `Mật khẩu của "${fullName}" đã được đổi thành: ${newPassword}\nHãy copy và gửi cho họ.`,
-        );
-        toast.success("Đã đặt lại mật khẩu");
-      } catch (error) {
-        toast.error("Đặt lại mật khẩu thất bại");
-      }
+      console.error("Change user role error:", error);
+      toast.error("Có lỗi xảy ra khi cập nhật quyền hạn");
     }
   };
 
@@ -96,8 +84,9 @@ export const useUsers = (initialFilters = {}) => {
       fetchUsers();
       return { success: true };
     } catch (error: unknown) {
+      console.error("Create user error:", error);
       const errorMessage =
-        (error as any)?.response?.data?.message || "Lỗi khi tạo tài khoản";
+        "Có lỗi xảy ra khi tạo tài khoản, vui lòng thử lại sau";
       toast.error(errorMessage);
       return { success: false, error: (error as Error).message };
     } finally {
@@ -116,7 +105,8 @@ export const useUsers = (initialFilters = {}) => {
         toast.success("Đã xóa tài khoản");
         fetchUsers();
       } catch (error) {
-        toast.error("Xóa tài khoản thất bại");
+        console.error("Delete user error:", error);
+        toast.error("Có lỗi xảy ra khi xóa tài khoản");
       }
     }
   };
@@ -130,8 +120,9 @@ export const useUsers = (initialFilters = {}) => {
     refresh: fetchUsers,
     toggleUserStatus,
     changeUserRole,
-    resetPassword,
     createUser,
     deleteUser,
+    resetTarget,
+    setResetTarget,
   };
 };

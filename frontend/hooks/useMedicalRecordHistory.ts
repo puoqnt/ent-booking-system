@@ -15,7 +15,6 @@ export function useMedicalRecordHistory() {
     setLoading(true);
     setError(null);
     try {
-      // API /api/medical-records/doctor đã được mở ở backend
       const res = await medicalRecordApi.getForDoctor();
       setRecords(res);
     } catch (err: unknown) {
@@ -36,9 +35,12 @@ export function useMedicalRecordHistory() {
       if (dateFilter !== "all") {
         const recordDate = dayjs(rec.createdAt);
         const today = dayjs().startOf("day");
-        if (dateFilter === "today" && !recordDate.isSame(today, "day")) return false;
-        if (dateFilter === "week" && !recordDate.isSame(today, "week")) return false;
-        if (dateFilter === "month" && !recordDate.isSame(today, "month")) return false;
+        if (dateFilter === "today" && !recordDate.isSame(today, "day"))
+          return false;
+        if (dateFilter === "week" && !recordDate.isSame(today, "week"))
+          return false;
+        if (dateFilter === "month" && !recordDate.isSame(today, "month"))
+          return false;
       }
       return true;
     });

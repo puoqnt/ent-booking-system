@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { medicalRecordController } from "./medical-record.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard } from "../../common/guards/role.guard";
+import { AdminGuard, ClinicalGuard } from "../../common/guards/role.guard";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import { createMedicalRecordDto } from "./medical-record.dto";
 
@@ -45,7 +45,7 @@ const router = Router();
 router.post(
   "/",
   authGuard,
-  AdminGuard,
+  ClinicalGuard,
   validateData(createMedicalRecordDto),
   medicalRecordController.create,
 );
@@ -78,7 +78,7 @@ router.get("/", authGuard, AdminGuard, medicalRecordController.getAll);
 router.get(
   "/code/:recordCode",
   authGuard,
-  AdminGuard,
+  ClinicalGuard,
   medicalRecordController.getByRecordCode,
 );
 
@@ -99,7 +99,7 @@ router.get(
 router.get(
   "/patient/:patientId",
   authGuard,
-  AdminGuard,
+  ClinicalGuard,
   medicalRecordController.getByPatientId,
 );
 

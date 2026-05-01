@@ -27,6 +27,15 @@ router.patch("/doctor/:id/complete", authGuard, DoctorGuard, appointmentControll
 
 /**
  * @swagger
+ * /api/appointments/doctor/{id}/start-exam:
+ *   patch:
+ *     tags: [Appointments (Doctor)]
+ *     summary: Bắt đầu khám (Doctor)
+ */
+router.patch("/doctor/:id/start-exam", authGuard, DoctorGuard, appointmentController.startExam);
+
+/**
+ * @swagger
  * /api/appointments/today-stats:
  *   get:
  *     tags: [Appointments]

@@ -1,11 +1,8 @@
-// Kết nối tới PostgreSQL
-datasource db {
-  provider = "postgresql"
-}
-
-// Tạo Prisma Client để dùng trong code
 generator client {
   provider        = "prisma-client-js"
-  output          = "../generated/prisma"
   previewFeatures = ["prismaSchemaFolder"]
+}
+
+datasource db {
+  provider = "postgresql"
 }

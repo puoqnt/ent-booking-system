@@ -1,7 +1,7 @@
 import { useEffect, useCallback } from "react";
 import { useDoctorStore } from "@/store/useDoctorStore";
 import { doctorApi } from "@/services/doctor.service";
-import { FilterDoctorParams } from "@/types/doctor";
+import { Doctor, FilterDoctorParams } from "@/types/doctor";
 
 /**
  * Hook quản lý danh sách bác sĩ (Dùng cho cả Public và Admin)
@@ -30,7 +30,27 @@ export function useDoctors(initialFilters?: FilterDoctorParams) {
     fetchDoctors(initialFilters || { isActive: true });
   }, [fetchDoctors, initialFilters]);
 
-  return { doctors, loading, error, fetchDoctors };
+  const updateDoctor = async (id: string, data: Partial<Doctor>) => {
+    try {
+      const updated = await doctorApi.updateDoctor(id, data);
+      setDoctors(doctors.map((d) => (d.id === id ? updated : d)));
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  };
+
+  const deleteDoctor = async (id: string) => {
+    try {
+      await doctorApi.deleteDoctor(id);
+      setDoctors(doctors.filter((d) => d.id !== id));
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  };
+
+  return { doctors, loading, error, fetchDoctors, updateDoctor, deleteDoctor };
 }
 
 /**

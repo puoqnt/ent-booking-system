@@ -85,6 +85,7 @@ Mã nguồn Backend tổ chức theo Module Nghiệp vụ (Ví dụ: `auth`, `ap
 
 - **Cấm Controller gọi DB:** Không một Controller hay Route nào được import Database Client.
 - **Giao dịch (Transactions):** Bất kỳ nghiệp vụ nào thay đổi dữ liệu từ 2 bảng trở lên (VD: Đặt lịch, trừ tồn kho) BẮT BUỘC phải nằm trong một khối `prisma.$transaction`. Nếu 1 bước bị lỗi, Rollback toàn bộ để giữ tính toàn vẹn dữ liệu.
+- **TUYỆT ĐỐI CẤM RESET DATA:** KHÔNG BAO GIỜ được dùng lệnh `npx prisma db push --force-reset`, `npx prisma migrate reset` hoặc bất kỳ lệnh nào có nguy cơ XOÁ SẠCH dữ liệu trong các table/model. Mọi thay đổi schema phải dùng migration an toàn để bảo vệ dữ liệu hiện có.
 
 ## Phần 4. Axios Client
 

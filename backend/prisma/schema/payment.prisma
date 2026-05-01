@@ -1,36 +1,25 @@
-// PAYMENT MODEL (Thanh toán VNPay)
 model Payment {
-  id            String @id @default(uuid()) @db.Uuid
-  appointmentId String @unique @db.Uuid // 1 lịch hẹn - 1 bản ghi payment
-
-  // Thông tin thanh toán
-  amount Int // Số tiền 
-  method PaymentMethod @default(vnpay)
-  status PaymentStatus @default(pending)
-
-  // VNPay specific
-  vnpTxnRef            String?   @unique @db.VarChar(50) // Mã giao dịch phía hệ thống gửi VNPay
-  vnpBankCode          String?   @db.VarChar(20) // Ngân hàng thanh toán
-  vnpPayDate           DateTime? // Thời gian VNPay xác nhận
-  vnpResponseCode      String?   @db.VarChar(5) // Mã phản hồi VNPay (00 = thành công)
-  vnpTransactionNo     String?   @db.VarChar(50) // Mã giao dịch VNPay trả về
-  vnpTransactionStatus String?   @db.VarChar(5) // Mã trạng thái giao dịch
-  vnpOrderInfo         String?   @db.VarChar(255) // Thông tin đơn hàng
-  paymentUrl           String? // Link thanh toán gửi cho bệnh nhân
-
-  // Thời hạn thanh toán
-  expiredAt DateTime?
-
-  // Hoàn tiền
-  refundedAt   DateTime?
-  refundedById String?   @db.Uuid
-  refundReason String?
-  refundAmount Int?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  id                   String        @id @default(uuid()) @db.Uuid
+  appointmentId        String        @unique @db.Uuid
+  amount               Int
+  method               PaymentMethod @default(vnpay)
+  status               PaymentStatus @default(pending)
+  vnpTxnRef            String?       @unique @db.VarChar(50)
+  vnpBankCode          String?       @db.VarChar(20)
+  vnpPayDate           DateTime?
+  vnpResponseCode      String?       @db.VarChar(5)
+  vnpTransactionNo     String?       @db.VarChar(50)
+  vnpTransactionStatus String?       @db.VarChar(5)
+  vnpOrderInfo         String?       @db.VarChar(255)
+  paymentUrl           String?
+  expiredAt            DateTime?
+  refundedAt           DateTime?
+  refundedById         String?       @db.Uuid
+  refundReason         String?
+  refundAmount         Int?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  appointment          Appointment   @relation(fields: [appointmentId], references: [id])
 
   @@map("payments")
 }

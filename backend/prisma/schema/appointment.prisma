@@ -1,53 +1,33 @@
 model Appointment {
-  id String @id @default(uuid()) @db.Uuid
-
-  patientId  String @db.Uuid
-  timeSlotId String @db.Uuid
-
-  // Mã lịch hẹn hiển thị
-  appointmentCode String? @unique @db.VarChar(20)
-
-  // Phân loại nguồn & loại lịch
-  source      AppointmentSource @default(online) // Online / Phone / Walk-in
-  bookingType BookingType       @default(new_patient)
-
-  // Trạng thái
-  status AppointmentStatus @default(pending)
-
-  // Thông tin khám
-  symptoms String?
-
-  // Xác nhận
-  confirmedBy String?   @db.Uuid
-  confirmedAt DateTime?
-
-  // Tracking
-  checkedInAt     DateTime?
-  actualStartTime DateTime?
-  actualEndTime   DateTime?
-
-  // Hủy lịch
-  cancelledBy        String?   @db.Uuid
+  id                 String                @id @default(uuid()) @db.Uuid
+  patientId          String                @db.Uuid
+  timeSlotId         String                @db.Uuid
+  appointmentCode    String?               @unique @db.VarChar(20)
+  source             AppointmentSource     @default(online)
+  bookingType        BookingType           @default(new_patient)
+  status             AppointmentStatus     @default(pending)
+  symptoms           String?
+  confirmedBy        String?               @db.Uuid
+  confirmedAt        DateTime?
+  checkedInAt        DateTime?
+  actualStartTime    DateTime?
+  actualEndTime      DateTime?
+  cancelledBy        String?               @db.Uuid
   cancelledAt        DateTime?
   cancellationReason String?
   noShowReason       String?
-
-  // Nhắc nhở
-  reminderSent   Boolean   @default(false)
-  reminderSentAt DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  patient  Patient  @relation(fields: [patientId], references: [id])
-  timeSlot TimeSlot @relation(fields: [timeSlotId], references: [id])
-
-  bookedById    String?               @db.Uuid
-  bookedBy      User?                 @relation("BookingUser", fields: [bookedById], references: [id])
-  medicalRecord MedicalRecord?
-  reminders     AppointmentReminder[]
-  notifications Notification[]
-  payment       Payment? // Quan hệ với bảng thanh toán VNPay
+  reminderSent       Boolean               @default(false)
+  reminderSentAt     DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  bookedById         String?               @db.Uuid
+  reminders          AppointmentReminder[]
+  bookedBy           User?                 @relation("BookingUser", fields: [bookedById], references: [id])
+  patient            Patient               @relation(fields: [patientId], references: [id])
+  timeSlot           TimeSlot              @relation(fields: [timeSlotId], references: [id])
+  medicalRecord      MedicalRecord?
+  notifications      Notification[]
+  payment            Payment?
 
   @@map("appointments")
 }

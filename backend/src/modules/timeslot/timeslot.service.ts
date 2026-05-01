@@ -1,5 +1,5 @@
 import { prisma } from "../../config/config.database";
-import { SessionType } from "../../../prisma/generated/prisma";
+import { SessionType } from "@prisma/client";
 import { AppError } from "../../common/middlewares/error.middleware";
 import {
   FilterTimeSlotDto,

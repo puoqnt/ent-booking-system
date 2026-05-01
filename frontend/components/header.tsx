@@ -150,7 +150,7 @@ const Headers = () => {
                 item.children ? (
                   // Dropdown item
                   <li key={item.name} className="relative group">
-                    <div className="relative text-slate-300 font-bold hover:text-white hover:bg-slate-800 flex items-center gap-1.5 px-4 py-2.5 rounded-full text-[14px] transition-all duration-300 cursor-pointer select-none tracking-wide">
+                    <div className="relative text-slate-300 font-bold hover:text-white hover:bg-slate-800 flex items-center gap-1.5 px-4 py-2.5 rounded-md text-[14px] transition-all duration-300 cursor-pointer select-none tracking-wide">
                       {item.name}
                       <ChevronDown
                         size={14}
@@ -178,7 +178,7 @@ const Headers = () => {
                   <li key={item.name}>
                     <Link
                       href={item.path}
-                      className="relative text-slate-300 font-bold hover:text-white hover:bg-slate-800 flex items-center px-4 py-2.5 rounded-full text-[14px] transition-all duration-300 tracking-wide"
+                      className="relative text-slate-300 font-bold hover:text-white hover:bg-slate-800 flex items-center px-4 py-2.5 rounded-md text-[14px] transition-all duration-300 tracking-wide"
                     >
                       {item.name}
                     </Link>
@@ -214,7 +214,13 @@ const Headers = () => {
                     Xin chào
                   </span>
                   <span className="text-white text-[14px] font-bold truncate max-w-[200px] leading-tight">
-                    {user.fullName}
+                    {user.role?.toLowerCase() === "admin"
+                      ? "Admin"
+                      : user.role?.toLowerCase() === "doctor"
+                        ? "Bác sĩ"
+                        : user.role?.toLowerCase() === "patient"
+                          ? user.fullName
+                          : ""}
                   </span>
                 </div>
 

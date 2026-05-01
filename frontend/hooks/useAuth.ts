@@ -24,8 +24,7 @@ export function useAuth() {
       router.push("/");
       return { success: true };
     } catch (err) {
-      const axiosError = err as AxiosError<{ message: string }>;
-      const msg = axiosError.response?.data?.message || "Đăng nhập thất bại";
+      const msg = "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
       setError(msg);
       toast.error(msg);
       return { success: false, message: msg };
@@ -43,8 +42,7 @@ export function useAuth() {
       router.push(ROUTES.LOGIN);
       return { success: true };
     } catch (err) {
-      const axiosError = err as AxiosError<{ message: string }>;
-      const msg = axiosError.response?.data?.message || "Đăng ký thất bại";
+      const msg = "Đăng ký thất bại. Vui lòng thử lại sau.";
       setError(msg);
       toast.error(msg);
       return { success: false, message: msg };

@@ -4,10 +4,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import SidebarHeader from "@/components/admins/sidebar-header";
 import SidebarFooter from "@/components/admins/sidebar-footer";
 import { useSidebar } from "@/context/SidebarContext";
-import { adminNavItems } from "@/routes/admin.routes";
+import { adminNavGroups } from "@/routes/admin.routes";
 import { AdminNavItem } from "@/types/menu-item-sidebar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ROUTES } from "@/routes/nav.routes";
 
 // ─── Single Nav Item
 const NavItem: React.FC<{
@@ -111,7 +112,7 @@ export default function SidebarAdmin() {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
-    if (href === "/admin") return pathname === "/admin";
+    if (href === ROUTES.ADMIN) return pathname === ROUTES.ADMIN;
     return pathname.startsWith(href);
   };
 
@@ -150,13 +151,31 @@ export default function SidebarAdmin() {
         className="flex-1 py-2 space-y-0.5 overflow-y-auto overflow-x-hidden"
         style={{ scrollbarWidth: "none" }}
       >
-        {adminNavItems.map((item) => (
-          <NavItem
-            key={item.id}
-            item={item}
-            isCollapsed={isCollapsed}
-            isActive={isActive(item.href)}
-          />
+        {adminNavGroups.map((group, idx) => (
+          <div
+            key={group.groupName}
+            className={
+              idx !== 0 ? "mt-3 pt-1.5  border-t border-white/20 mx-2" : ""
+            }
+          >
+            {!isCollapsed && (
+              <div className="px-4 mb-2 ">
+                <span className="text-[11px]  font-bold text-white/40 uppercase tracking-[0.15em]">
+                  {group.groupName}
+                </span>
+              </div>
+            )}
+            <div className="space-y-0.5">
+              {group.items.map((item) => (
+                <NavItem
+                  key={item.id}
+                  item={item}
+                  isCollapsed={isCollapsed}
+                  isActive={isActive(item.href)}
+                />
+              ))}
+            </div>
+          </div>
         ))}
       </ul>
 

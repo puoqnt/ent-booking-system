@@ -10,7 +10,6 @@ import {
 } from "../types/medical-record";
 import { message } from "antd";
 import dayjs from "dayjs";
-import instance from "@/config/axiosClient";
 
 export function useMedicalRecord() {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
@@ -18,11 +17,11 @@ export function useMedicalRecord() {
   const [loadingList, setLoadingList] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ── Patient selection ──────────────────────────────────────────────────────
+  // ── Patient selection
   const [selectedAppointment, setSelectedAppointment] =
     useState<AppointmentResponse | null>(null);
 
-  // ── Form states ────────────────────────────────────────────────────────────
+  // ── Form states
   const [chiefComplaint, setChiefComplaint] = useState("");
   const [diseaseProcess, setDiseaseProcess] = useState("");
   const [medicalHistory, setMedicalHistory] = useState("");
@@ -32,7 +31,6 @@ export function useMedicalRecord() {
   const [examEar, setExamEar] = useState("");
   const [examNose, setExamNose] = useState("");
   const [examThroat, setExamThroat] = useState("");
-  const [examNeck, setExamNeck] = useState("");
 
   // Chẩn đoán
   const [diagnosis, setDiagnosis] = useState("");
@@ -55,6 +53,7 @@ export function useMedicalRecord() {
 
   // Sinh hiệu
   const [vitalSigns, setVitalSigns] = useState<VitalSigns>({});
+  const [vitalOther, setVitalOther] = useState("");
 
   // Kê đơn thuốc
   const [prescription, setPrescription] = useState<PrescriptionItem[]>([
@@ -73,7 +72,6 @@ export function useMedicalRecord() {
       setExamEar("");
       setExamNose("");
       setExamThroat("");
-      setExamNeck("");
       setDiagnosis("");
       setDifferentialDiagnosis("");
       setIcd10Code("");
@@ -83,10 +81,13 @@ export function useMedicalRecord() {
       setPrognosis("");
       setNotes("");
       setVitalSigns({});
+      setVitalOther("");
       setHearingLevel("");
       setTympanometry("");
       setVaGrade("");
-      setPrescription([{ medicineId: "", quantity: 1, usageRoute: "", instruction: "" }]);
+      setPrescription([
+        { medicineId: "", quantity: 1, usageRoute: "", instruction: "" },
+      ]);
       setAttachments([]);
     }
   }, [selectedAppointment]);
@@ -101,6 +102,7 @@ export function useMedicalRecord() {
     diagnosis.trim() !== "" ||
     treatmentPlan.trim() !== "" ||
     notes.trim() !== "" ||
+    vitalOther.trim() !== "" ||
     hearingLevel.trim() !== "" ||
     tympanometry.trim() !== "" ||
     vaGrade.trim() !== "" ||
@@ -109,25 +111,25 @@ export function useMedicalRecord() {
       (item) => item.medicineId || item.instruction || item.quantity > 1,
     );
 
-  // ── 1. Fetch Waiting List ─────────────────────────────────────────────────
+  //  Fetch Patient List
   const fetchWaitingPatients = useCallback(async () => {
     setLoadingList(true);
     try {
       const today = dayjs().format("YYYY-MM-DD");
       const res = await appointmentApi.searchForDoctor({
-        status: "waiting",
+        status: "in_progress",
         date: today,
       });
       setAppointments(res);
     } catch (error) {
-      console.error("Failed to fetch waiting patients", error);
-      message.error("Không thể tải danh sách hàng chờ");
+      console.error("Fetch patient list error:", error);
+      message.error("Có lỗi xảy ra khi tải danh sách bệnh nhân");
     } finally {
       setLoadingList(false);
     }
   }, []);
 
-  // ── 2. Fetch Medicines ────────────────────────────────────────────────────
+  //  Fetch Medicines
   const fetchMedicines = useCallback(async () => {
     try {
       const res = await medicineService.getAll();
@@ -142,7 +144,7 @@ export function useMedicalRecord() {
     fetchMedicines();
   }, [fetchWaitingPatients, fetchMedicines]);
 
-  // ── 3. Prescription Actions
+  //  Prescription Actions
   const addMedication = () => {
     setPrescription([
       ...prescription,
@@ -173,7 +175,7 @@ export function useMedicalRecord() {
     setPrescription(nextPrescription);
   };
 
-  // ── 4. Image Actions (Base64)
+  // Image Actions (Base64)
   const uploadImages = async (files: File[]) => {
     try {
       const base64Promises = files.map((file) => {
@@ -199,7 +201,7 @@ export function useMedicalRecord() {
     message.success("Đã gỡ ảnh");
   };
 
-  // ── 5. Submit Record
+  //  Submit Record
   const handleSubmit = async () => {
     if (!selectedAppointment) return;
     if (!chiefComplaint.trim()) {
@@ -227,7 +229,6 @@ export function useMedicalRecord() {
         examEar: examEar || undefined,
         examNose: examNose || undefined,
         examThroat: examThroat || undefined,
-        examNeck: examNeck || undefined,
         diagnosis,
         differentialDiagnosis: differentialDiagnosis || undefined,
         icd10Code: icd10Code || undefined,
@@ -240,6 +241,7 @@ export function useMedicalRecord() {
         prognosis: prognosis || undefined,
         notes: notes || undefined,
         vitalSigns: hasVitalSigns ? vitalSigns : undefined,
+        vitalOther: vitalOther || undefined,
         prescriptionItems: cleanPrescription,
         attachments: attachments,
       });
@@ -251,9 +253,8 @@ export function useMedicalRecord() {
       setAttachments([]);
       fetchWaitingPatients();
     } catch (error: unknown) {
-      console.error("Save record error:", error);
-      const err = error as { response?: { data?: { message?: string } } };
-      message.error(err?.response?.data?.message || "Lỗi khi lưu bệnh án");
+      console.error("Save medical record error:", error);
+      message.error("Có lỗi xảy ra khi lưu bệnh án, vui lòng thử lại sau");
     } finally {
       setIsSubmitting(false);
     }
@@ -281,8 +282,6 @@ export function useMedicalRecord() {
     setExamNose,
     examThroat,
     setExamThroat,
-    examNeck,
-    setExamNeck,
     diagnosis,
     setDiagnosis,
     differentialDiagnosis,
@@ -301,6 +300,8 @@ export function useMedicalRecord() {
     setNotes,
     vitalSigns,
     setVitalSigns,
+    vitalOther,
+    setVitalOther,
     hearingLevel,
     setHearingLevel,
     tympanometry,

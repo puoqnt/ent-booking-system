@@ -6,9 +6,7 @@ const vitalSignsSchema = z
     temp: z.number().optional(), // Nhiệt độ (°C)
     bloodPressure: z.string().optional(), // Huyết áp VD: "120/80"
     respiratoryRate: z.number().optional(), // Nhịp thở (lần/phút)
-    spo2: z.number().optional(), // Nồng độ oxy máu (%)
-    consciousness: z.string().optional(), // Tri giác
-    skinMucosa: z.string().optional(), // Tình trạng da niêm mạc
+    weight: z.number().optional(), // Cân nặng (kg)
   })
   .optional();
 
@@ -26,7 +24,6 @@ export const createMedicalRecordDto = z.object({
   examEar: z.string().optional(),
   examNose: z.string().optional(),
   examThroat: z.string().optional(),
-  examNeck: z.string().optional(),
 
   diagnosis: z.string().min(1, "Chẩn đoán không được để trống"),
   differentialDiagnosis: z.string().optional(),
@@ -43,6 +40,7 @@ export const createMedicalRecordDto = z.object({
   prognosis: z.string().optional(),
   notes: z.string().optional(),
   vitalSigns: vitalSignsSchema,
+  vitalOther: z.string().optional(),
 
   prescriptionItems: z
     .array(

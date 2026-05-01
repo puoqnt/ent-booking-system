@@ -20,7 +20,7 @@ export const appointmentApi = {
     return res.data;
   },
   startExamForDoctor: async (id: string) => {
-    const res = await instance.patch(`/appointments/doctor/${id}/start`);
+    const res = await instance.patch(`/appointments/doctor/${id}/start-exam`);
     return res.data;
   },
   completeForDoctor: async (id: string) => {

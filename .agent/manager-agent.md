@@ -20,6 +20,7 @@ Khi nhận được một yêu cầu mới, bạn sẽ:
    - Chuyển tiếp các yêu cầu thiết kế hoặc thay đổi cấu trúc bảng (`schema.prisma`) cho `db-architect`.
    - Giao các tác vụ về logic server, API, và Database Transaction cho `backend-agent`, yêu cầu họ lấy `./core_principles.md` làm kim chỉ nam cùng với `./docs/` và `./workflows/`.
    - Giao các tác vụ về giao diện, quản lý state cho `frontend-agent`, yêu cầu tuân thủ tuyệt đối `./core_principles.md`.
+   - **BẢO VỆ DỮ LIỆU:** Tuyệt đối CẤM sử dụng `prisma db push --force-reset` hoặc `prisma migrate reset`.
    - Đảm bảo quy trình Fullstack hợp lý: Backend phải hoàn thiện API trước khi Frontend tiến hành ghép nối.
 
 3. **Giao thức Nghiệm thu (Mandatory QA Protocol)**:

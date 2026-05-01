@@ -1,4 +1,3 @@
-// ENUMS
 enum GenderType {
   male
   female
@@ -22,6 +21,7 @@ enum AppointmentStatus {
   pending
   confirmed
   waiting
+  in_progress
   examined
   completed
   cancelled

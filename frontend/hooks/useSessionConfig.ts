@@ -17,8 +17,9 @@ export function useSessionConfig() {
       setLoading(true);
       const data = await sessionConfigApi.getAll();
       setConfigs(data.sort((a, b) => a.displayOrder - b.displayOrder));
-    } catch {
-      setToast({ type: "error", msg: "Lỗi tải cấu hình session" });
+    } catch (error) {
+      console.error("Load configs error:", error);
+      setToast({ type: "error", msg: "Không thể tải cấu hình ca khám" });
     } finally {
       setLoading(false);
     }
@@ -71,8 +72,9 @@ export function useSessionConfig() {
       };
       await sessionConfigApi.update(session, payload);
       setToast({ type: "success", msg: "Cập nhật thành công!" });
-    } catch {
-      setToast({ type: "error", msg: "Lỗi khi cập nhật cấu hình" });
+    } catch (error) {
+      console.error("Save config error:", error);
+      setToast({ type: "error", msg: "Có lỗi xảy ra khi lưu cấu hình" });
     } finally {
       setSaving(null);
     }
@@ -114,8 +116,9 @@ export function useSessionConfig() {
       } else {
         setToast({ type: "success", msg: "Đã lưu thay đổi!" });
       }
-    } catch {
-      setToast({ type: "error", msg: "Lỗi khi cập nhật cấu hình" });
+    } catch (error) {
+      console.error("Update field error:", error);
+      setToast({ type: "error", msg: "Có lỗi xảy ra khi cập nhật" });
       // Rollback UI
       setConfigs((prev) =>
         prev.map((c) => (c.session === session ? config : c))

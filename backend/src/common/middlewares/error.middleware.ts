@@ -19,6 +19,15 @@ export const errorHandler = (
   // Log detailed error for developers
   if (process.env.NODE_ENV !== "production") {
     console.error(err.stack);
+    // Write to a temporary error log file for debugging
+    try {
+      const fs = require('fs');
+      const path = require('path');
+      const logMsg = `\n[${new Date().toISOString()}] ERROR:\n${err.stack}\n`;
+      fs.appendFileSync(path.join(process.cwd(), 'error_debug.log'), logMsg);
+    } catch (e) {
+      // ignore logging errors
+    }
   }
 
   // 1. Business logic errors

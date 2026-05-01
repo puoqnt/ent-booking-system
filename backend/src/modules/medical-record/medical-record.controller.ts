@@ -33,7 +33,6 @@ export const medicalRecordController = {
   // [Doctor] Danh sách bệnh án của bác sĩ đang đăng nhập
   getForDoctor: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      console.log("[DEBUG-CONTROLLER] getForDoctor - User:", JSON.stringify(req.user));
       
       if (!req.user?.userId) {
         return res.status(401).json({ message: "Unauthorized: Thiếu thông tin người dùng" });
@@ -44,7 +43,6 @@ export const medicalRecordController = {
         where: { userId: req.user.userId },
       });
 
-      console.log("[DEBUG-CONTROLLER] Found Doctor:", doctor?.id || "NULL");
 
       if (!doctor) {
         return res.status(403).json({ message: "Forbidden: Bạn không phải là bác sĩ hoặc chưa được thiết lập hồ sơ" });
@@ -55,7 +53,6 @@ export const medicalRecordController = {
       const queryData: any = parsed.success ? { ...parsed.data } : {};
       queryData.doctorId = doctor.id;
 
-      console.log("[DEBUG-CONTROLLER] Final queryData:", JSON.stringify(queryData));
 
       // 3. Lấy dữ liệu
       const records = await medicalRecordService.findAll(queryData);

@@ -1,4 +1,4 @@
-import { SessionType } from "../../../prisma/generated/prisma";
+import { SessionType } from "@prisma/client";
 
 export interface UpsertSessionConfigDto {
   label: string;

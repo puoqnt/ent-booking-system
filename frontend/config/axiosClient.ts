@@ -30,6 +30,17 @@ function processQueue(error: unknown) {
 instance.interceptors.response.use(
   (response) => response,
   async (error) => {
+    if (axios.isAxiosError(error)) {
+      // Chỉ log warn để không bật Error Overlay của Next.js
+      if (process.env.NODE_ENV === "development") {
+        console.warn(" [API Error]", {
+          url: error.config?.url,
+          status: error.response?.status,
+          message: error.message,
+          data: error.response?.data,
+        });
+      }
+    }
     const originalRequest = error.config;
     const status = error.response?.status;
     const url = originalRequest?.url || "";
@@ -58,7 +69,7 @@ instance.interceptors.response.use(
 
         processQueue(null);
         return instance(originalRequest);
-      } catch (refreshError: any) {
+      } catch (refreshError: unknown) {
         processQueue(refreshError);
 
         if (typeof window !== "undefined") {

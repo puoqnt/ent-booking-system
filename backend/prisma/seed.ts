@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, NotificationType } from "./generated/prisma";
+import { PrismaClient, NotificationType } from "@prisma/client";
 import dotenv from "dotenv";
 
 dotenv.config();

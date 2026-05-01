@@ -11,86 +11,123 @@ import {
   LayoutGrid,
   Pill,
   Clock,
+  Package,
 } from "lucide-react";
 
-export const adminNavItems: AdminNavItem[] = [
+export interface AdminNavGroup {
+  groupName: string;
+  items: AdminNavItem[];
+}
+
+export const adminNavGroups: AdminNavGroup[] = [
   {
-    id: "dashboard",
-    title: "Trang chủ",
-    icon: LayoutDashboard,
-    href: ROUTES.ADMIN,
-    description: "Tổng quan hoạt động phòng khám",
+    groupName: "",
+    items: [
+      {
+        id: "dashboard",
+        title: "Trang chủ",
+        icon: LayoutDashboard,
+        href: ROUTES.ADMIN,
+        description: "Tổng quan hoạt động phòng khám",
+      },
+    ],
   },
   {
-    id: "booking",
-    title: "Lịch hẹn",
-    icon: CalendarPlus,
-    href: ROUTES.ADMIN_BOOKING,
-    badgeVariant: "warning",
-    description: "Lịch hẹn hôm nay & tạo lịch mới",
+    groupName: "Lịch làm việc",
+    items: [
+      {
+        id: "booking",
+        title: "Lịch hẹn",
+        icon: CalendarPlus,
+        href: ROUTES.ADMIN_BOOKING,
+        badgeVariant: "warning",
+        description: "Lịch hẹn hôm nay & tạo lịch mới",
+      },
+      {
+        id: "schedule",
+        title: "Lịch khám",
+        icon: CalendarDays,
+        href: ROUTES.ADMIN_SCHEDULE,
+        description: "Lịch theo Calendar, quản lý lịch làm việc",
+      },
+      {
+        id: "session-config",
+        title: "Ca & Khung giờ",
+        icon: Clock,
+        href: ROUTES.ADMIN_SESSION_CONFIG,
+        description: "Cấu hình giờ bắt đầu, kết thúc & thời lượng ca",
+      },
+    ],
   },
   {
-    id: "schedule",
-    title: "Lịch khám",
-    icon: CalendarDays,
-    href: ROUTES.ADMIN_SCHEDULE,
-    description: "Lịch theo Calendar, quản lý lịch làm việc",
+    groupName: "Quản lý thuốc",
+    items: [
+      {
+        id: "medicine-categories",
+        title: "Danh mục thuốc",
+        icon: LayoutGrid,
+        href: ROUTES.ADMIN_MEDICINE_CATEGORIES,
+        description: "Quản lý các loại danh mục thuốc",
+      },
+      {
+        id: "medicines",
+        title: "Kho thuốc",
+        icon: Package,
+        href: ROUTES.ADMIN_MEDICINES,
+        description: "Quản lý danh sách & tồn kho thuốc",
+      },
+      {
+        id: "dispensing",
+        title: "Phát thuốc",
+        icon: Pill,
+        href: ROUTES.ADMIN_DISPENSING,
+        badgeVariant: "danger",
+        description: "Bệnh án chờ cấp thuốc & trừ tồn kho",
+      },
+    ],
   },
   {
-    id: "session-config",
-    title: "Ca & Khung giờ",
-    icon: Clock,
-    href: ROUTES.ADMIN_SESSION_CONFIG,
-    description: "Cấu hình giờ bắt đầu, kết thúc & thời lượng ca",
+    groupName: "Quản lý nhân sự",
+    items: [
+      {
+        id: "patients",
+        title: "Bệnh nhân",
+        icon: Users,
+        href: ROUTES.ADMIN_PATIENTS,
+        description: "Danh sách & tìm kiếm hồ sơ bệnh nhân",
+      },
+      {
+        id: "doctors",
+        title: "Bác sĩ",
+        icon: Stethoscope,
+        href: ROUTES.ADMIN_DOCTORS,
+        description: "Hồ sơ, chuyên môn & trạng thái nhận bệnh",
+      },
+      {
+        id: "accounts",
+        title: "Tài khoản",
+        icon: UserCog,
+        href: ROUTES.ADMIN_ACCOUNTS,
+        description: "Quản lý tài khoản, phân quyền & khóa/mở",
+      },
+    ],
   },
+
   {
-    id: "patients",
-    title: "Bệnh nhân",
-    icon: Users,
-    href: ROUTES.ADMIN_PATIENTS,
-    description: "Danh sách & tìm kiếm hồ sơ bệnh nhân",
-  },
-  {
-    id: "doctors",
-    title: "Bác sĩ",
-    icon: Stethoscope,
-    href: ROUTES.ADMIN_DOCTORS,
-    description: "Hồ sơ, chuyên môn & trạng thái nhận bệnh",
-  },
-  {
-    id: "medicine-categories",
-    title: "Danh mục thuốc",
-    icon: LayoutGrid,
-    href: ROUTES.ADMIN_MEDICINE_CATEGORIES,
-    description: "Quản lý các loại danh mục thuốc",
-  },
-  {
-    id: "medicines",
-    title: "Kho thuốc",
-    icon: Pill,
-    href: ROUTES.ADMIN_MEDICINES,
-    description: "Quản lý danh sách & tồn kho thuốc",
-  },
-  {
-    id: "accounts",
-    title: "Tài khoản",
-    icon: UserCog,
-    href: ROUTES.ADMIN_ACCOUNTS,
-    description: "Quản lý tài khoản, phân quyền & khóa/mở",
-  },
-  // {
-  //   id: "emr",
-  //   title: "Hồ sơ EMR",
-  //   icon: ClipboardList,
-  //   href: ROUTES.ADMIN_EMR,
-  //   badgeVariant: "danger",
-  //   description: "Bệnh án chờ phát thuốc & gửi bệnh nhân",
-  // },
-  {
-    id: "history",
-    title: "Lịch sử thanh toán",
-    icon: BarChart3,
-    href: ROUTES.ADMIN_HISTORY,
-    description: "Lịch sử thanh toán",
+    groupName: "Thống kê",
+    items: [
+      {
+        id: "history",
+        title: "Lịch sử thanh toán",
+        icon: BarChart3,
+        href: ROUTES.ADMIN_HISTORY,
+        description: "Lịch sử thanh toán",
+      },
+    ],
   },
 ];
+
+// Giữ lại adminNavItems cũ để không làm break code ở các chỗ khác chưa cập nhật
+export const adminNavItems: AdminNavItem[] = adminNavGroups.flatMap(
+  (g) => g.items,
+);

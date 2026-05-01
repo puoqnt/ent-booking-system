@@ -35,14 +35,14 @@ export default function AccountsPage() {
     loading,
     toggleUserStatus,
     changeUserRole,
-    resetPassword,
     createUser,
     deleteUser,
+    resetTarget,
+    setResetTarget,
   } = useUsers();
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [searchQ, setSearchQ] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
-  const [resetTarget, setResetTarget] = useState<{ id: string; name: string } | null>(null);
 
   // Helper để lấy thông tin hiển thị (từ các bảng quan hệ staff/doctor/patient)
   const getUserDisplayInfo = (user: User) => {

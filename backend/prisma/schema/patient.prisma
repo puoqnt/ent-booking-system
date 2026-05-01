@@ -1,64 +1,46 @@
 model Patient {
-  id     String  @id @default(uuid()) @db.Uuid
-  userId String? @unique @db.Uuid
-
-  patientCode String @unique @db.VarChar(20)
-
-  // Thông tin cá nhân
-  fullName    String      @db.VarChar(150)
-  phone       String      @db.VarChar(20)
-  email       String?     @db.VarChar(150)
-  dateOfBirth DateTime    @db.Date
-  gender      GenderType?
-  address     String?
-  avatarUrl   String?
-
-  idCardNumber String? @db.VarChar(20)
-
-  phoneSecondary String? @db.VarChar(20)
-  zaloId         String? @db.VarChar(50)
-
-  // Thông tin sức khoẻ 
-  healthNotes       String?
-  insuranceNumber   String?   @db.VarChar(50)
-  insuranceProvider String?   @db.VarChar(100)
-  insuranceExpiry   DateTime? @db.Date
-
-  // Thông tin y tế quan trọng
-  bloodType          String? @db.VarChar(5)
-  allergyHistory     String?
-  chronicDiseases    String?
-  currentMedications String?
-
-  // Đặc thù TMH
+  id                   String            @id @default(uuid()) @db.Uuid
+  userId               String?           @unique @db.Uuid
+  patientCode          String            @unique @db.VarChar(20)
+  fullName             String            @db.VarChar(150)
+  phone                String            @db.VarChar(20)
+  email                String?           @db.VarChar(150)
+  dateOfBirth          DateTime          @db.Date
+  gender               GenderType?
+  address              String?
+  avatarUrl            String?
+  idCardNumber         String?           @db.VarChar(20)
+  phoneSecondary       String?           @db.VarChar(20)
+  zaloId               String?           @db.VarChar(50)
+  healthNotes          String?
+  insuranceNumber      String?           @db.VarChar(50)
+  insuranceProvider    String?           @db.VarChar(100)
+  insuranceExpiry      DateTime?         @db.Date
+  bloodType            String?           @db.VarChar(5)
+  allergyHistory       String?
+  chronicDiseases      String?
+  currentMedications   String?
   entSymptoms          String?
-  hasHearingAid        Boolean @default(false)
+  hasHearingAid        Boolean           @default(false)
   previousEntTreatment String?
-
-  // Người giám hộ
-  guardianName         String? @db.VarChar(150)
-  guardianPhone        String? @db.VarChar(20)
-  guardianRelationship String? @db.VarChar(50)
-  guardianIdCard       String? @db.VarChar(20)
-
-  source         AppointmentSource @default(online)
-  status         PatientStatus     @default(active)
-  firstVisitDate DateTime?         @db.Date
-  lastVisitDate  DateTime?         @db.Date
-  totalVisits    Int               @default(0)
-
-  internalNotes String?
-
-  gdprConsent Boolean   @default(false)
-  consentDate DateTime?
-
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-
-  user          User?          @relation(fields: [userId], references: [id])
-  appointments  Appointment[]
-  notifications Notification[]
+  guardianName         String?           @db.VarChar(150)
+  guardianPhone        String?           @db.VarChar(20)
+  guardianRelationship String?           @db.VarChar(50)
+  guardianIdCard       String?           @db.VarChar(20)
+  source               AppointmentSource @default(online)
+  status               PatientStatus     @default(active)
+  firstVisitDate       DateTime?         @db.Date
+  lastVisitDate        DateTime?         @db.Date
+  totalVisits          Int               @default(0)
+  internalNotes        String?
+  gdprConsent          Boolean           @default(false)
+  consentDate          DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  deletedAt            DateTime?
+  appointments         Appointment[]
+  notifications        Notification[]
+  user                 User?             @relation(fields: [userId], references: [id])
 
   @@index([phone])
   @@map("patients")

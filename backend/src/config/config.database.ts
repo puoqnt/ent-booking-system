@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../../prisma/generated/prisma";
+import { PrismaClient } from "@prisma/client";
 
 //Tạo connection pool
 const pool = new Pool({

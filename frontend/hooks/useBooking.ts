@@ -170,10 +170,9 @@ export function useBooking() {
       const data = await appointmentApi.create(buildPayload());
       store.setResult(data);
       store.setStep(3);
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      const msg = error?.response?.data?.message || "Đặt lịch thất bại.";
-      store.setError(msg);
+    } catch (error: unknown) {
+      console.error("Submit booking error:", error);
+      store.setError("Có lỗi xảy ra khi đặt lịch, vui lòng thử lại sau.");
     } finally {
       store.setSubmitting(false);
     }
@@ -196,11 +195,9 @@ export function useBooking() {
       } else {
         throw new Error("Không nhận được URL thanh toán.");
       }
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      store.setPaymentError(
-        error?.response?.data?.message || "Thanh toán thất bại.",
-      );
+    } catch (error: unknown) {
+      console.error("Create payment URL error:", error);
+      store.setPaymentError("Có lỗi xảy ra khi tạo liên kết thanh toán.");
     } finally {
       store.setPaymentSubmitting(false);
     }
@@ -219,11 +216,9 @@ export function useBooking() {
         } else {
           throw new Error(res.message || "Xác thực không thành công.");
         }
-      } catch (err: unknown) {
-        const error = err as { message?: string };
-        store.setPaymentError(
-          error?.message || "Không thể xác thực giao dịch.",
-        );
+      } catch (error: unknown) {
+        console.error("Verify payment error:", error);
+        store.setPaymentError("Không thể xác thực giao dịch vào lúc này.");
       } finally {
         store.setPaymentSubmitting(false);
       }

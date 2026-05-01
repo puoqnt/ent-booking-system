@@ -74,6 +74,7 @@ type StatusKey =
   | "pending"
   | "confirmed"
   | "waiting"
+  | "in_progress"
   | "examined"
   | "completed"
   | "cancelled";
@@ -83,7 +84,8 @@ const STATUS_OPTIONS: { value: StatusKey | "all"; label: string }[] = [
   { value: "pending", label: "Chờ thanh toán" },
   { value: "confirmed", label: "Đã xác nhận" },
   { value: "waiting", label: "Chờ khám" },
-  { value: "examined", label: "Đang khám" },
+  { value: "in_progress", label: "Đang khám" },
+  { value: "examined", label: "Chờ phát thuốc" },
   { value: "completed", label: "Hoàn thành" },
   { value: "cancelled", label: "Đã hủy" },
 ];
@@ -106,6 +108,11 @@ const STATUS_STYLES: Record<
   waiting: {
     bg: "bg-indigo-50",
     border: "border-l-indigo-400",
+    text: "text-black",
+  },
+  in_progress: {
+    bg: "bg-emerald-50",
+    border: "border-l-emerald-500",
     text: "text-black",
   },
   examined: {

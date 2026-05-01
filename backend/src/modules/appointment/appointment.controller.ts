@@ -53,8 +53,18 @@ export const appointmentController = {
           errors: error.errors 
         });
       }
-      console.error("[Search Doctor Controller Error]:", error.message);
       next(error);
+    }
+  },
+
+  startExam: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const appointment = await appointmentService.startExam(
+        req.params.id as string,
+      );
+      res.json({ message: "Bắt đầu khám", data: appointment });
+    } catch (e) {
+      next(e);
     }
   },
 

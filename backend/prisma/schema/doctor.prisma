@@ -1,40 +1,26 @@
 model Doctor {
-  id String @id @default(uuid()) @db.Uuid
-
-  // Liên kết tài khoản
-  userId String? @unique @db.Uuid
-
-  // Thông tin hiển thị
-  slug      String?     @unique @db.VarChar(200)
-  title     String?     @db.VarChar(20)
-  fullName  String      @db.VarChar(150)
-  gender    GenderType?
-  avatarUrl String?
-
-  // Thông tin chuyên môn
-  licenseNumber     String?   @unique @db.VarChar(50)
-  qualification     String[]
-  bio               String?
-  practiceStartDate DateTime? @db.Date
-
-  // Liên hệ
-  phone String? @db.VarChar(20)
-  email String? @db.VarChar(150)
-
-  // Trạng thái
-  isActive            Boolean @default(true)
-  isAcceptingPatients Boolean @default(true)
-
-  // Timestamps
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-
-  // Relationships
-  user               User?                     @relation(fields: [userId], references: [id])
-  recurringSchedules DoctorRecurringSchedule[]
-  workDayExceptions  DoctorWorkDayException[]
-  timeSlots          TimeSlot[]
+  id                  String                    @id @default(uuid()) @db.Uuid
+  userId              String?                   @unique @db.Uuid
+  slug                String?                   @unique @db.VarChar(200)
+  title               String?                   @db.VarChar(20)
+  fullName            String                    @db.VarChar(150)
+  gender              GenderType?
+  avatarUrl           String?
+  licenseNumber       String?                   @unique @db.VarChar(50)
+  qualification       String[]
+  bio                 String?
+  practiceStartDate   DateTime?                 @db.Date
+  phone               String?                   @db.VarChar(20)
+  email               String?                   @db.VarChar(150)
+  isActive            Boolean                   @default(true)
+  isAcceptingPatients Boolean                   @default(true)
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  deletedAt           DateTime?
+  recurringSchedules  DoctorRecurringSchedule[]
+  workDayExceptions   DoctorWorkDayException[]
+  user                User?                     @relation(fields: [userId], references: [id])
+  timeSlots           TimeSlot[]
 
   @@map("doctors")
 }

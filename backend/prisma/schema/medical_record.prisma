@@ -1,54 +1,41 @@
 model MedicalRecord {
-  id            String @id @default(uuid()) @db.Uuid
-  appointmentId String @unique @db.Uuid
-
-  patientId String @db.Uuid
-  doctorId  String @db.Uuid
-
-  recordCode String @unique @db.VarChar(15)
-
-  chiefComplaint String
-  diseaseProcess String? @db.Text // Quá trình bệnh lý
-  medicalHistory String? @db.Text // Tiền sử bản thân
-  familyHistory  String? @db.Text // Tiền sử gia đình
-
-  // Khám TMH chuyên khoa
-  examEar    String? @db.Text // Khám Tai
-  examNose   String? @db.Text // Khám Mũi
-  examThroat String? @db.Text // Khám Họng
-  examNeck   String? @db.Text // Khám vùng cổ
-
+  id                    String             @id @default(uuid()) @db.Uuid
+  appointmentId         String             @unique @db.Uuid
+  patientId             String             @db.Uuid
+  doctorId              String             @db.Uuid
+  recordCode            String             @unique @db.VarChar(15)
+  chiefComplaint        String
+  diseaseProcess        String?
+  medicalHistory        String?
+  familyHistory         String?
+  examEar               String?
+  examNose              String?
+  examThroat            String?
   diagnosis             String
-  differentialDiagnosis String? @db.Text // Chẩn đoán phân biệt
-  icd10Code             String? @db.VarChar(10)
-
-  hearingTestResult String?
-  hearingLevel      String? // Ngưỡng nghe (dB)
-  tympanometry      String? // Nhĩ lượng (Type A, B, C...)
-  vaGrade           String? // Cấp độ VA (1, 2, 3, 4)
-  endoscopyResult   String?
-  labResults        String?
-
-  treatmentPlan String?
-  prognosis     String? @db.Text // Tiên lượng
-  notes         String?
-
-  isDispensed   Boolean   @default(false)
-  dispensedById String?   @db.Uuid
-  dispensedAt   DateTime?
-
-  vitalSigns  Json?
-  attachments Json  @default("[]")
-
-  createdBy   String    @db.Uuid
-  emailSent   Boolean   @default(false)
-  emailSentAt DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  appointment       Appointment        @relation(fields: [appointmentId], references: [id])
-  prescriptionItems PrescriptionItem[]
+  differentialDiagnosis String?
+  icd10Code             String?            @db.VarChar(10)
+  hearingTestResult     String?
+  hearingLevel          String?
+  tympanometry          String?
+  vaGrade               String?
+  endoscopyResult       String?
+  labResults            String?
+  treatmentPlan         String?
+  prognosis             String?
+  notes                 String?
+  isDispensed           Boolean            @default(false)
+  dispensedById         String?            @db.Uuid
+  dispensedAt           DateTime?
+  vitalSigns            Json?
+  attachments           Json               @default("[]")
+  createdBy             String             @db.Uuid
+  emailSent             Boolean            @default(false)
+  emailSentAt           DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  vitalOther            String?
+  appointment           Appointment        @relation(fields: [appointmentId], references: [id])
+  prescriptionItems     PrescriptionItem[]
 
   @@map("medical_records")
 }

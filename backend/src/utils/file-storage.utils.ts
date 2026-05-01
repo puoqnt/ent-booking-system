@@ -24,7 +24,6 @@ class FileStorage {
   async save(txnRef: string, data: any): Promise<void> {
     const filePath = path.join(this.baseDir, `${txnRef}.json`);
     await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
-    console.log(`[FileStorage] Data persisted for txnRef: ${txnRef}`);
   }
 
   /**
@@ -48,7 +47,6 @@ class FileStorage {
     const filePath = path.join(this.baseDir, `${txnRef}.json`);
     try {
       await fs.unlink(filePath);
-      console.log(`[FileStorage] Temporary file deleted: ${txnRef}`);
     } catch (error) {
       // Bỏ qua nếu file không tồn tại
     }

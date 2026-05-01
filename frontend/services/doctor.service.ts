@@ -36,4 +36,19 @@ export const doctorApi = {
     const res = await instance.patch<Doctor>("/doctors/doctor-profile", data);
     return res.data;
   },
+
+  /**
+   * Admin cập nhật thông tin bác sĩ
+   */
+  updateDoctor: async (id: string, data: Partial<Doctor>): Promise<Doctor> => {
+    const res = await instance.patch<Doctor>(`/doctors/${id}`, data);
+    return res.data;
+  },
+
+  /**
+   * Admin xóa bác sĩ
+   */
+  deleteDoctor: async (id: string): Promise<void> => {
+    await instance.delete(`/doctors/${id}`);
+  },
 };

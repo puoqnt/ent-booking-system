@@ -10,6 +10,7 @@ import {
   AlertCircle,
   RefreshCw,
   FileText,
+  Stethoscope,
 } from "lucide-react";
 import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
 
@@ -54,7 +55,10 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Chờ khám",
     cls: "bg-indigo-600 text-white border border-indigo-700 shadow-sm",
   },
-
+  in_progress: {
+    label: "Đang khám",
+    cls: "bg-emerald-500 text-white border border-emerald-600 shadow-sm animate-pulse",
+  },
   examined: {
     label: "Chờ phát thuốc",
     cls: "bg-violet-50 text-violet-700 border border-violet-200",
@@ -70,7 +74,6 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
 };
 
 export default function DoctorDashboardPage() {
-  const { user } = useAuthStore();
   const {
     appointments,
     loadingList,
@@ -87,8 +90,8 @@ export default function DoctorDashboardPage() {
     toast,
     setToast,
     loadAppointments,
-    startExamAppointment,
     cancelAppointment,
+    startExamAppointment,
   } = useDoctorBookingDashboard();
 
   //  Modals / Dialogs
@@ -103,26 +106,18 @@ export default function DoctorDashboardPage() {
     null,
   );
 
-  //  Stats from list
-
-  // Lọc client-side: nếu không có statusFilter thì chỉ show confirmed/waiting (default)
-  // Nếu có statusFilter thì show theo filter đó
   const filteredAppointments = statusFilter
     ? appointments.filter((a) => a.status === statusFilter)
-    : appointments.filter((a) => ["confirmed", "waiting"].includes(a.status));
+    : appointments.filter((a) =>
+        ["confirmed", "waiting", "in_progress"].includes(a.status),
+      );
 
   const total = filteredAppointments.length;
   const waiting = filteredAppointments.filter(
     (a) => a.status === "waiting",
   ).length;
 
-  //  New booking panel
   const [showPanel, setShowPanel] = useState(false);
-
-  // Action Handlers
-  async function handleConfirmAppointment(id: string) {
-    await startExamAppointment(id);
-  }
 
   async function performCancel() {
     if (!cancelModalData) return;
@@ -170,17 +165,10 @@ export default function DoctorDashboardPage() {
           <div>
             <h1 className="text-xl font-bold text-gray-900">Lịch khám</h1>
             <p className="text-sm text-gray-500">
-              Quản lý và đặt lịch khám cho bệnh nhân
+              Xem lịch khám hôm nay và các ngày tiếp theo
             </p>
           </div>
         </div>
-
-        <button
-          onClick={() => setShowPanel(true)}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm"
-        >
-          <CalendarPlus className="w-4 h-4" /> Tạo lịch hẹn
-        </button>
       </div>
 
       {/* Filter Bar */}
@@ -231,6 +219,8 @@ export default function DoctorDashboardPage() {
             <option value="">Tất cả</option>
             <option value="confirmed">Đã xác nhận</option>
             <option value="waiting">Chờ khám</option>
+            <option value="in_progress">Đang khám</option>
+            <option value="examined">Chờ phát thuốc</option>
           </select>
         </div>
 
@@ -425,6 +415,15 @@ export default function DoctorDashboardPage() {
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
+                          {a.status === "waiting" && (
+                            <button
+                              onClick={() => startExamAppointment(a.id)}
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition-colors shadow-sm"
+                            >
+                              <Stethoscope className="w-3.5 h-3.5" />
+                              Bắt đầu khám
+                            </button>
+                          )}
                           <button
                             title="Chi tiết"
                             onClick={() => setDetailModalData(a)}

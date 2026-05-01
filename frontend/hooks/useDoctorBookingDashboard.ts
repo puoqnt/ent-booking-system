@@ -64,10 +64,10 @@ export function useDoctorBookingDashboard() {
   const startExamAppointment = async (id: string) => {
     try {
       await appointmentApi.startExamForDoctor(id);
-      setToast({ type: "success", msg: "Đã xác nhận lịch hẹn" });
+      setToast({ type: "success", msg: "Bắt đầu khám thành công" });
       loadAppointments();
     } catch {
-      setToast({ type: "error", msg: "Lỗi khi xác nhận lịch hẹn" });
+      setToast({ type: "error", msg: "Lỗi khi bắt đầu khám" });
     }
   };
 

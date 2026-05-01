@@ -1,40 +1,26 @@
-// USER MODEL (Tài khoản đăng nhập)
 model User {
-  id       String @id @default(uuid()) @db.Uuid
-  password String @db.VarChar(255)
-  email    String @unique @db.VarChar(100)
-  roleId   Int
-
-  isActive            Boolean   @default(true)
-  isVerified          Boolean   @default(false)
-  failedLoginAttempts Int       @default(0)
+  id                  String               @id @default(uuid()) @db.Uuid
+  password            String               @db.VarChar(255)
+  email               String               @unique @db.VarChar(100)
+  roleId              Int
+  isActive            Boolean              @default(true)
+  isVerified          Boolean              @default(false)
+  failedLoginAttempts Int                  @default(0)
   lockedUntil         DateTime?
   lastLoginAt         DateTime?
   passwordChangedAt   DateTime?
-
-  // Timestamps
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-
-  // Relationships
-  role Role @relation(fields: [roleId], references: [id])
-
-  // Liên kết profile 
-  patient Patient?
-  doctor  Doctor?
-  staff   Staff?
-
-  // Auth tokens
-  refreshTokens       RefreshToken[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  deletedAt           DateTime?
+  bookedAppointments  Appointment[]        @relation("BookingUser")
+  auditLogs           AuditLog[]
+  doctor              Doctor?
+  notifications       Notification[]
   passwordResetTokens PasswordResetToken[]
-
-  // Logs & Notifications
-  notifications Notification[]
-  auditLogs     AuditLog[]
-
-  // Appointments do User này lên lịch (Bao gồm đặt hộ)
-  bookedAppointments Appointment[] @relation("BookingUser")
+  patient             Patient?
+  refreshTokens       RefreshToken[]
+  staff               Staff?
+  role                Role                 @relation(fields: [roleId], references: [id])
 
   @@map("users")
 }

@@ -3,13 +3,14 @@ export interface VitalSigns {
   temp?: number; // Nhiệt độ (°C)
   bloodPressure?: string; // VD: "120/80"
   respiratoryRate?: number; // Nhịp thở (lần/phút)
-  spo2?: number; // Nồng độ oxy máu (%)
-  consciousness?: string; // Tri giác
-  skinMucosa?: string; // Tình trạng da niêm mạc
+  weight?: number; // Cân nặng (kg)
+  vitalOther?: string; // Các dữ kiện khác
+  spo2?: number; // Nồng độ oxy trong máu (%)
 }
 
 export interface MedicineResponse {
   id: string;
+  medicineCode: string; // Mã thuốc
   name: string;
   unit: string;
   quantity: number;
@@ -38,7 +39,6 @@ export interface CreateMedicalRecordPayload {
   examEar?: string;
   examNose?: string;
   examThroat?: string;
-  examNeck?: string;
 
   diagnosis: string;
   differentialDiagnosis?: string;
@@ -56,6 +56,7 @@ export interface CreateMedicalRecordPayload {
   notes?: string;
 
   vitalSigns?: VitalSigns;
+  vitalOther?: string;
   prescriptionItems: PrescriptionItem[];
   attachments?: string[];
 }
@@ -76,11 +77,17 @@ export interface MedicalRecordResponse extends CreateMedicalRecordPayload {
       patientCode: string;
       gender: string;
       address: string;
+      dateOfBirth?: string;
     };
     timeSlot?: {
       slotDate: string;
       startTime: string;
       endTime: string;
+      doctor?: {
+        id: string;
+        fullName: string;
+        title?: string;
+      };
     };
   };
   prescriptionItems: (PrescriptionItem & {

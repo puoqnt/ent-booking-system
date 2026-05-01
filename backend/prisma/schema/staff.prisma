@@ -1,19 +1,15 @@
 model Staff {
-  id     String  @id @default(uuid()) @db.Uuid
-  userId String? @unique @db.Uuid // Có thể null nếu chỉ lưu hồ sơ mà không cấp tài khoản
-
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String?     @unique @db.Uuid
   fullName  String      @db.VarChar(150)
   gender    GenderType?
   phone     String      @db.VarChar(20)
   avatarUrl String?
-
-  position String? @db.VarChar(100) // Lễ tân / Y tá / Dược sĩ / Quản lý
-
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  position  String?     @db.VarChar(100)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
   deletedAt DateTime?
-
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("staffs")
 }

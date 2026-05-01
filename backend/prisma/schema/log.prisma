@@ -1,61 +1,47 @@
-// AUDIT LOG (Lịch sử thao tác hệ thống)
 model AuditLog {
-  id     String  @id @default(uuid()) @db.Uuid
-  userId String? @db.Uuid
-
-  action    String  @db.VarChar(100)
-  tableName String? @db.VarChar(100)
-  recordId  String? @db.Uuid
-
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  action    String   @db.VarChar(100)
+  tableName String?  @db.VarChar(100)
+  recordId  String?  @db.Uuid
   oldValues Json?
   newValues Json?
-
   ipAddress String?
   userAgent String?
-
   createdAt DateTime @default(now())
-
-  user User? @relation(fields: [userId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
 
   @@map("audit_logs")
 }
 
-// EMAIL LOG (Lịch sử gửi email)
 model EmailLog {
   id             String      @id @default(uuid()) @db.Uuid
   recipientEmail String      @db.VarChar(150)
   subject        String      @db.VarChar(255)
   template       String?     @db.VarChar(100)
   status         EmailStatus @default(pending)
-
-  sentAt       DateTime?
-  openedAt     DateTime?
-  clickedAt    DateTime?
-  errorMessage String?
-
-  createdAt DateTime @default(now())
+  sentAt         DateTime?
+  openedAt       DateTime?
+  clickedAt      DateTime?
+  errorMessage   String?
+  createdAt      DateTime    @default(now())
 
   @@map("email_logs")
 }
 
-// SMS LOG (Theo dõi SMS gửi link thanh toán/nhắc nhở)
 model SmsLog {
-  id          String    @id @default(uuid()) @db.Uuid
-  phone       String    @db.VarChar(20)
-  message     String
-  status      SmsStatus @default(pending)
-  provider    String?   @db.VarChar(50) // esms / viettel / speedsms
-  referenceId String?   @db.VarChar(100) // ID từ nhà cung cấp SMS
-
-  // Liên kết
-  paymentId String? @db.Uuid // Gắn với payment nếu là SMS link cọc
-
+  id           String    @id @default(uuid()) @db.Uuid
+  phone        String    @db.VarChar(20)
+  message      String
+  status       SmsStatus @default(pending)
+  provider     String?   @db.VarChar(50)
+  referenceId  String?   @db.VarChar(100)
+  paymentId    String?   @db.Uuid
   sentAt       DateTime?
   deliveredAt  DateTime?
   errorMessage String?
   retryCount   Int       @default(0)
-
-  createdAt DateTime @default(now())
+  createdAt    DateTime  @default(now())
 
   @@map("sms_logs")
 }

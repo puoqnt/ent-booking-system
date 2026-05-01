@@ -44,8 +44,6 @@ export const verifyVnpaySignature = (vnp_Params: any, secureSecret: string): boo
     const sortedParams = sortObject(vnp_Params_copy);
     const signData = qs.stringify(sortedParams, { encode: false });
     
-    // Log để đối soát nếu cần
-    console.log("[VNPay Verify] Sign Data String:", signData);
     
     const signed = generateHMAC(secureSecret, signData);
 

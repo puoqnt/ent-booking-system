@@ -2,20 +2,33 @@
 import { useState } from "react";
 import {
   Stethoscope,
-  Plus,
   Search,
   MoreHorizontal,
-  CheckCircle,
   XCircle,
   Edit2,
   Loader2,
   Eye,
   Info,
+  CircleUserRound,
 } from "lucide-react";
-import { Tooltip, Modal } from "antd";
-import { useDoctors } from "@/hooks/useDoctors";
+import {
+  Tooltip,
+  Modal,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Switch,
+  DatePicker,
+  message,
+  Dropdown,
+  Popconfirm,
+  Upload,
+} from "antd";
+import { UploadCloud } from "lucide-react";
 import { Doctor } from "@/types/doctor";
 import dayjs from "dayjs";
+import { useDoctors } from "@/hooks/useDoctors";
 
 type DoctorTab = "all" | "accepting" | "inactive";
 
@@ -24,10 +37,9 @@ export default function DoctorsAdminPage() {
   const [searchQ, setSearchQ] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [showAddModal, setShowAddModal] = useState(false);
 
   // Fetch real data from hook
-  const { doctors, loading, error } = useDoctors();
+  const { doctors, loading, error, updateDoctor, deleteDoctor } = useDoctors();
 
   const filtered = doctors.filter((d) => {
     const matchSearch =
@@ -61,12 +73,6 @@ export default function DoctorsAdminPage() {
             </p>
           </div>
         </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4" /> Thêm bác sĩ
-        </button>
       </div>
 
       {/* Stats */}
@@ -182,8 +188,16 @@ export default function DoctorsAdminPage() {
                   >
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-linear-to-br from-teal-400 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
-                          {doctor.fullName.split(" ").pop()?.charAt(0)}
+                        <div className="w-9 h-9 bg-linear-to-br from-teal-400 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
+                          {doctor.avatarUrl ? (
+                            <img
+                              src={doctor.avatarUrl}
+                              alt={doctor.fullName}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            doctor.fullName.split(" ").pop()?.charAt(0)
+                          )}
                         </div>
                         <div>
                           <p className="text-sm font-bold text-gray-800 leading-tight">
@@ -254,12 +268,47 @@ export default function DoctorsAdminPage() {
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                          title="Thêm thao tác"
+                        <Dropdown
+                          menu={{
+                            items: [
+                              {
+                                key: "delete",
+                                label: (
+                                  <Popconfirm
+                                    title="Xóa hồ sơ bác sĩ"
+                                    description="Bạn có chắc chắn muốn xóa bác sĩ này? Hành động này không thể hoàn tác."
+                                    onConfirm={async () => {
+                                      const res = await deleteDoctor(doctor.id);
+                                      if (res.success) {
+                                        message.success("Đã xóa bác sĩ");
+                                      } else {
+                                        message.error(
+                                          res.error || "Lỗi khi xóa",
+                                        );
+                                      }
+                                    }}
+                                    okText="Xóa"
+                                    cancelText="Hủy"
+                                    okButtonProps={{ danger: true }}
+                                  >
+                                    <div className="flex items-center gap-2 text-red-500">
+                                      <XCircle className="w-4 h-4" />
+                                      <span>Xóa bác sĩ</span>
+                                    </div>
+                                  </Popconfirm>
+                                ),
+                              },
+                            ],
+                          }}
+                          trigger={["click"]}
                         >
-                          <MoreHorizontal className="w-4 h-4" />
-                        </button>
+                          <button
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                            title="Thêm thao tác"
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                          </button>
+                        </Dropdown>
                       </div>
                     </td>
                   </tr>
@@ -280,6 +329,15 @@ export default function DoctorsAdminPage() {
         <DoctorDetailModal
           doctor={detailedDoctor}
           onClose={() => setDetailId(null)}
+        />
+      )}
+
+      {/* Edit Modal */}
+      {editingDoctor && (
+        <DoctorEditModal
+          doctor={editingDoctor}
+          onClose={() => setEditingId(null)}
+          onUpdate={updateDoctor}
         />
       )}
     </div>
@@ -304,8 +362,16 @@ function DoctorDetailModal({
     >
       <div className="py-2">
         <div className="flex items-center gap-4 mb-6 border-b border-gray-50 pb-6">
-          <div className="w-20 h-20 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-lg ring-4 ring-teal-50">
-            {doctor.fullName.split(" ").pop()?.charAt(0)}
+          <div className="w-20 h-20 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-lg ring-4 ring-teal-50 overflow-hidden">
+            {doctor.avatarUrl ? (
+              <img
+                src={doctor.avatarUrl}
+                alt={doctor.fullName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              doctor.fullName.split(" ").pop()?.charAt(0)
+            )}
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-900">
@@ -434,5 +500,321 @@ function DetailItem({
         </p>
       )}
     </div>
+  );
+}
+function DoctorEditModal({
+  doctor,
+  onClose,
+  onUpdate,
+}: {
+  doctor: Doctor;
+  onClose: () => void;
+  onUpdate: (
+    id: string,
+    data: Partial<Doctor>,
+  ) => Promise<{ success: boolean; error?: string }>;
+}) {
+  const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
+  const [avatarBase64, setAvatarBase64] = useState<string | null>(
+    doctor.avatarUrl || null,
+  );
+
+  interface DoctorFormValues extends Omit<
+    Partial<Doctor>,
+    "practiceStartDate"
+  > {
+    practiceStartDate?: dayjs.Dayjs | null;
+  }
+
+  const handleFinish = async (values: DoctorFormValues) => {
+    setLoading(true);
+    const formattedValues = {
+      ...values,
+      avatarUrl: avatarBase64,
+      practiceStartDate: values.practiceStartDate
+        ? values.practiceStartDate.toISOString()
+        : null,
+    };
+    const res = await onUpdate(doctor.id, formattedValues);
+    setLoading(false);
+    if (res.success) {
+      message.success("Cập nhật thông tin bác sĩ thành công");
+      onClose();
+    } else {
+      message.error(res.error || "Có lỗi xảy ra khi cập nhật");
+    }
+  };
+
+  return (
+    <Modal
+      title={
+        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+          <Edit2 className="w-5 h-5 text-teal-600" />
+          <span className="text-lg font-bold text-gray-800">
+            Chỉnh sửa hồ sơ Bác sĩ
+          </span>
+        </div>
+      }
+      open={!!doctor}
+      onCancel={onClose}
+      footer={null}
+      width={700}
+      centered
+      destroyOnHidden
+    >
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{
+          ...doctor,
+          practiceStartDate: doctor.practiceStartDate
+            ? dayjs(doctor.practiceStartDate)
+            : null,
+        }}
+        onFinish={handleFinish}
+        className="mt-6"
+      >
+        <div className="grid grid-cols-2 gap-x-6">
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Họ và tên
+              </span>
+            }
+            name="fullName"
+            rules={[{ required: true, message: "Vui lòng nhập họ tên" }]}
+          >
+            <Input className="rounded-lg py-2" placeholder="VD: Nguyễn Văn A" />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Học hàm/Học vị
+              </span>
+            }
+            name="title"
+          >
+            <Select className="rounded-lg h-10" placeholder="Chọn học hàm/vị">
+              <Select.Option value="BS">BS (Bác sĩ)</Select.Option>
+              <Select.Option value="ThS.BS">
+                ThS.BS (Thạc sĩ Bác sĩ)
+              </Select.Option>
+              <Select.Option value="TS.BS">
+                TS.BS (Tiến sĩ Bác sĩ)
+              </Select.Option>
+              <Select.Option value="BS.CKI">
+                BS.CKI (Bác sĩ chuyên khoa I)
+              </Select.Option>
+              <Select.Option value="BS.CKII">
+                BS.CKII (Bác sĩ chuyên khoa II)
+              </Select.Option>
+              <Select.Option value="PGS.TS.BS">
+                PGS.TS.BS (Phó giáo sư Tiến sĩ Bác sĩ)
+              </Select.Option>
+              <Select.Option value="GS.TS.BS">
+                GS.TS.BS (Giáo sư Tiến sĩ Bác sĩ)
+              </Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Số giấy phép hành nghề
+              </span>
+            }
+            name="licenseNumber"
+            rules={[{ required: true, message: "Vui lòng nhập số giấy phép" }]}
+          >
+            <Input
+              className="rounded-lg py-2"
+              placeholder="VD: 012345/BYT-CCHN"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Năm kinh nghiệm
+              </span>
+            }
+            name="experienceYears"
+          >
+            <InputNumber
+              className="w-full rounded-lg py-1"
+              min={0}
+              placeholder="VD: 10"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Ngày bắt đầu hành nghề
+              </span>
+            }
+            name="practiceStartDate"
+          >
+            <DatePicker
+              className="w-full rounded-lg py-2"
+              format="DD/MM/YYYY"
+              placeholder="Chọn ngày"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Giới tính
+              </span>
+            }
+            name="gender"
+          >
+            <Select className="rounded-lg h-10">
+              <Select.Option value="male">Nam</Select.Option>
+              <Select.Option value="female">Nữ</Select.Option>
+              <Select.Option value="other">Khác</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Trạng thái nhận bệnh
+              </span>
+            }
+            name="isAcceptingPatients"
+            valuePropName="checked"
+          >
+            <Switch checkedChildren="Đang nhận" unCheckedChildren="Tạm dừng" />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Trạng thái hoạt động
+              </span>
+            }
+            name="isActive"
+            valuePropName="checked"
+          >
+            <Switch checkedChildren="Hoạt động" unCheckedChildren="Nghỉ việc" />
+          </Form.Item>
+
+          <Form.Item
+            className="col-span-2"
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Bằng cấp & Chứng chỉ
+              </span>
+            }
+            name="qualification"
+          >
+            <Select
+              mode="tags"
+              className="rounded-lg h-auto"
+              placeholder="Nhập bằng cấp và nhấn Enter..."
+            />
+          </Form.Item>
+
+          <Form.Item
+            className="col-span-2"
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Tiểu sử & Giới thiệu
+              </span>
+            }
+            name="bio"
+          >
+            <Input.TextArea
+              rows={4}
+              className="rounded-lg"
+              placeholder="Nhập tiểu sử tóm tắt..."
+            />
+          </Form.Item>
+
+          <Form.Item
+            className="col-span-2"
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Ảnh đại diện
+              </span>
+            }
+          >
+            <div className="flex items-center gap-6 p-4 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+              <div className="relative group">
+                <div className="w-20 h-20 bg-white rounded-full border border-gray-100 flex items-center justify-center overflow-hidden shadow-sm group-hover:border-teal-300 transition-colors">
+                  {avatarBase64 ? (
+                    <img
+                      src={avatarBase64}
+                      alt="Avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <CircleUserRound className="w-10 h-10 text-gray-200" />
+                  )}
+                </div>
+              </div>
+
+              <div className="flex-1">
+                <Upload
+                  accept="image/*"
+                  showUploadList={false}
+                  beforeUpload={(file) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                      setAvatarBase64(e.target?.result as string);
+                    };
+                    reader.readAsDataURL(file);
+                    return false; // Prevent auto upload
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 hover:border-teal-500 hover:text-teal-600 transition-all shadow-xs"
+                  >
+                    <UploadCloud className="w-4 h-4" />
+                    Tải ảnh lên
+                  </button>
+                </Upload>
+                <p className="text-[11px] text-gray-400 mt-2 italic">
+                  Chấp nhận JPG, PNG. Dung lượng tối đa 2MB.
+                </p>
+              </div>
+
+              {avatarBase64 && (
+                <button
+                  type="button"
+                  onClick={() => setAvatarBase64(null)}
+                  className="text-xs text-red-500 font-bold hover:underline"
+                >
+                  Gỡ ảnh
+                </button>
+              )}
+            </div>
+          </Form.Item>
+        </div>
+
+        <div className="flex justify-end gap-3 mt-4 pt-6 border-t border-gray-50">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-colors"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-8 py-2.5 rounded-xl transition-colors shadow-lg disabled:opacity-50"
+          >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+            Lưu thay đổi
+          </button>
+        </div>
+      </Form>
+    </Modal>
   );
 }

@@ -46,8 +46,9 @@ export function useAdminBookingModal(onSuccess?: () => void) {
       const list = await doctorApi.getDoctors();
       setDoctors(list);
       if (list.length > 0) setSelectedDoctorId(list[0].id);
-    } catch {
-      notification.error({ title: "Không thể tải danh sách bác sĩ" });
+    } catch (error) {
+      console.error("Load doctors error:", error);
+      notification.error({ title: "Có lỗi xảy ra khi tải danh sách bác sĩ" });
     }
   }, []);
 
@@ -77,8 +78,9 @@ export function useAdminBookingModal(onSuccess?: () => void) {
       const patients = await patientApi.searchByPhone(phone);
       setSearchResults(patients ?? []);
       if (!patients || patients.length === 0) setShowNewForm(true);
-    } catch {
-      notification.error({ title: "Lỗi tìm kiếm bệnh nhân" });
+    } catch (error) {
+      console.error("Search patient error:", error);
+      notification.error({ title: "Có lỗi xảy ra khi tìm kiếm bệnh nhân" });
     } finally {
       setSearching(false);
     }
@@ -148,14 +150,9 @@ export function useAdminBookingModal(onSuccess?: () => void) {
 
       setSuccessCode(res.appointmentCode ?? res.id ?? "Thành công");
       if (onSuccess) onSuccess();
-    } catch (err: any) {
-      const responseData = err?.response?.data;
-      const errors = responseData?.errors;
-      let msg = responseData?.message ?? "Tạo lịch hẹn thất bại";
-      if (errors && Array.isArray(errors)) {
-        msg = errors.map((e: any) => e.message ?? e.field).join(", ");
-      }
-      notification.error({ title: msg });
+    } catch (error: unknown) {
+      console.error("Submit booking error:", error);
+      notification.error({ title: "Có lỗi xảy ra khi tạo lịch hẹn, vui lòng thử lại" });
     } finally {
       setSubmitting(false);
     }
@@ -190,9 +187,10 @@ export function useAdminBookingModal(onSuccess?: () => void) {
         });
         notification.success({ title: "Đã sinh khung giờ cho buổi này" });
         await loadSlots(selectedDoctorId, slotDate);
-      } catch (err: any) {
+      } catch (error: unknown) {
+        console.error("Generate slots error:", error);
         notification.error({
-          title: err?.response?.data?.message || "Lỗi sinh khung giờ",
+          title: "Có lỗi xảy ra khi sinh khung giờ",
         });
       }
     },

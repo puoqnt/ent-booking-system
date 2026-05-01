@@ -23,12 +23,26 @@ export const medicalRecordApi = {
   },
 
   /**
-   * Lấy danh sách bệnh án do bác sĩ phụ trách
+   * Lấy danh sách bệnh án (cho Admin/Dược sĩ)
    */
-  getForDoctor: async (
-    params?: MedicalRecordFilter,
-  ): Promise<MedicalRecordResponse[]> => {
-    const res = await instance.get("/medical-records/doctor", { params });
+  findAll: async (params?: MedicalRecordFilter): Promise<MedicalRecordResponse[]> => {
+    const res = await instance.get("/medical-records", { params });
+    return res.data;
+  },
+
+  /**
+   * Xác nhận cấp phát thuốc (Trừ tồn kho)
+   */
+  dispense: async (id: string) => {
+    const res = await instance.post(`/medical-records/${id}/dispense`);
+    return res.data;
+  },
+
+  /**
+   * Lấy danh sách bệnh án của bác sĩ hiện tại
+   */
+  getForDoctor: async (): Promise<MedicalRecordResponse[]> => {
+    const res = await instance.get("/medical-records/doctor");
     return res.data;
   },
 };

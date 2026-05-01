@@ -56,7 +56,10 @@ const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
     label: "Chờ khám",
     cls: "bg-indigo-600 text-white border border-indigo-700 shadow-sm",
   },
-
+  in_progress: {
+    label: "Đang khám",
+    cls: "bg-emerald-500 text-white border border-emerald-600 shadow-sm animate-pulse",
+  },
   examined: {
     label: "Chờ phát thuốc",
     cls: "bg-violet-50 text-violet-700 border border-violet-200",
@@ -236,6 +239,7 @@ export default function BookingAdminPage() {
             <option value="pending">Chờ xác nhận</option>
             <option value="confirmed">Đã xác nhận</option>
             <option value="waiting">Chờ khám</option>
+            <option value="in_progress">Đang khám</option>
             <option value="examined">Chờ phát thuốc</option>
             <option value="completed">Hoàn thành</option>
             <option value="cancelled">Đã hủy</option>
