@@ -348,9 +348,6 @@ export default function AdminDispensingPage() {
                 Hủy bỏ
               </button>
               <div className="flex items-center gap-4">
-                <button className="flex items-center gap-2 text-slate-500 font-medium text-sm hover:text-emerald-600 transition-colors">
-                  <Printer className="w-5 h-5" /> In đơn thuốc
-                </button>
                 <button
                   onClick={() => handleConfirmDispense(selectedRecord.id)}
                   disabled={isConfirming}

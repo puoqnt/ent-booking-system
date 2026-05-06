@@ -218,8 +218,8 @@ export default function AdminDashboard() {
     stats,
     revenue,
     weeklyRevenue,
-    appointmentTrend, // số lịch hẹn theo ngày (7-30 ngày), shape: { date: string, total: number }[]
-    emailStats, // { sent: number, failed: number } — thống kê email reminder hôm nay
+    appointmentTrend, // số lịch hẹn theo ngày (7-30 ngày)
+    emailStats, // thống kê email reminder hôm nay
     liveWaitingRoom,
     alerts,
     isLoading,

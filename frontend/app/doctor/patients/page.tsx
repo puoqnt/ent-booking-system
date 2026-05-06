@@ -16,9 +16,14 @@ import {
   CheckCircle2,
   AlertCircle,
   Printer,
+  FileDown,
+  Table,
 } from "lucide-react";
 import { useState } from "react";
-import { Badge, Tag, Tooltip, Image } from "antd";
+import { Tooltip, Image } from "antd";
+import { useMedicalRecordExport } from "@/hooks/useMedicalRecordExport";
+import { MedicalRecordPrint } from "@/components/medical-record/print/MedicalRecordPrint";
+import { PrescriptionPrint } from "@/components/medical-record/print/PrescriptionPrint";
 
 export default function DoctorMedicalRecordsPage() {
   const { dateFilter, setDateFilter, records, loading, error } =
@@ -27,6 +32,14 @@ export default function DoctorMedicalRecordsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRecord, setSelectedRecord] =
     useState<MedicalRecordResponse | null>(null);
+
+  const {
+    printRef,
+    handlePrint,
+    handleExportPdf,
+    handleExportWord,
+    handleExportExcel,
+  } = useMedicalRecordExport(selectedRecord);
 
   const filteredRecords = records.filter((rec) => {
     if (!searchTerm) return true;
@@ -187,13 +200,6 @@ export default function DoctorMedicalRecordsPage() {
                           className="bg-white border border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white px-4 py-1.5 rounded-lg text-sm font-bold shadow-sm transition-all flex items-center gap-2"
                         >
                           <FileText className="w-4 h-4" /> Chi tiết
-                        </button>
-
-                        <button
-                          title="In bệnh án"
-                          className="bg-white border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-200 p-2 rounded-xl text-sm font-bold shadow-sm transition-all flex items-center justify-center group/print"
-                        >
-                          <Printer className="w-4 h-4 transition-transform group-hover/print:scale-110" />
                         </button>
                       </div>
                     </td>
@@ -700,21 +706,53 @@ export default function DoctorMedicalRecordsPage() {
             </div>
 
             {/* Footer Actions */}
-            <div className="p-6 border-t border-slate-100 bg-white flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                {/* <button className="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-bold text-sm transition-colors">
-                  <Search className="w-4 h-4" /> In Bệnh Án
+            <div className="p-5 border-t border-slate-100 bg-white flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-2 export-buttons flex-wrap">
+                <button
+                  onClick={handlePrint}
+                  className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg shadow-sm hover:bg-indigo-700 transition font-semibold text-xs"
+                >
+                  <Printer className="w-3.5 h-3.5" /> In bệnh án
                 </button>
-                <button className="flex items-center gap-2 text-slate-500 hover:text-emerald-600 font-bold text-sm transition-colors">
-                  <Pill className="w-4 h-4" /> In Đơn Thuốc
-                </button> */}
+                <button
+                  onClick={handleExportPdf}
+                  className="flex items-center gap-2 px-3 py-2 bg-orange-600 text-white rounded-lg shadow-sm hover:bg-orange-700 transition font-semibold text-xs"
+                >
+                  <FileDown className="w-3.5 h-3.5" /> Xuất PDF
+                </button>
+                <button
+                  onClick={handleExportWord}
+                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 transition font-semibold text-xs"
+                >
+                  <FileText className="w-3.5 h-3.5" /> Xuất Word
+                </button>
+                <button
+                  onClick={handleExportExcel}
+                  className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg shadow-sm hover:bg-emerald-700 transition font-semibold text-xs"
+                >
+                  <Table className="w-3.5 h-3.5" /> Xuất Excel
+                </button>
               </div>
               <button
                 onClick={() => setSelectedRecord(null)}
-                className="bg-slate-700 text-white px-10 py-3 rounded-lg font-bold hover:bg-black shadow-xl shadow-slate-200 transition-all uppercase tracking-widest text-xs"
+                className="bg-slate-700 text-white px-8 py-2.5 rounded-lg font-bold hover:bg-black shadow-xl shadow-slate-200 transition-all uppercase tracking-widest text-xs"
               >
                 Đóng hồ sơ
               </button>
+            </div>
+
+            {/* Vùng in ẩn */}
+            <div className="hidden">
+              <div ref={printRef}>
+                <MedicalRecordPrint record={selectedRecord!} />
+                {selectedRecord?.prescriptionItems &&
+                  selectedRecord.prescriptionItems.length > 0 && (
+                    <>
+                      <div style={{ pageBreakBefore: "always" }}></div>
+                      <PrescriptionPrint record={selectedRecord} />
+                    </>
+                  )}
+              </div>
             </div>
           </div>
         </div>

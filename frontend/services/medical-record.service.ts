@@ -34,7 +34,7 @@ export const medicalRecordApi = {
    * Xác nhận cấp phát thuốc (Trừ tồn kho)
    */
   dispense: async (id: string) => {
-    const res = await instance.post(`/medical-records/${id}/dispense`);
+    const res = await instance.patch(`/medical-records/${id}/dispense`);
     return res.data;
   },
 

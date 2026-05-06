@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import dayjs from "dayjs";
 import { message } from "antd";
+import { Image } from "antd";
 
 export default function MedicalRecordDetailPage() {
   const params = useParams();
@@ -228,6 +229,41 @@ export default function MedicalRecordDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Gallery ảnh đính kèm */}
+      {record.attachments && record.attachments.length > 0 && (
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-6">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b flex items-center gap-2">
+            <span className="text-blue-600">📎</span> Hình ảnh đính kèm
+            <span className="text-sm font-normal text-slate-500">({record.attachments.length} ảnh)</span>
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <Image.PreviewGroup>
+              {record.attachments.map((url, idx) => (
+                <div
+                  key={idx}
+                  className="aspect-square rounded-xl overflow-hidden border-2 border-slate-100 hover:border-blue-400 transition-all cursor-zoom-in shadow-sm"
+                >
+                  <Image
+                    src={url}
+                    alt={`attachment-${idx + 1}`}
+                    width="100%"
+                    height="100%"
+                    className="object-cover w-full h-full"
+                    preview={{
+                      cover: (
+                        <div className="flex flex-col items-center gap-1">
+                          <span className="text-[10px] font-bold text-white uppercase">Phóng to</span>
+                        </div>
+                      ),
+                    }}
+                  />
+                </div>
+              ))}
+            </Image.PreviewGroup>
+          </div>
+        </div>
+      )}
 
       {/* Vùng Render ẩn dùng cho Print */}
       <div className="hidden">
