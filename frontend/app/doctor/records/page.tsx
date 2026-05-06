@@ -19,7 +19,7 @@ import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
 import dayjs from "dayjs";
 import { useMedicalRecord } from "../../../hooks/useMedicalRecord";
 import { AppointmentResponse } from "../../../types/appointment";
-import { Select, InputNumber, Modal, Upload, Image } from "antd";
+import { Modal, Upload, Image, Select, InputNumber } from "antd";
 
 // CONTANTS
 const VITAL_SIGNS_CONFIG = [
@@ -29,21 +29,6 @@ const VITAL_SIGNS_CONFIG = [
   { key: "respiratoryRate", label: "Nhịp thở", unit: "l/p", type: "number" },
   { key: "weight", label: "Cân nặng", unit: "kg", type: "number" },
 ] as const;
-
-const TYMPANOMETRY_OPTIONS = [
-  { label: "Type A (Bình thường)", value: "Type A" },
-  { label: "Type B (Dịch tai giữa)", value: "Type B" },
-  { label: "Type C (Tắc vòi nhĩ)", value: "Type C" },
-  { label: "Type As (Xơ nhĩ)", value: "Type As" },
-  { label: "Type Ad (Lỏng lẻo xương con)", value: "Type Ad" },
-];
-
-const VA_GRADE_OPTIONS = [
-  { label: "Cấp độ 1 (<25%)", value: "1" },
-  { label: "Cấp độ 2 (25-50%)", value: "2" },
-  { label: "Cấp độ 3 (50-75%)", value: "3" },
-  { label: "Cấp độ 4 (>75%)", value: "4" },
-];
 
 // --- HELPER COMPONENTS ---
 const Section = ({
@@ -142,12 +127,6 @@ export default function DoctorRecordsPage() {
     setVitalSigns,
     vitalOther,
     setVitalOther,
-    hearingLevel,
-    setHearingLevel,
-    tympanometry,
-    setTympanometry,
-    vaGrade,
-    setVaGrade,
     attachments,
     uploadImages,
     deleteAttachment,
@@ -572,51 +551,12 @@ export default function DoctorRecordsPage() {
                             Khám Tai
                           </h4>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <div className="md:col-span-2">
-                            <textarea
-                              className={textareaCls + " min-h-[100px] "}
-                              value={examEar}
-                              onChange={(e) => setExamEar(e.target.value)}
-                              placeholder="Mô tả màng nhĩ, hòm nhĩ, ống tai ngoài..."
-                            />
-                          </div>
-                          <div className="space-y-4">
-                            <div>
-                              <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1.5 px-1">
-                                Ngưỡng nghe (Hearing Level)
-                              </label>
-                              <div className="relative">
-                                <input
-                                  type="text"
-                                  value={hearingLevel}
-                                  onChange={(e) =>
-                                    setHearingLevel(e.target.value)
-                                  }
-                                  placeholder="VD: 20"
-                                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm  focus:outline-none focus:ring-2 focus:ring-sky-100 pr-10 transition-all"
-                                />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
-                                  dB
-                                </span>
-                              </div>
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1.5 px-1">
-                                Nhĩ lượng (Tympanometry)
-                              </label>
-                              <Select
-                                className="w-full"
-                                placeholder="Chọn Type..."
-                                value={tympanometry || undefined}
-                                onChange={setTympanometry}
-                                options={TYMPANOMETRY_OPTIONS}
-                                allowClear
-                                style={{ height: "38px" }}
-                              />
-                            </div>
-                          </div>
-                        </div>
+                        <textarea
+                          className={textareaCls + " min-h-[100px]"}
+                          value={examEar}
+                          onChange={(e) => setExamEar(e.target.value)}
+                          placeholder="Mô tả màng nhĩ, hòm nhĩ, ống tai ngoài, ngưỡng nghe, nhĩ lượng..."
+                        />
                       </div>
 
                       {/* 2. KHỐI MŨI */}
@@ -627,33 +567,12 @@ export default function DoctorRecordsPage() {
                             Khám Mũi
                           </h4>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <div className="md:col-span-2">
-                            <textarea
-                              className={textareaCls + " min-h-[100px] "}
-                              value={examNose}
-                              onChange={(e) => setExamNose(e.target.value)}
-                              placeholder="Mô tả niêm mạc, cuốn mũi, vách ngăn..."
-                            />
-                          </div>
-                          <div className="space-y-4">
-                            <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1.5 px-1">
-                              Cấp độ VA (Adenoid Grade)
-                            </label>
-                            <Select
-                              className="w-full"
-                              placeholder="Chọn cấp độ..."
-                              value={vaGrade || undefined}
-                              onChange={setVaGrade}
-                              options={VA_GRADE_OPTIONS}
-                              allowClear
-                              style={{ height: "38px" }}
-                            />
-                            <div className="p-3 bg-white/50 rounded border border-dashed border-slate-200 text-[11px] text-slate-400 italic text-center">
-                              Chỉ số VA quan trọng cho nhi khoa
-                            </div>
-                          </div>
-                        </div>
+                        <textarea
+                          className={textareaCls + " min-h-[100px]"}
+                          value={examNose}
+                          onChange={(e) => setExamNose(e.target.value)}
+                          placeholder="Mô tả niêm mạc, cuốn mũi, vách ngăn, cấp độ VA (Adenoid Grade)..."
+                        />
                       </div>
 
                       {/* 3. KHỐI HỌNG */}
@@ -664,26 +583,12 @@ export default function DoctorRecordsPage() {
                             Khám Họng - Thanh quản
                           </h4>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <div className="md:col-span-2">
-                            <textarea
-                              className={textareaCls + " min-h-[100px]"}
-                              value={examThroat}
-                              onChange={(e) => setExamThroat(e.target.value)}
-                              placeholder="Mô tả amidan, đáy lưỡi, dây thanh..."
-                            />
-                          </div>
-                          <div className="flex items-center justify-center border-2 border-dashed border-slate-200 rounded-lg bg-slate-100/30 p-4">
-                            <div className="text-center">
-                              <p className="text-[11px] font-bold text-slate-500 uppercase mb-1">
-                                Nội soi vòm họng
-                              </p>
-                              <p className="text-[11px] text-slate-400 italic">
-                                Ghi nhận hình ảnh tại mục 3
-                              </p>
-                            </div>
-                          </div>
-                        </div>
+                        <textarea
+                          className={textareaCls + " min-h-[100px]"}
+                          value={examThroat}
+                          onChange={(e) => setExamThroat(e.target.value)}
+                          placeholder="Mô tả amidan, đáy lưỡi, dây thanh, hình ảnh nội soi vòm họng..."
+                        />
                       </div>
                     </div>
                   </div>

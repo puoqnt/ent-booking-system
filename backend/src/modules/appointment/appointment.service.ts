@@ -7,11 +7,13 @@ import {
   CancelAppointmentDto,
 } from "./appointment.dto";
 import { auditLogService } from "../audit-log/audit-log.service";
-import {
-  VIRTUAL_PREFIX,
-} from "../timeslot/timeslot.service";
+import { VIRTUAL_PREFIX } from "../timeslot/timeslot.service";
 import { isSameDateVN } from "../../common/utils/datetime.util";
 import { SessionType } from "@prisma/client";
+import {
+  scheduleReminderJobs,
+  cancelReminderJobs,
+} from "../../common/workers/email.scheduler";
 
 const generateAppointmentCode = (): string => {
   const now = new Date();
@@ -110,8 +112,10 @@ export const appointmentService = {
         const minutes = Number(parts[4]);
 
         // Lấy cấu hình session động từ DB
-        const sessionConfigs = await (tx as any).sessionConfig.findMany({ where: { isActive: true } });
-        
+        const sessionConfigs = await (tx as any).sessionConfig.findMany({
+          where: { isActive: true },
+        });
+
         // Tìm session phù hợp với giờ bắt đầu
         const startTotalMinutes = hours * 60 + minutes;
         const matchedCfg = sessionConfigs.find((c: any) => {
@@ -121,7 +125,10 @@ export const appointmentService = {
         });
 
         if (!matchedCfg) {
-          throw new AppError("Khung giờ không nằm trong bất kỳ buổi khám nào được cấu hình", 400);
+          throw new AppError(
+            "Khung giờ không nằm trong bất kỳ buổi khám nào được cấu hình",
+            400,
+          );
         }
 
         const slotDuration = matchedCfg.slotDuration;
@@ -140,13 +147,11 @@ export const appointmentService = {
           ),
         );
         const endTime = new Date(startTime);
-        endTime.setUTCMinutes(
-          startTime.getUTCMinutes() + slotDuration,
-        );
+        endTime.setUTCMinutes(startTime.getUTCMinutes() + slotDuration);
 
         // Kiểm tra tính hợp lệ của Virtual Slot so với lịch định kỳ/ngoại lệ
         const dayOfWeek = slotDate.getDay();
-        
+
         // Nghỉ Chủ Nhật
         if (dayOfWeek === 0) {
           throw new AppError("Phòng khám không làm việc vào Chủ Nhật", 400);
@@ -156,7 +161,11 @@ export const appointmentService = {
           where: { doctorId, dayOfWeek, session, isActive: true },
         });
         const exception = await (tx as any).doctorWorkDayException.findFirst({
-          where: { doctorId, exceptionDate: slotDate, OR: [{ session: null }, { session }] },
+          where: {
+            doctorId,
+            exceptionDate: slotDate,
+            OR: [{ session: null }, { session }],
+          },
         });
 
         // Nếu có exception nghỉ cả ngày hoặc nghỉ buổi đó thì không cho đặt
@@ -415,10 +424,17 @@ export const appointmentService = {
     };
 
     if (externalTx) {
+      // Khi được gọi từ payment.service (externalTx), schedule email sẽ do payment.service đảm nhiệm với đầy đủ paymentData.
+      // Admin tạo lịch
       return await execute(externalTx);
     }
 
-    return await prisma.$transaction(execute);
+    const result = await prisma.$transaction(execute);
+    // Tạo lịch standalone (không qua VNPay) — schedule email không có paymentData
+    scheduleReminderJobs(result.id, result.timeSlot.startTime).catch((err) =>
+      console.error("[EmailScheduler] Failed to schedule jobs:", err.message),
+    );
+    return result;
   },
 
   // SEARCH CHO DOCTOR
@@ -492,7 +508,10 @@ export const appointmentService = {
     } catch (error: any) {
       console.error("[searchForDoctor Service Error]:", error);
       if (error instanceof AppError) throw error;
-      throw new AppError("Lỗi khi tìm kiếm danh sách bệnh nhân: " + error.message, 500);
+      throw new AppError(
+        "Lỗi khi tìm kiếm danh sách bệnh nhân: " + error.message,
+        500,
+      );
     }
   },
 
@@ -644,30 +663,37 @@ export const appointmentService = {
 
     const dateFilter = { gte: today, lt: tomorrow };
 
-    const [total, pending, waiting, inProgress, examined, completed, cancelled] =
-      await Promise.all([
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter } },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "pending" },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "waiting" },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "in_progress" },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "examined" },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "completed" },
-        }),
-        prisma.appointment.count({
-          where: { timeSlot: { slotDate: dateFilter }, status: "cancelled" },
-        }),
-      ]);
+    const [
+      total,
+      pending,
+      waiting,
+      inProgress,
+      examined,
+      completed,
+      cancelled,
+    ] = await Promise.all([
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter } },
+      }),
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter }, status: "pending" },
+      }),
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter }, status: "waiting" },
+      }),
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter }, status: "in_progress" },
+      }),
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter }, status: "examined" },
+      }),
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter }, status: "completed" },
+      }),
+      prisma.appointment.count({
+        where: { timeSlot: { slotDate: dateFilter }, status: "cancelled" },
+      }),
+    ]);
 
     const newPatientsToday = await prisma.patient.count({
       where: { createdAt: dateFilter },
@@ -726,7 +752,9 @@ export const appointmentService = {
     if (!appointment) throw new AppError("Không tìm thấy lịch hẹn", 404);
 
     if (appointment.status !== "in_progress") {
-      throw new AppError("Chỉ có thể hoàn tất khám cho ca đang trong phòng khám (IN_PROGRESS)");
+      throw new AppError(
+        "Chỉ có thể hoàn tất khám cho ca đang trong phòng khám (IN_PROGRESS)",
+      );
     }
 
     const updated = await prisma.appointment.update({
@@ -816,6 +844,11 @@ export const appointmentService = {
         recordId: id,
         newValues: { status: "cancelled", reason: data.reason },
       });
+
+      // Hủy các email job pending
+      cancelReminderJobs(id).catch((err) =>
+        console.error("[EmailScheduler] Failed to cancel jobs:", err.message),
+      );
 
       return updated;
     });

@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { notificationController } from "./notification.controller";
 import { authGuard } from "../../common/guards/auth.guard";
+import { AdminGuard } from "../../common/guards/role.guard";
+
 
 const router = Router();
 
@@ -67,4 +69,28 @@ router.patch("/:id/read", authGuard, notificationController.markAsRead);
  */
 router.patch("/read-all", authGuard, notificationController.markAllAsRead);
 
+/**
+ * @swagger
+ * /api/notifications/appointments/{appointmentId}/send-reminder:
+ *   post:
+ *     tags: [Notifications]
+ *     summary: (Admin) Gửi email nhắc lịch thủ công cho bệnh nhân
+ *     parameters:
+ *       - in: path
+ *         name: appointmentId
+ *         required: true
+ *         schema: { type: string, format: uuid }
+ *     responses:
+ *       200: { description: Gửi email thành công }
+ *       400: { description: Bệnh nhân không có email hoặc lịch hẹn đã hủy }
+ *       404: { description: Không tìm thấy lịch hẹn }
+ */
+router.post(
+  "/appointments/:appointmentId/send-reminder",
+  authGuard,
+  AdminGuard,
+  notificationController.sendReminder,
+);
+
 export default router;
+

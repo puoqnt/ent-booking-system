@@ -1,6 +1,7 @@
 import { verifyVnpaySignature } from "../../utils/vnpay.utils";
 import { vnpayConfig } from "../../config/vnpay.config";
 import { appointmentService } from "../appointment/appointment.service";
+import { scheduleReminderJobs } from "../../common/workers/email.scheduler";
 import { fileStorage } from "../../utils/file-storage.utils";
 import { prisma } from "../../config/config.database";
 
@@ -50,6 +51,16 @@ const createAppointmentAndPayment = async (
 
     // Xóa dữ liệu tạm
     await fileStorage.delete(txnRef);
+
+    // Fire-and-forget: schedule email jobs (cả confirm + payment)
+    scheduleReminderJobs(appointment.id, appointment.timeSlot.startTime, {
+      amount,
+      vnpTxnRef: txnRef,
+      bankCode: vnp_Params["vnp_BankCode"],
+      paidAt: new Date().toISOString(),
+    }).catch((err: Error) =>
+      console.error("[EmailScheduler] Failed to schedule jobs:", err.message),
+    );
 
     return {
       success: true,

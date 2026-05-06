@@ -8,9 +8,8 @@ import { doctorApi } from "@/services/doctor.service";
 import { TimeSlot } from "@/types/timeslot";
 import { Doctor } from "@/types/doctor";
 import { ScheduleHeader } from "@/components/admins/schedule/ScheduleHeader";
-import { ManualModePanel } from "@/components/admins/schedule/ManualModePanel";
 import { WeekCalendar } from "@/components/admins/schedule/WeekCalendar";
-import { toLocalDateString, todayVN } from "@/lib/datetime";
+import { toLocalDateString } from "@/lib/datetime";
 import { TimeSlotView } from "@/components/admins/schedule/TimeSlotView";
 import { AppointmentSchedule } from "@/components/admins/schedule/AppointmentSchedule";
 import { WorkDayExceptionModal } from "@/components/admins/schedule/WorkDayExceptionModal";
@@ -34,23 +33,16 @@ export default function SchedulePage() {
     getWeekStart(new Date()),
   );
 
-  // Modes
-  const [mode, setMode] = useState<"view" | "manual">("view");
   const [isExceptionModalOpen, setIsExceptionModalOpen] = useState(false);
 
-  // View mode
   const [selectedDate, setSelectedDate] = useState<string>(
     toLocalDateString(new Date()),
   );
 
-  // Manual mode
-  const [manualDates, setManualDates] = useState<Set<string>>(new Set());
-  const [manualSessions, setManualSessions] = useState<Record<string, boolean>>({});
   const [sessionConfigs, setSessionConfigs] = useState<SessionConfig[]>([]);
 
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loading, setLoading] = useState(false);
-  const [generating, setGenerating] = useState(false);
   const [toast, setToast] = useState<{
     type: "success" | "error";
     msg: string;
@@ -65,22 +57,11 @@ export default function SchedulePage() {
 
   // Load doctors & session configs
   useEffect(() => {
-    Promise.all([
-      doctorApi.getDoctors(),
-      sessionConfigApi.getAll()
-    ])
+    Promise.all([doctorApi.getDoctors(), sessionConfigApi.getAll()])
       .then(([docList, configs]) => {
         setDoctors(docList);
         if (docList.length > 0) setSelectedDoctorId(docList[0].id);
-        
         setSessionConfigs(configs);
-        
-        // Default checked for active sessions
-        const initSessions: Record<string, boolean> = {};
-        configs.forEach((c) => {
-          initSessions[c.session] = c.isActive;
-        });
-        setManualSessions(initSessions);
       })
       .catch(() => {});
   }, []);
@@ -110,69 +91,13 @@ export default function SchedulePage() {
   }, [loadSlots]);
 
   function handleDayClick(dateStr: string) {
-    if (mode === "view") {
-      setSelectedDate(dateStr);
-    } else {
-      if (dateStr < todayVN()) {
-        setToast({
-          type: "error",
-          msg: "Không thể thao tác tạo lịch cho ngày trong quá khứ.",
-        });
-        return;
-      }
-      setManualDates((prev) => {
-        const next = new Set(prev);
-        if (next.has(dateStr)) next.delete(dateStr);
-        else next.add(dateStr);
-        return next;
-      });
-    }
-  }
-
-  // Chuyển đổi Mode => reset manualDates nếu vào View
-  function handleModeChange(newMode: "view" | "manual") {
-    setMode(newMode);
-    if (newMode === "view") {
-      setManualDates(new Set());
-    }
+    setSelectedDate(dateStr);
   }
 
   function handleGoToToday() {
     const today = new Date();
     setWeekStart(getWeekStart(today));
     setSelectedDate(toLocalDateString(today));
-  }
-
-  async function handleManualGenerate() {
-    if (manualDates.size === 0) {
-      setToast({ type: "error", msg: "Vui lòng chọn ít nhất 1 ngày" });
-      return;
-    }
-    const sessions = Object.entries(manualSessions)
-      .filter(([_, val]) => val)
-      .map(([key]) => key);
-
-    if (sessions.length === 0) {
-      setToast({ type: "error", msg: "Vui lòng chọn ít nhất 1 buổi" });
-      return;
-    }
-
-    setGenerating(true);
-    try {
-      await timeslotApi.generate({
-        doctorId: selectedDoctorId,
-        dates: Array.from(manualDates),
-        sessions,
-      });
-      setToast({ type: "success", msg: "Đã sinh khung giờ thành công!" });
-      setManualDates(new Set());
-      setMode("view");
-      loadSlots();
-    } catch {
-      setToast({ type: "error", msg: "Có lỗi khi tạo lịch khám" });
-    } finally {
-      setGenerating(false);
-    }
   }
 
   // Tính toán dữ liệu tuần và slots
@@ -215,51 +140,33 @@ export default function SchedulePage() {
         doctors={doctors}
         selectedDoctorId={selectedDoctorId}
         onDoctorChange={setSelectedDoctorId}
-        mode={mode}
-        onModeChange={handleModeChange}
         onOpenExceptionModal={() => setIsExceptionModalOpen(true)}
         onGoToToday={handleGoToToday}
         onRefresh={loadSlots}
-        generating={generating}
         loading={loading}
       />
-
-      {mode === "manual" && (
-        <ManualModePanel
-          generating={generating}
-          manualDatesCount={manualDates.size}
-          manualSessions={manualSessions}
-          onSessionChange={(session, value) => {
-            setManualSessions((prev) => ({ ...prev, [session]: value }));
-          }}
-          onGenerate={handleManualGenerate}
-          sessionConfigs={sessionConfigs}
-        />
-      )}
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 transition-all flex flex-col">
         <WeekCalendar
           weekDays={weekDays}
           weekStart={weekStart}
           onWeekChange={setWeekStart}
-          mode={mode}
+          mode="view"
           selectedDate={selectedDate}
-          manualDates={manualDates}
+          manualDates={new Set()}
           onDayClick={handleDayClick}
           slotCountByDate={slotCountByDate}
         />
 
-        {mode === "view" && (
-          <div className="flex-1">
-            <TimeSlotView
-              loading={loading}
-              selectedDate={selectedDate}
-              currentDaySlots={currentDaySlots}
-              sessionConfigs={sessionConfigs}
-              onCreateManualClick={() => handleModeChange("manual")}
-            />
-          </div>
-        )}
+        <div className="flex-1">
+          <TimeSlotView
+            loading={loading}
+            selectedDate={selectedDate}
+            currentDaySlots={currentDaySlots}
+            sessionConfigs={sessionConfigs}
+            onCreateManualClick={() => {}}
+          />
+        </div>
       </div>
 
       <AppointmentSchedule onGoToToday={handleGoToToday} />

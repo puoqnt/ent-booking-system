@@ -12,6 +12,7 @@ import {
   Pill,
   Clock,
   Package,
+  ClipboardList,
 } from "lucide-react";
 
 export interface AdminNavGroup {
@@ -116,6 +117,13 @@ export const adminNavGroups: AdminNavGroup[] = [
   {
     groupName: "Thống kê",
     items: [
+      {
+        id: "emr",
+        title: "Bệnh án",
+        icon: ClipboardList,
+        href: ROUTES.ADMIN_MEDICAL_RECORDS,
+        description: "Quản lý danh sách hồ sơ bệnh án",
+      },
       {
         id: "history",
         title: "Lịch sử thanh toán",

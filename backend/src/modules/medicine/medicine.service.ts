@@ -76,7 +76,16 @@ export const medicineService = {
     if (!medicine) {
       throw new AppError("Không tìm thấy thuốc", 404);
     }
-    // TODO: Check if medicine is linked to any prescription
+    
+    // Check if medicine is linked to any prescription
+    const linkedCount = await prisma.prescriptionItem.count({
+      where: { medicineId: id }
+    });
+
+    if (linkedCount > 0) {
+      throw new AppError("Không thể xóa thuốc này vì đã có trong đơn thuốc của bệnh nhân. Hãy cân nhắc chỉnh sửa thông tin thay vì xóa.", 400);
+    }
+
     return await prisma.medicine.delete({ where: { id } });
   },
 };

@@ -47,6 +47,7 @@ export type AppointmentResponse = {
   id: string;
   appointmentCode: string;
   status: string;
+  source: string;
   symptoms: string | null;
   bookedById: string | null;
   createdAt: string;

@@ -2,26 +2,11 @@ import { Request, Response, NextFunction } from "express";
 import { timeslotService } from "./timeslot.service";
 import {
   filterTimeSlotDto,
-  generateTimeSlotsDto,
   updateTimeSlotDto,
 } from "./timeslot.dto";
 
-export const timeslotController = {
-  generate: async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const data = generateTimeSlotsDto.parse(req.body);
-      const result = await timeslotService.generateSlots(data);
-      res.status(201).json({
-        message: `Đã sinh thành công ${result.count} khung giờ khám`,
-        count: result.count,
-      });
-    } catch (error: any) {
-      if (error.name === "ZodError")
-        return res.status(400).json({ errors: error.errors });
-      next(error);
-    }
-  },
 
+export const timeslotController = {
   getAll: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const filter = filterTimeSlotDto.parse(req.query);

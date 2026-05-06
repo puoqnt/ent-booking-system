@@ -15,6 +15,7 @@ Tài liệu này tổng hợp các công nghệ và thư viện cốt lõi đư�
 - **Core:** Node.js, Express 5.
 - **Database:** PostgreSQL kết hợp Prisma ORM.
 - **Validation:** Zod (bắt buộc dùng để validate mọi Request Body/Query).
-- **Security & Utils:** - Authentication: JWT (JSON Web Token), Bcryptjs (Hash password).
+- **Security & Utils:** - Authentication: JWT (JSON Web Token),
+  <!-- Bcryptjs (Hash password). -->
   - Protection: Helmet (Security Headers), Express-rate-limit (Chống Brute-force/DDoS).
-  - Utils: Nodemailer (Gửi Email), Dayjs (Xử lý thời gian/múi giờ).
+  - Utils: Dayjs (Xử lý thời gian/múi giờ).

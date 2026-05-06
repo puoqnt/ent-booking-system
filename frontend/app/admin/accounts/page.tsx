@@ -60,10 +60,7 @@ export default function AccountsPage() {
     if (activeTab === "admin") return u.role.name === "admin";
     if (activeTab === "doctor") return u.role.name === "doctor";
     if (activeTab === "staff") {
-      return (
-        u.role.name === "nurse" ||
-        u.role.name === "pharmacist"
-      );
+      return u.role.name === "nurse" || u.role.name === "pharmacist";
     }
     return true;
   });
@@ -178,7 +175,10 @@ export default function AccountsPage() {
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/50 text-left">
                 <th className="px-5 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide w-[250px]">
-                  Tài khoản
+                  Tên người dùng
+                </th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                  Email
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
                   Quyền hạn
@@ -219,18 +219,20 @@ export default function AccountsPage() {
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 bg-linear-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
+                        <div className="w-10 h-10 bg-blue-400 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
                           {info.name.charAt(0).toUpperCase()}
                         </div>
                         <div className="flex flex-col min-w-0">
                           <span className="text-sm font-medium text-gray-900 truncate tracking-tight">
                             {info.name}
                           </span>
-                          <span className="text-[13px] text-gray-500 truncate leading-tight mt-0.5">
-                            {user.email}
-                          </span>
                         </div>
                       </div>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span className="text-sm font-medium text-gray-900 truncate tracking-tight">
+                        {user.email}
+                      </span>
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="relative inline-flex items-center">
@@ -272,7 +274,9 @@ export default function AccountsPage() {
                     <td className="px-4 py-3.5 text-right">
                       <div className="flex items-center justify-end gap-1  transition-opacity">
                         <button
-                          onClick={() => toggleUserStatus(user.id, user.isActive)}
+                          onClick={() =>
+                            toggleUserStatus(user.id, user.isActive)
+                          }
                           title={user.isActive ? "Khóa tài khoản" : "Mở khóa"}
                           className={`p-1.5 rounded-lg transition-colors ${user.isActive ? "text-gray-400 hover:text-red-500 hover:bg-red-50" : "text-gray-400 hover:text-emerald-600 hover:bg-emerald-50"}`}
                         >
@@ -283,7 +287,9 @@ export default function AccountsPage() {
                           )}
                         </button>
                         <button
-                          onClick={() => setResetTarget({ id: user.id, name: info.name })}
+                          onClick={() =>
+                            setResetTarget({ id: user.id, name: info.name })
+                          }
                           title="Đặt lại mật khẩu"
                           className="p-1.5 rounded-lg text-gray-400 hover:text-orange-600 hover:bg-orange-50 transition-colors"
                         >

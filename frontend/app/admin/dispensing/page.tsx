@@ -76,7 +76,7 @@ export default function AdminDispensingPage() {
               Tất cả chờ
             </button>
           </div>
-          
+
           <div className="relative">
             <CalendarIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -105,7 +105,9 @@ export default function AdminDispensingPage() {
         {loading ? (
           <div className="p-20 flex flex-col items-center justify-center gap-4">
             <Spin size="large" className="text-emerald-500" />
-            <p className="text-slate-400 font-medium">Đang tải danh sách chờ...</p>
+            <p className="text-slate-400 font-medium">
+              Đang tải danh sách chờ...
+            </p>
           </div>
         ) : filteredRecords.length === 0 ? (
           <div className="p-20">
@@ -127,7 +129,10 @@ export default function AdminDispensingPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredRecords.map((rec) => (
-                  <tr key={rec.id} className="group hover:bg-slate-50/30 transition-colors">
+                  <tr
+                    key={rec.id}
+                    className="group hover:bg-slate-50/30 transition-colors"
+                  >
                     <td className="px-6 py-5">
                       <span className="text-xs font-medium text-blue-600 bg-blue-50/50 px-2.5 py-1 rounded-md border border-blue-100/50">
                         {rec.recordCode}
@@ -136,7 +141,9 @@ export default function AdminDispensingPage() {
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 font-medium text-xs">
-                          {rec.appointment?.patient?.fullName?.charAt(0).toUpperCase()}
+                          {rec.appointment?.patient?.fullName
+                            ?.charAt(0)
+                            .toUpperCase()}
                         </div>
                         <div>
                           <p className="text-sm font-medium text-slate-700 uppercase">
@@ -151,7 +158,9 @@ export default function AdminDispensingPage() {
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-2 text-slate-600">
                         <Phone className="w-4 h-4 text-slate-400" />
-                        <span className="text-sm font-medium">{rec.appointment?.patient?.phone}</span>
+                        <span className="text-sm font-medium">
+                          {rec.appointment?.patient?.phone}
+                        </span>
                       </div>
                     </td>
                     <td className="px-6 py-5">
@@ -168,11 +177,13 @@ export default function AdminDispensingPage() {
                       </div>
                     </td>
                     <td className="px-6 py-5 text-center">
-                      <span className={`text-sm font-medium px-2.5 py-0.5 ${
-                        (rec.prescriptionItems?.length || 0) > 0 
-                          ? "text-emerald-600 bg-emerald-50 rounded-md border border-emerald-100/50" 
-                          : "text-slate-400"
-                      }`}>
+                      <span
+                        className={`text-sm font-medium px-2.5 py-0.5 ${
+                          (rec.prescriptionItems?.length || 0) > 0
+                            ? "text-emerald-600 bg-emerald-50 rounded-md border border-emerald-100/50"
+                            : "text-slate-400"
+                        }`}
+                      >
                         {rec.prescriptionItems?.length || 0}
                       </span>
                     </td>
@@ -195,7 +206,7 @@ export default function AdminDispensingPage() {
       {/* Modal Detail */}
       {selectedRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div 
+          <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
             onClick={() => setSelectedRecord(null)}
           />
@@ -207,13 +218,15 @@ export default function AdminDispensingPage() {
                   <Pill className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-xl tracking-tight">Chi tiết cấp thuốc</h3>
+                  <h3 className="font-medium text-xl tracking-tight">
+                    Chi tiết cấp thuốc
+                  </h3>
                   <p className="text-xs text-slate-400 font-medium uppercase tracking-widest">
                     Mã BA: {selectedRecord.recordCode}
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setSelectedRecord(null)}
                 className="hover:bg-slate-100 p-2 rounded-xl transition-colors text-slate-400"
               >
@@ -226,8 +239,10 @@ export default function AdminDispensingPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-slate-50/50 p-5 rounded-2xl border border-slate-200/60">
                   <div className="flex items-center gap-2 mb-4">
-                    <User className="w-4 h-4 text-slate-400" />
-                    <span className="text-xs font-medium text-slate-400 uppercase tracking-widest">Bệnh nhân</span>
+                    <User className="w-4 h-4 text-slate-500" />
+                    <span className="text-xs font-medium text-slate-500 uppercase tracking-widest">
+                      Bệnh nhân
+                    </span>
                   </div>
                   <p className="text-base font-medium text-slate-800 uppercase">
                     {selectedRecord.appointment?.patient?.fullName}
@@ -244,10 +259,12 @@ export default function AdminDispensingPage() {
 
                 <div className="bg-slate-50/50 p-5 rounded-2xl border border-slate-200/60">
                   <div className="flex items-center gap-2 mb-4">
-                    <AlertCircle className="w-4 h-4 text-slate-400" />
-                    <span className="text-xs font-medium text-slate-400 uppercase tracking-widest">Chẩn đoán</span>
+                    <AlertCircle className="w-4 h-4 text-slate-500" />
+                    <span className="text-xs font-medium text-slate-500 uppercase tracking-widest">
+                      Chẩn đoán
+                    </span>
                   </div>
-                  <p className="text-base font-medium text-slate-700 leading-relaxed">
+                  <p className="text-base font-medium text-slate-700 leading-relaxed wrap-break-word">
                     {selectedRecord.diagnosis}
                   </p>
                 </div>
@@ -256,8 +273,9 @@ export default function AdminDispensingPage() {
               {/* Prescription */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-medium text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                    <ClipboardList className="w-5 h-5 text-emerald-500" /> Danh sách thuốc kê đơn
+                  <h4 className="text-xs font-medium text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                    <ClipboardList className="w-5 h-5 text-emerald-500" /> Danh
+                    sách thuốc kê đơn
                   </h4>
                 </div>
 
@@ -265,17 +283,30 @@ export default function AdminDispensingPage() {
                   <table className="w-full text-left">
                     <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 uppercase">
                       <tr>
+                        <th className="px-6 py-3">STT</th>
                         <th className="px-6 py-3">Tên thuốc</th>
-                        <th className="px-6 py-3 text-center">Số lượng</th>
-                        <th className="px-6 py-3">Cách dùng</th>
+                        <th className="px-6 py-3 text-center">
+                          Số lượng/ Đơn vị
+                        </th>
+                        <th className="px-6 py-3">Đường dùng</th>
+                        <th className="px-6 py-3">Hướng dẫn</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {selectedRecord.prescriptionItems.map((item, idx) => (
                         <tr key={idx} className="bg-white">
                           <td className="px-6 py-4">
-                            <p className="font-medium text-slate-700 text-base">{item.medicine.name}</p>
-                            <p className="text-xs text-slate-400 uppercase font-medium">{item.medicine.medicineCode}</p>
+                            <p className="font-medium text-slate-700 text-base text-center">
+                              {idx + 1}
+                            </p>
+                          </td>
+                          <td className="px-6 py-4">
+                            <p className="font-medium text-slate-700 text-base">
+                              {item.medicine.name}
+                            </p>
+                            <p className="text-xs text-slate-400 uppercase font-medium">
+                              {item.medicine.medicineCode}
+                            </p>
                           </td>
                           <td className="px-6 py-4 text-center">
                             <span className="inline-block px-3 py-1 bg-slate-50 text-slate-700 rounded-lg font-medium text-sm border border-slate-100">
@@ -283,8 +314,13 @@ export default function AdminDispensingPage() {
                             </span>
                           </td>
                           <td className="px-6 py-4">
-                            <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                              {item.usageRoute}, {item.instruction}
+                            <p className="text-sm text-slate-700 font-medium leading-relaxed max-w-[200px] wrap-break-word">
+                              {item.usageRoute}
+                            </p>
+                          </td>
+                          <td className="px-6 py-4">
+                            <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-[200px] wrap-break-word">
+                              {item.instruction}
                             </p>
                           </td>
                         </tr>
@@ -297,14 +333,15 @@ export default function AdminDispensingPage() {
               <div className="p-4 bg-amber-50/50 rounded-2xl border border-amber-100/50 flex gap-3">
                 <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
                 <p className="text-xs text-amber-700 leading-relaxed font-medium">
-                  Hệ thống sẽ tự động trừ số lượng trong kho thuốc khi bấm xác nhận. Vui lòng kiểm tra kỹ trước khi hoàn tất.
+                  Hệ thống sẽ tự động trừ số lượng trong kho thuốc khi bấm xác
+                  nhận. Vui lòng kiểm tra kỹ trước khi hoàn tất.
                 </p>
               </div>
             </div>
 
             {/* Footer */}
             <div className="p-6 border-t border-slate-100 bg-slate-50/30 flex items-center justify-between">
-              <button 
+              <button
                 onClick={() => setSelectedRecord(null)}
                 className="text-slate-400 font-medium text-sm hover:text-slate-600 px-4 py-2 transition-colors"
               >
@@ -314,12 +351,16 @@ export default function AdminDispensingPage() {
                 <button className="flex items-center gap-2 text-slate-500 font-medium text-sm hover:text-emerald-600 transition-colors">
                   <Printer className="w-5 h-5" /> In đơn thuốc
                 </button>
-                <button 
+                <button
                   onClick={() => handleConfirmDispense(selectedRecord.id)}
                   disabled={isConfirming}
                   className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-medium hover:bg-emerald-700 shadow-lg shadow-emerald-100 transition-all uppercase tracking-widest text-xs flex items-center gap-2 disabled:opacity-50"
                 >
-                  {isConfirming ? <Spin size="small" /> : <CheckCircle2 className="w-5 h-5" />}
+                  {isConfirming ? (
+                    <Spin size="small" />
+                  ) : (
+                    <CheckCircle2 className="w-5 h-5" />
+                  )}
                   Xác nhận hoàn tất
                 </button>
               </div>

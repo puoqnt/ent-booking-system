@@ -1,43 +1,43 @@
-# 🏥 WORKFLOW: SINH KHUNG GIỜ KHÁM (SCHEDULE GENERATION)
+# 🏥 WORKFLOW: SINH KHUNG GIỜ KHÁM (JUST-IN-TIME GENERATION)
 
-**Mô tả:** Quy trình tự động hoặc thủ công để sinh ra các khung giờ (`TimeSlot`) từ lịch trực định kỳ của bác sĩ. Đây là xương sống để hệ thống có sẵn slot cho bệnh nhân đặt lịch.
-
----
-
-## 1. Cơ chế Sinh lịch tự động (Automatic Generation)
-
-- **Mục tiêu:** Luôn duy trì sẵn khung giờ cho 3 tuần kế tiếp.
-- **Quy tắc Thời gian:** 
-  - Hệ thống sử dụng múi giờ `Asia/Ho_Chi_Minh` (UTC+7) để đảm bảo độ chính xác.
-  - **Quy tắc Thứ:** Chỉ sinh lịch từ **Thứ 2 đến Thứ 7**. Hệ thống mặc định loại trừ Chủ Nhật trừ khi có ngoại lệ (`Exception`) cụ thể.
-- **Logic thực hiện:**
-  1. Lấy tất cả `DoctorRecurringSchedule` (Lịch định kỳ) đang hoạt động.
-  2. Xác định mốc thời gian: `Hôm nay` -> `Hôm nay + 21 ngày`.
-  3. Duyệt qua từng ngày, nếu ngày đó khớp với `dayOfWeek` trong lịch định kỳ:
-     - Kiểm tra xem đã tồn tại bản ghi `TimeSlot` nào cho bác sĩ/giờ đó chưa (tránh trùng lặp).
-     - Tạo bản ghi `TimeSlot` với `maxPatients` lấy từ cấu hình `SessionConfig`.
+**Mô tả:** Quy trình sinh khung giờ khám (`TimeSlot`) một cách linh động (Just-In-Time) thay vì sinh cố định theo lô. Hệ thống sử dụng mô hình "Lazy Generation" để tối ưu hiệu suất và dung lượng database.
 
 ---
 
-## 2. Sinh lịch Thủ công (Admin Bulk Actions)
+## 1. Cơ chế Hiển thị Slot ảo (Virtual Slots)
 
-- **Actor:** Quản trị viên (Admin).
-- **Hành động:** Admin có thể nhấn nút **"Sinh lịch 3 tuần tới"** trên Dashboard để chủ động ép hệ thống chạy lại logic sinh lịch mà không cần chờ cronjob.
-- **Ràng buộc:** 
-  - Sử dụng `prisma.$transaction` để đảm bảo hàng ngàn bản ghi được tạo ra an toàn.
-  - Sử dụng `skipDuplicates: true` để Prisma tự động bỏ qua các khung giờ đã tồn tại.
+- **Mục tiêu:** Cho phép bệnh nhân thấy và chọn lịch khám bất kể slot đó đã tồn tại trong DB hay chưa.
+- **Logic thực hiện (`timeslotService.findAll`):**
+  1. Khi client yêu cầu xem lịch của bác sĩ X trong khoảng ngày A -> B.
+  2. Hệ thống lấy các `TimeSlot` vật lý (đã có trong DB) và danh sách `RecurringSchedule` + `Exception`.
+  3. Dựa trên lịch định kỳ, hệ thống tự tính toán ra các khung giờ "ảo" (Virtual Slots) cho những ngày chưa có bản ghi vật lý.
+  4. Các slot ảo này được gán ID có tiền tố `virtual:` (VD: `virtual:doctorId:date:time`).
+  5. Frontend hiển thị cả slot vật lý và slot ảo một cách đồng nhất.
+
+---
+
+## 2. Cơ chế Chuyển đổi Slot ảo thành Vật lý (Booking Flow)
+
+- **Thời điểm:** Xảy ra ngay khi bệnh nhân hoặc Admin thực hiện lệnh **Đặt lịch (Create Appointment)**.
+- **Logic thực hiện (`appointmentService.create`):**
+  1. Nếu `timeSlotId` gửi lên bắt đầu bằng `virtual:`:
+     - Hệ thống phân tách ID để lấy thông tin `doctorId`, `slotDate`, `startTime`.
+     - Kiểm tra lại một lần nữa cấu hình (Recurring/Exception) để đảm bảo slot này vẫn hợp lệ tại thời điểm đặt.
+     - Kiểm tra trong DB xem đã có ai nhanh tay tạo slot vật lý cho giờ đó chưa (tránh Race Condition).
+     - Nếu chưa có: Thực hiện `prisma.timeSlot.create` để tạo bản ghi vật lý chính thức.
+  2. Sau khi đã có `id` vật lý, hệ thống mới tiến hành tạo bản ghi `Appointment` liên kết với nó.
 
 ---
 
 ## 3. Quản lý Ngoại lệ (Workday Exceptions)
 
-- **Nghỉ phép:** Khi bác sĩ đăng ký nghỉ (`isAvailable: false`), hệ thống sẽ **không sinh** `TimeSlot` cho ngày đó, hoặc xóa các `TimeSlot` trống hiện có.
-- **Làm thêm (OT):** Admin có thể tạo ngoại lệ `isAvailable: true` cho một ngày không có trong lịch định kỳ (VD: làm thêm Chủ Nhật). Hệ thống sẽ sinh slot dựa trên khung giờ của ngoại lệ này.
+- **Chặn đặt lịch:** Nếu bác sĩ có ngoại lệ nghỉ (`isAvailable: false`), logic sinh slot ảo sẽ tự động bỏ qua ngày/buổi đó.
+- **Ưu tiên:** Ngoại lệ (`Exception`) luôn có ưu tiên cao hơn lịch định kỳ (`RecurringSchedule`).
 
 ---
 
-## 4. Ràng buộc Kỹ thuật (Technical Rules)
+## 4. Lợi ích của mô hình Just-In-Time
 
-- **Định mức (Quotas):** Số lượng bệnh nhân mỗi slot (`maxPatients`) được đồng bộ từ `SessionConfig` để Admin có thể điều chỉnh tải lượng khám linh hoạt.
-- **Unique Constraint:** Database chặn tuyệt đối việc trùng lặp bằng `@@unique([doctorId, slotDate, startTime])`.
-- **Dọn dẹp:** (Optional) Các slot trong quá khứ mà không có người đặt có thể được hệ thống dọn dẹp định kỳ để tối ưu dữ liệu.
+- **Database gọn nhẹ:** Không cần lưu hàng ngàn bản ghi trống cho tương lai.
+- **Linh hoạt tuyệt đối:** Thay đổi lịch định kỳ sẽ có tác dụng ngay lập tức mà không cần xóa/sinh lại hàng loạt.
+- **Chính xác:** Slot chỉ được tạo khi thực sự có nhu cầu đặt lịch.

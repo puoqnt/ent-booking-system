@@ -440,31 +440,9 @@ export default function DoctorMedicalRecordsPage() {
                             Khám Tai
                           </h5>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          <div className="md:col-span-2">
-                            <p className="text-sm text-slate-600 leading-relaxed wrap-break-word">
-                              {selectedRecord.examEar || "Bình thường"}
-                            </p>
-                          </div>
-                          <div className="space-y-2">
-                            <div className="bg-white p-2.5 rounded-lg border border-slate-200/60 shadow-sm">
-                              <p className="text-[10px] text-slate-400 font-bold uppercase mb-0.5">
-                                Ngưỡng nghe
-                              </p>
-                              <p className="text-xs font-bold text-blue-600 ">
-                                {selectedRecord.hearingLevel || "--"} dB
-                              </p>
-                            </div>
-                            <div className="bg-white p-2.5 rounded-lg border border-slate-200/60 shadow-sm">
-                              <p className="text-[10px] text-slate-400 font-bold uppercase mb-0.5">
-                                Nhĩ lượng
-                              </p>
-                              <p className="text-xs font-bold text-blue-600">
-                                {selectedRecord.tympanometry || "--"}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed wrap-break-word">
+                          {selectedRecord.examEar || "Bình thường"}
+                        </p>
                       </div>
 
                       {/* MŨI */}
@@ -475,23 +453,9 @@ export default function DoctorMedicalRecordsPage() {
                             Khám Mũi
                           </h5>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          <div className="md:col-span-2">
-                            <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap wrap-break-word">
-                              {selectedRecord.examNose || "Bình thường"}
-                            </p>
-                          </div>
-                          <div className="space-y-2">
-                            <div className="bg-white p-2.5 rounded-lg border border-slate-200/60 shadow-sm">
-                              <p className="text-[10px] text-slate-400 font-bold uppercase mb-0.5">
-                                Cấp độ VA
-                              </p>
-                              <p className="text-xs font-bold text-sky-600">
-                                {selectedRecord.vaGrade || "--"}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed wrap-break-word">
+                          {selectedRecord.examNose || "Bình thường"}
+                        </p>
                       </div>
 
                       {/* HỌNG */}

@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import {
-  ChevronDown,
-  CalendarClock,
-  Loader2,
-  ArrowLeft,
-  ArrowRight,
-} from "lucide-react";
+import { CalendarClock, Loader2, ArrowLeft, ArrowRight } from "lucide-react";
 import { Tooltip } from "antd";
 import { AppointmentResponse } from "@/types/appointment";
 import { appointmentApi } from "@/services/appointment.service";
@@ -17,8 +11,8 @@ import { toLocalDateString } from "@/lib/datetime";
 
 // TIME_SLOTS được sinh động từ API session-config (xem buildTimeSlots bên dưới)
 
-const ROW_HEIGHT = 78; // px per 30-min slot
-const SIDE_COL_WIDTH = 100; // px — enough for "HH:mm-HH:mm"
+const ROW_HEIGHT = 65; // Reduced from 78 for compactness
+const SIDE_COL_WIDTH = 115; // Increased to fit "HH:mm - HH:mm" horizontally
 
 const DAY_NAMES = [
   "Thứ 2",
@@ -38,34 +32,38 @@ function buildTimeSlots(configs: SessionConfig[]) {
 
   if (activeConfigs.length === 0) return [];
 
-  const minMins = Math.min(
-    ...activeConfigs.map((c) => c.startHour * 60 + c.startMinute),
-  );
-  const maxMins = Math.max(
-    ...activeConfigs.map((c) => c.endHour * 60 + c.endMinute),
-  );
-
   const slots: {
     n: number;
     label: string;
     endLabel: string;
     minutes: number;
+    sessionLabel?: string;
+    isSessionStart?: boolean;
   }[] = [];
   let idx = 1;
 
-  for (let m = minMins; m < maxMins; m += 30) {
-    const h = Math.floor(m / 60);
-    const min = m % 60;
-    const endM = m + 30;
-    const endH = Math.floor(endM / 60);
-    const endMin = endM % 60;
-    slots.push({
-      n: idx++,
-      label: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`,
-      endLabel: `${String(endH).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`,
-      minutes: m,
-    });
-  }
+  activeConfigs.forEach((config) => {
+    const startM = config.startHour * 60 + config.startMinute;
+    const endM = config.endHour * 60 + config.endMinute;
+
+    for (let m = startM; m < endM; m += 30) {
+      const h = Math.floor(m / 60);
+      const min = m % 60;
+      const slotEndM = m + 30;
+      const endH = Math.floor(slotEndM / 60);
+      const endMin = slotEndM % 60;
+
+      slots.push({
+        n: idx++,
+        label: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`,
+        endLabel: `${String(endH).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`,
+        minutes: m,
+        sessionLabel: config.label,
+        isSessionStart: m === startM,
+      });
+    }
+  });
+
   return slots;
 }
 
@@ -177,9 +175,14 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
   }, []);
 
   // Build TIME_SLOTS và các giá trị phụ thuộc từ sessionConfigs
-  const timeSlots = useMemo(() => buildTimeSlots(sessionConfigs), [sessionConfigs]);
+  const timeSlots = useMemo(
+    () => buildTimeSlots(sessionConfigs),
+    [sessionConfigs],
+  );
   const gridStartMinutes = useMemo(() => {
-    const active = sessionConfigs.filter((c) => c.isActive).sort((a, b) => a.displayOrder - b.displayOrder);
+    const active = sessionConfigs
+      .filter((c) => c.isActive)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
     if (active.length === 0) return 480; // fallback 08:00
     return active[0].startHour * 60 + active[0].startMinute;
   }, [sessionConfigs]);
@@ -235,8 +238,8 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
     toLocalDateString(weekStart) ===
     toLocalDateString(getWeekStart(new Date()));
 
-  // Header/footer grid template
-  const headerColDefs = `${SIDE_COL_WIDTH}px repeat(7, 1fr) ${SIDE_COL_WIDTH}px`;
+  // Header grid template - removed right side column
+  const headerColDefs = `${SIDE_COL_WIDTH}px repeat(7, 1fr)`;
 
   return (
     <div className="w-full rounded-2xl bg-white shadow-sm border border-gray-100 overflow-hidden mt-6">
@@ -314,42 +317,56 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
         >
           {/* Top Header */}
           <div className="grid" style={{ gridTemplateColumns: headerColDefs }}>
-            <div className="bg-emerald-600 text-white text-sm font-bold flex items-center justify-center h-10 border-r border-emerald-500">
-              Khung giờ
+            <div className="bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center h-9 border-r border-emerald-500 uppercase tracking-tight">
+              Thời gian
             </div>
             {weekDays.map((d, i) => {
               const isToday = toLocalDateString(d) === todayStr;
               return (
                 <div
                   key={i}
-                  className={`text-white text-sm font-semibold flex items-center justify-center gap-1 h-10 border-r border-emerald-500 last:border-r-0 ${
+                  className={`text-white text-sm font-semibold flex items-center justify-center gap-1 h-9 border-r border-emerald-500 last:border-r-0 ${
                     isToday ? "bg-amber-500" : "bg-emerald-600"
                   }`}
                 >
-                  <span>{DAY_NAMES[i]}</span>
-                  <span className="opacity-90 text-sm">({fmtDate(d)})</span>
+                  <span className="hidden sm:inline">{DAY_NAMES[i]}</span>
+                  <span className="sm:hidden">
+                    {i + 2 === 8 ? "CN" : `T${i + 2}`}
+                  </span>
+                  <span className="opacity-90 text-[11px] font-medium ml-1">
+                    ({fmtDate(d)})
+                  </span>
                 </div>
               );
             })}
-            <div className="bg-emerald-600 text-white text-sm font-bold flex items-center justify-center h-10">
-              Khung giờ
-            </div>
           </div>
 
           {/* ── Body  */}
           <div className="flex" style={{ height: bodyHeight }}>
-            {/* Left */}
             <div
-              className="flex flex-col border-r border-gray-200 shrink-0"
+              className="flex flex-col border-r border-gray-200 shrink-0 bg-gray-50/30"
               style={{ width: SIDE_COL_WIDTH, height: bodyHeight }}
             >
               {timeSlots.map((s) => (
                 <div
                   key={s.n}
-                  className="bg-emerald-50 text-emerald-700 text-sm font-semibold flex items-center justify-center border-b border-emerald-100 last:border-b-0 shrink-0 px-1 text-center leading-tight"
+                  className={`relative flex flex-col items-center justify-center border-b border-gray-100 last:border-b-0 shrink-0 px-1 text-center leading-tight transition-colors ${
+                    s.isSessionStart ? "bg-indigo-50/50" : ""
+                  }`}
                   style={{ height: ROW_HEIGHT }}
                 >
-                  {s.label} - {s.endLabel}
+                  {s.isSessionStart && (
+                    <span className="absolute top-1 left-2 font-bold text-[11px] uppercase tracking-tighter opacity-70 text-indigo-700">
+                      {s.sessionLabel}
+                    </span>
+                  )}
+                  <div className="flex items-center gap-1.5 text-[12px] font-bold">
+                    <span className="text-gray-700">{s.label}</span>
+                    <span className="opacity-30 font-medium">-</span>
+                    <span className="text-gray-400 font-medium">
+                      {s.endLabel}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -386,12 +403,14 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                   {dayAppointments.map((apt) => {
                     const startMin = timeToMinutes(apt.timeSlot.startTime);
                     const endMin = timeToMinutes(apt.timeSlot.endTime);
-                    const topPx =
-                      ((startMin - gridStartMinutes) / 30) * ROW_HEIGHT + 2;
-                    const heightPx = Math.max(
-                      ((endMin - startMin) / 30) * ROW_HEIGHT - 4,
-                      20,
+                    // Find index of the slot to calculate top position accurately with session grouping
+                    const slotIndex = timeSlots.findIndex(
+                      (s) => s.minutes === startMin,
                     );
+                    if (slotIndex === -1) return null;
+
+                    const topPx = slotIndex * ROW_HEIGHT + 2;
+                    const heightPx = ROW_HEIGHT - 4; // Occupy one slot height
                     const sk = (
                       apt.status in STATUS_STYLES ? apt.status : "pending"
                     ) as StatusKey;
@@ -460,19 +479,20 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                             height: "auto",
                           }}
                         >
-                          <div className="px-3 py-2 flex flex-col gap-1">
-                            <p className="text-[13px] font-semibold truncate leading-snug">
+                          <div className="px-2 py-1.5 flex flex-col gap-0.5 overflow-hidden">
+                            <p className="text-[12px] font-bold truncate leading-tight">
                               {apt.patient?.fullName}
                             </p>
-                            <p className="text-[12px] opacity-60 truncate leading-tight">
-                              {apt.appointmentCode}
-                            </p>
-                            <p className="text-[12px] opacity-60 truncate leading-tight">
-                              Trạng thái:{" "}
-                              <span className="font-semibold">
+                            <div className="flex items-center gap-1 opacity-70">
+                              <span className="text-[10px] font-medium truncate">
+                                {apt.appointmentCode}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 opacity-70">
+                              <span className="text-[10px] font-semibold truncate">
                                 {statusLabel}
                               </span>
-                            </p>
+                            </div>
                           </div>
                         </div>
                       </Tooltip>
@@ -481,44 +501,6 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                 </div>
               );
             })}
-
-            {/* Right */}
-            <div
-              className="flex flex-col shrink-0"
-              style={{ width: SIDE_COL_WIDTH, height: bodyHeight }}
-            >
-              {timeSlots.map((s) => (
-                <div
-                  key={s.n}
-                  className="bg-emerald-50 text-emerald-700 text-sm font-semibold flex items-center justify-center border-b border-emerald-100 last:border-b-0 shrink-0 px-1 text-center leading-tight"
-                  style={{ height: ROW_HEIGHT }}
-                >
-                  {s.label} - {s.endLabel}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom Header */}
-          <div
-            className="grid border-t border-gray-200"
-            style={{ gridTemplateColumns: headerColDefs }}
-          >
-            <div className="text-gray-400 text-sm flex items-center justify-center h-9 border-r border-gray-200 bg-white">
-              Khung giờ
-            </div>
-            {weekDays.map((d, i) => (
-              <div
-                key={i}
-                className="bg-white text-gray-600 text-xs font-semibold flex items-center justify-center gap-1 h-9 border-r border-gray-200 last:border-r-0"
-              >
-                <span>{DAY_NAMES[i]}</span>
-                <span className="text-gray-400 text-sm">({fmtDate(d)})</span>
-              </div>
-            ))}
-            <div className="text-gray-400 text-sm flex items-center justify-center h-9 bg-white">
-              Khung giờ
-            </div>
           </div>
         </div>
 

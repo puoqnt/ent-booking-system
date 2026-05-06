@@ -45,4 +45,13 @@ export const medicalRecordApi = {
     const res = await instance.get("/medical-records/doctor");
     return res.data;
   },
+
+  /**
+   * Lấy thông tin chi tiết bệnh án theo mã (recordCode)
+   */
+  getByRecordCode: async (recordCode: string): Promise<MedicalRecordResponse> => {
+    const res = await instance.get(`/medical-records/code/${recordCode}`);
+    return res.data;
+  },
 };
+

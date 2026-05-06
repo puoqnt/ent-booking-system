@@ -56,8 +56,8 @@ export function AdminBookingModal({ isOpen, onClose, onSuccess }: Props) {
     submitBooking,
     resetForm,
     handleChangePatient,
-    generateSessionSlots,
   } = useAdminBookingModal(onSuccess);
+
 
   const [sessionConfigs, setSessionConfigs] = useState<SessionConfig[]>([]);
 

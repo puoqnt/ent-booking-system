@@ -35,8 +35,9 @@ const ROUTES = {
   ADMIN_HISTORY: "/admin/history",
   ADMIN_ACCOUNTS: "/admin/accounts",
   ADMIN_DEPOSIT: "/admin/deposit",
-  ADMIN_MEDICINE_CATEGORIES: "/admin/medicine-categories",
   ADMIN_MEDICINES: "/admin/medicines",
+  ADMIN_MEDICINE_CATEGORIES: "/admin/medicine-categories",
+  ADMIN_MEDICAL_RECORDS: "/admin/medical-records",
   ADMIN_DISPENSING: "/admin/dispensing",
 
   //---Assets--------------------

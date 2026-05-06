@@ -10,7 +10,7 @@ import {
   Popconfirm,
   Tag,
 } from "antd";
-import { Pill, Plus, Search, Edit2, Trash2, Loader2 } from "lucide-react";
+import { Package, Plus, Search, Edit2, Trash2, Loader2 } from "lucide-react";
 import { useMedicineAdmin } from "@/hooks/useMedicineAdmin";
 
 export default function MedicinesAdminPage() {
@@ -36,7 +36,7 @@ export default function MedicinesAdminPage() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
-            <Pill className="w-5 h-5 text-indigo-600" />
+            <Package className="w-5 h-5 text-indigo-600" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">
@@ -166,20 +166,28 @@ export default function MedicinesAdminPage() {
                         {med.usageRoute || "N/A"}
                       </Tag>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-sm font-bold ${med.quantity <= 10 ? "text-red-500" : "text-gray-700"}`}
-                        >
-                          {med.quantity}
-                        </span>
-                        {med.quantity <= 10 && (
-                          <span className="text-[10px] bg-red-50 text-red-600 px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider">
-                            Sắp hết
-                          </span>
-                        )}
-                      </div>
-                    </td>
+                      <td className="px-6 py-4">
+                        {(() => {
+                          const isLiquid = med.unit && ["chai", "lọ"].includes(med.unit.toLowerCase().trim());
+                          const threshold = isLiquid ? 10 : 50;
+                          const isLowStock = med.quantity <= threshold;
+                          
+                          return (
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`text-sm font-bold ${isLowStock ? "text-red-500" : "text-gray-700"}`}
+                              >
+                                {med.quantity}
+                              </span>
+                              {isLowStock && (
+                                <span className="text-[10px] bg-red-50 text-red-600 px-1.5 py-0.5 rounded-md font-medium uppercase tracking-wider">
+                                  Sắp hết
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button

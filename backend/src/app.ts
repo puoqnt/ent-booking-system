@@ -23,6 +23,8 @@ import categoryRoutes from "./modules/category/category.routes";
 import medicineRoutes from "./modules/medicine/medicine.routes";
 import sessionConfigRoutes from "./modules/session-config/session-config.routes";
 import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
+import "./common/workers/email.worker"; // Khởi động BullMQ email worker
+
 
 const app = express();
 app.use(express.json({ limit: "50mb" }));

@@ -3,10 +3,10 @@ import { SessionType } from "@prisma/client";
 import { AppError } from "../../common/middlewares/error.middleware";
 import {
   FilterTimeSlotDto,
-  GenerateTimeSlotsDto,
   updateTimeSlotDto,
   UpdateTimeSlotDto,
 } from "./timeslot.dto";
+
 import {
   isSameDateVN,
   tomorrowVN,
@@ -24,146 +24,6 @@ const generateVirtualId = (doctorId: string, date: Date, startTime: Date) => {
 };
 
 export const timeslotService = {
-  // Sinh khung giờ tự động
-  generateSlots: async (data: GenerateTimeSlotsDto) => {
-    const { doctorId, startDate, endDate, dates, sessions } = data;
-
-    const daysToProcess: Date[] = [];
-    if (dates && dates.length > 0) {
-      dates.forEach((d) => daysToProcess.push(new Date(d)));
-    } else if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        daysToProcess.push(new Date(d));
-      }
-    } else {
-      throw new AppError("Vui lòng cung cấp startDate/endDate hoặc dates", 400);
-    }
-
-    if (daysToProcess.length === 0) return { count: 0 };
-
-    const minDate = new Date(
-      Math.min(...daysToProcess.map((d) => d.getTime())),
-    );
-    const maxDate = new Date(
-      Math.max(...daysToProcess.map((d) => d.getTime())),
-    );
-
-    const isManualOverride = !!(sessions && sessions.length > 0);
-    let recurringSchedules: any[] = [];
-    let exceptions: any[] = [];
-
-    if (!isManualOverride) {
-      recurringSchedules = await prisma.doctorRecurringSchedule.findMany({
-        where: { doctorId, isActive: true },
-      });
-      exceptions = await prisma.doctorWorkDayException.findMany({
-        where: { doctorId, exceptionDate: { gte: minDate, lte: maxDate } },
-      });
-    }
-
-    const newSlots: any[] = [];
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0); // start of today UTC
-
-    for (const currentDate of daysToProcess) {
-      // Lấy cấu hình session từ DB cho ngày cụ thể
-      const sessionConfigMap = await sessionConfigService.getActiveSessionsMap();
-
-      // Bỏ qua nếu ngày nhỏ hơn ngày hiện tại (cấm đặt lịch quá khứ)
-      if (currentDate < today) continue;
-
-      const sessionsToWork = new Set<string>();
-
-      if (isManualOverride) {
-        sessions.forEach((s) => sessionsToWork.add(s));
-      } else {
-        const dayOfWeek = currentDate.getDay();
-        const exceptionForDay = exceptions.filter((ex) =>
-          isSameDateVN(ex.exceptionDate, currentDate),
-        );
-
-        const fullDayOff = exceptionForDay.find(
-          (ex) => !ex.isAvailable && !ex.session,
-        );
-        if (fullDayOff) continue;
-
-        const schedulesForDay = recurringSchedules.filter(
-          (sch) => sch.dayOfWeek === dayOfWeek,
-        );
-        schedulesForDay.forEach((sch) => sessionsToWork.add(sch.session));
-        exceptionForDay.forEach((ex) => {
-          if (ex.session) {
-            if (ex.isAvailable) sessionsToWork.add(ex.session);
-            else sessionsToWork.delete(ex.session);
-          }
-        });
-      }
-
-      sessionsToWork.forEach((session) => {
-        const sessionCfg = sessionConfigMap[session];
-        if (!sessionCfg) return; // Session không có config hoặc không active
-
-        const slotDuration = sessionCfg.slotDuration;
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-        const date = currentDate.getDate();
-
-        let currentSlotStart = new Date(
-          Date.UTC(
-            year,
-            month,
-            date,
-            sessionCfg.startHour,
-            sessionCfg.startMinute,
-            0,
-            0,
-          ),
-        );
-        const sessionEndTime = new Date(
-          Date.UTC(
-            year,
-            month,
-            date,
-            sessionCfg.endHour,
-            sessionCfg.endMinute,
-            0,
-            0,
-          ),
-        );
-
-        while (currentSlotStart < sessionEndTime) {
-          const slotEnd = new Date(currentSlotStart);
-          slotEnd.setUTCMinutes(
-            currentSlotStart.getUTCMinutes() + slotDuration,
-          );
-
-          if (slotEnd <= sessionEndTime) {
-            newSlots.push({
-              doctorId,
-              slotDate: currentDate,
-              session: session as SessionType,
-              startTime: new Date(currentSlotStart),
-              endTime: new Date(slotEnd),
-              status: "available",
-            });
-          }
-          currentSlotStart = slotEnd;
-        }
-      });
-    }
-
-    if (newSlots.length === 0) return { count: 0 };
-
-    const result = await prisma.timeSlot.createMany({
-      data: newSlots as any,
-      skipDuplicates: true,
-    });
-
-    return { count: result.count };
-  },
-
   // Lấy các khung giờ
   findAll: async (query: FilterTimeSlotDto) => {
     const { doctorId, startDate, endDate, status } = query;

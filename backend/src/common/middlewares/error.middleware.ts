@@ -55,6 +55,12 @@ export const errorHandler = (
         message: "Định dạng dữ liệu không hợp lệ (Inconsistent column data)",
       });
     }
+    // Lỗi vi phạm ràng buộc (Foreign Key Constraint) - VD: Xóa dữ liệu đang được tham chiếu
+    if (prismaErr.code === "P2003") {
+      return res.status(400).json({
+        message: "Không thể xóa dữ liệu này vì đang có các bản ghi khác liên quan",
+      });
+    }
   }
 
   // 3. Validation / JSON parse errors

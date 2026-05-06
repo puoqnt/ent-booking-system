@@ -23,15 +23,4 @@ export const timeslotApi = {
     const res = await instance.patch(`/timeslots/${id}`, data);
     return res.data;
   },
-  // Admin: sinh slot (tự động hoặc thủ công)
-  generate: async (data: {
-    doctorId: string;
-    startDate?: string;
-    endDate?: string;
-    dates?: string[];
-    sessions?: string[];
-  }) => {
-    const res = await instance.post("/timeslots/generate", data);
-    return res.data;
-  },
 };

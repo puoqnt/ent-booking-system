@@ -176,26 +176,7 @@ export function useAdminBookingModal(onSuccess?: () => void) {
     });
   }, []);
 
-  const generateSessionSlots = useCallback(
-    async (session: string) => {
-      if (!selectedDoctorId || !slotDate) return;
-      try {
-        await timeslotApi.generate({
-          doctorId: selectedDoctorId,
-          dates: [slotDate],
-          sessions: [session],
-        });
-        notification.success({ title: "Đã sinh khung giờ cho buổi này" });
-        await loadSlots(selectedDoctorId, slotDate);
-      } catch (error: unknown) {
-        console.error("Generate slots error:", error);
-        notification.error({
-          title: "Có lỗi xảy ra khi sinh khung giờ",
-        });
-      }
-    },
-    [selectedDoctorId, slotDate, loadSlots],
-  );
+
 
   return {
     searchPhone,
@@ -227,6 +208,6 @@ export function useAdminBookingModal(onSuccess?: () => void) {
     submitBooking,
     resetForm,
     handleChangePatient,
-    generateSessionSlots,
   };
+
 }

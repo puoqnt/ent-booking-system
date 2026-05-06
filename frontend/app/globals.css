@@ -120,3 +120,20 @@
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  /* Ẩn sidebar, header, nút bấm */
+  .sidebar, .navbar, .export-buttons, .no-print {
+    display: none !important;
+  }
+
+  /* Reset background */
+  body {
+    background: white !important;
+  }
+
+  /* Tránh cắt ngang giữa section */
+  .print-section {
+    page-break-inside: avoid;
+  }
+}
