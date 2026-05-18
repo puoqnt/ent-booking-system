@@ -179,13 +179,13 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
     () => buildTimeSlots(sessionConfigs),
     [sessionConfigs],
   );
-  const gridStartMinutes = useMemo(() => {
-    const active = sessionConfigs
-      .filter((c) => c.isActive)
-      .sort((a, b) => a.displayOrder - b.displayOrder);
-    if (active.length === 0) return 480; // fallback 08:00
-    return active[0].startHour * 60 + active[0].startMinute;
-  }, [sessionConfigs]);
+  // const gridStartMinutes = useMemo(() => {
+  //   const active = sessionConfigs
+  //     .filter((c) => c.isActive)
+  //     .sort((a, b) => a.displayOrder - b.displayOrder);
+  //   if (active.length === 0) return 480; // fallback 08:00
+  //   return active[0].startHour * 60 + active[0].startMinute;
+  // }, [sessionConfigs]);
   const bodyHeight = timeSlots.length * ROW_HEIGHT;
 
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -402,7 +402,7 @@ export function AppointmentSchedule({ onGoToToday }: AppointmentScheduleProps) {
                   {/* Appointment blocks */}
                   {dayAppointments.map((apt) => {
                     const startMin = timeToMinutes(apt.timeSlot.startTime);
-                    const endMin = timeToMinutes(apt.timeSlot.endTime);
+                    // const endMin = timeToMinutes(apt.timeSlot.endTime);
                     // Find index of the slot to calculate top position accurately with session grouping
                     const slotIndex = timeSlots.findIndex(
                       (s) => s.minutes === startMin,

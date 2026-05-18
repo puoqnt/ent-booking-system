@@ -1,5 +1,4 @@
 "use client";
-import dayjs from "dayjs";
 import {
   CalendarDays,
   Clock,
@@ -26,7 +25,6 @@ export function TimeSlotView({
   selectedDate,
   currentDaySlots,
   sessionConfigs,
-  onCreateManualClick,
 }: TimeSlotViewProps) {
   const allEmpty = currentDaySlots.length === 0;
 
@@ -78,12 +76,6 @@ export function TimeSlotView({
           <CalendarDays className="w-12 h-12 mx-auto mb-3 opacity-20" />
           <p className="text-sm font-semibold text-gray-500">
             Chưa có ca làm việc nào trong ngày này
-          </p>
-          <p
-            className="text-xs mt-1 text-gray-400 cursor-pointer hover:underline"
-            onClick={onCreateManualClick}
-          >
-            Bạn có thể chuyển chế độ &quot;Tạo lịch thủ công&quot; để khởi tạo.
           </p>
         </div>
       ) : (

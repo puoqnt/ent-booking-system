@@ -36,7 +36,7 @@ export const adminNavGroups: AdminNavGroup[] = [
     ],
   },
   {
-    groupName: "Lịch làm việc",
+    groupName: "TIẾP ĐÓN",
     items: [
       {
         id: "booking",
@@ -47,6 +47,18 @@ export const adminNavGroups: AdminNavGroup[] = [
         description: "Lịch hẹn hôm nay & tạo lịch mới",
       },
       {
+        id: "patients",
+        title: "Bệnh nhân",
+        icon: Users,
+        href: ROUTES.ADMIN_PATIENTS,
+        description: "Danh sách & tìm kiếm hồ sơ bệnh nhân",
+      },
+    ],
+  },
+  {
+    groupName: "KHÁM BỆNH",
+    items: [
+      {
         id: "schedule",
         title: "Lịch làm việc",
         icon: CalendarDays,
@@ -54,16 +66,16 @@ export const adminNavGroups: AdminNavGroup[] = [
         description: "Lịch theo Calendar, quản lý lịch làm việc",
       },
       {
-        id: "session-config",
-        title: "Ca & Khung giờ",
-        icon: Clock,
-        href: ROUTES.ADMIN_SESSION_CONFIG,
-        description: "Cấu hình giờ bắt đầu, kết thúc & thời lượng ca",
+        id: "emr",
+        title: "Hồ sơ bệnh án",
+        icon: ClipboardList,
+        href: ROUTES.ADMIN_MEDICAL_RECORDS,
+        description: "Quản lý danh sách hồ sơ bệnh án",
       },
     ],
   },
   {
-    groupName: "Quản lý thuốc",
+    groupName: "QUẢN LÝ THUỐC",
     items: [
       {
         id: "medicine-categories",
@@ -90,15 +102,27 @@ export const adminNavGroups: AdminNavGroup[] = [
     ],
   },
   {
-    groupName: "Quản lý nhân sự",
+    groupName: "BÁO CÁO",
     items: [
       {
-        id: "patients",
-        title: "Bệnh nhân",
-        icon: Users,
-        href: ROUTES.ADMIN_PATIENTS,
-        description: "Danh sách & tìm kiếm hồ sơ bệnh nhân",
+        id: "reports",
+        title: "Báo cáo & Thống kê",
+        icon: TrendingUp,
+        href: ROUTES.ADMIN_REPORTS,
+        description: "Doanh thu, bệnh nhân, thuốc — filter theo kỳ",
       },
+      // {
+      //   id: "history",
+      //   title: "Lịch sử thanh toán",
+      //   icon: BarChart3,
+      //   href: ROUTES.ADMIN_HISTORY,
+      //   description: "Lịch sử thanh toán",
+      // },
+    ],
+  },
+  {
+    groupName: "HỆ THỐNG",
+    items: [
       {
         id: "doctors",
         title: "Bác sĩ",
@@ -113,32 +137,12 @@ export const adminNavGroups: AdminNavGroup[] = [
         href: ROUTES.ADMIN_ACCOUNTS,
         description: "Quản lý tài khoản, phân quyền & khóa/mở",
       },
-    ],
-  },
-
-  {
-    groupName: "Thống kê",
-    items: [
       {
-        id: "emr",
-        title: "Bệnh án",
-        icon: ClipboardList,
-        href: ROUTES.ADMIN_MEDICAL_RECORDS,
-        description: "Quản lý danh sách hồ sơ bệnh án",
-      },
-      // {
-      //   id: "history",
-      //   title: "Lịch sử thanh toán",
-      //   icon: BarChart3,
-      //   href: ROUTES.ADMIN_HISTORY,
-      //   description: "Lịch sử thanh toán",
-      // },
-      {
-        id: "reports",
-        title: "Báo cáo & Thống kê",
-        icon: TrendingUp,
-        href: ROUTES.ADMIN_REPORTS,
-        description: "Doanh thu, bệnh nhân, thuốc — filter theo kỳ",
+        id: "session-config",
+        title: "Ca & Khung giờ",
+        icon: Clock,
+        href: ROUTES.ADMIN_SESSION_CONFIG,
+        description: "Cấu hình giờ bắt đầu, kết thúc & thời lượng ca",
       },
     ],
   },

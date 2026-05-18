@@ -38,9 +38,9 @@ const formatMoney = (amount: number) => amount.toLocaleString("vi-VN") + " đ";
 
 const PERIODS: { label: string; value: ReportPeriod }[] = [
   { label: "Hôm nay", value: "day" },
-  { label: "Tuần này", value: "week" },
-  { label: "Tháng này", value: "month" },
-  { label: "Năm nay", value: "year" },
+  { label: "Tuần", value: "week" },
+  { label: "Tháng", value: "month" },
+  { label: "Năm", value: "year" },
   { label: "Tùy chọn", value: "custom" },
 ];
 
@@ -70,7 +70,7 @@ function ReportFilter({
             onClick={() => setPeriod(p.value)}
             className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
               period === p.value
-                ? "bg-white text-blue-600 shadow-sm"
+                ? "bg-white text-blue-600 shadow-sm "
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -424,9 +424,7 @@ function MedicineTab({
         <div className="bg-rose-50 rounded-xl border border-rose-200 overflow-hidden">
           <div className="p-4 border-b border-rose-100 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-rose-600" />
-            <h3 className="font-bold text-rose-800">
-              Cảnh báo: Thuốc sắp hết tồn kho
-            </h3>
+            <h3 className="font-bold text-rose-800">Cảnh báo: Thuốc sắp hết</h3>
           </div>
           <div className="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {data.lowStockMedicines.map((m: LowStockMedicineItem) => (
@@ -462,9 +460,7 @@ function MedicineTab({
       {/* Bảng Top Thuốc */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="font-bold text-slate-800">
-            Top thuốc kê nhiều nhất (Theo kỳ filter)
-          </h3>
+          <h3 className="font-bold text-slate-800">Thuốc sử dụng nhiều</h3>
           <button
             onClick={handleExportTop}
             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100"
@@ -591,9 +587,9 @@ export default function AdminReportsPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors ${
+              className={`flex items-center gap-2 px-6 py-3 border-b-2 font-medium rounded-md text-sm transition-colors ${
                 isActive
-                  ? "border-blue-600 text-blue-700 bg-blue-50/50"
+                  ? "border-blue-600 text-blue-700 bg-blue-50/50 border "
                   : "border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-100"
               }`}
             >

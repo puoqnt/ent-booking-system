@@ -1,14 +1,6 @@
 "use client";
 import { useState } from "react";
-import {
-  Users,
-  Search,
-  Plus,
-  Loader2,
-  Edit2,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Users, Search, Plus, Loader2, Edit2, Trash2, X } from "lucide-react";
 import { usePatients } from "@/hooks/usePatients";
 import { patientApi, CreatePatientPayload } from "@/services/patient.service";
 import { Patient } from "@/types/patient";
@@ -211,7 +203,7 @@ export default function PatientsAdminPage() {
                       </td>
                       <td className="px-5 py-4">
                         <div className="text-gray-900">{p.phone}</div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-sm text-gray-500">
                           {p.email || "-"}
                         </div>
                       </td>
@@ -220,7 +212,7 @@ export default function PatientsAdminPage() {
                           {p.patientCode}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-gray-500 truncate max-w-[150px]">
+                      <td className="px-5 py-4 text-gray-500 truncate max-w-[150px] whitespace-break-spaces wrap-break-word">
                         {p.address || "-"}
                       </td>
                       <td className="px-5 py-4">
