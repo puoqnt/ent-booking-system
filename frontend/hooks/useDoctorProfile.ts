@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { doctorApi } from "@/services/doctor.service";
 import { userApi } from "@/services/user.service";
-import { Doctor } from "@/types/doctor";
+import type { Doctor, DoctorEditData } from "@/types/doctor";
 import { toast } from "react-hot-toast";
 
 export function useDoctorProfile() {
@@ -12,14 +12,6 @@ export function useDoctorProfile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState<Doctor | null>(null);
-  type DoctorEditData = Partial<
-    Doctor & {
-      newPassword?: string;
-      currentPassword?: string;
-      qualificationString?: string;
-    }
-  >;
-
   const [editData, setEditData] = useState<DoctorEditData>({});
   const [isEditing, setIsEditing] = useState(false);
 
@@ -91,13 +83,42 @@ export function useDoctorProfile() {
             .filter((s) => s !== "")
         : [];
 
+      // const payload = {
+      //   ...cleanData,
+      //   qualification,
+      //   practiceStartDate: cleanData.practiceStartDate
+      //     ? new Date(cleanData.practiceStartDate).toISOString()
+      //     : null,
+      // };
+
       const payload = {
-        ...cleanData,
+        fullName: editData.fullName,
+        title: editData.title,
+        gender: editData.gender,
+        phone: editData.phone,
+        email: editData.email,
+        bio: editData.bio,
+        licenseNumber: editData.licenseNumber,
         qualification,
         practiceStartDate: cleanData.practiceStartDate
           ? new Date(cleanData.practiceStartDate).toISOString()
           : null,
+        avatarUrl: editData.avatarUrl?.startsWith("http")
+          ? editData.avatarUrl
+          : undefined,
       };
+
+      if (editData.qualificationString) {
+        payload.qualification = editData.qualificationString
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s !== "");
+      }
+      if (editData.practiceStartDate) {
+        payload.practiceStartDate = new Date(
+          editData.practiceStartDate,
+        ).toISOString();
+      }
 
       const updated = await doctorApi.updateMyProfile(
         payload as Partial<Doctor>,
