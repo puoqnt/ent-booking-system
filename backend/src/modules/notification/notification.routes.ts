@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { notificationController } from "./notification.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard } from "../../common/guards/role.guard";
+import { AdminGuard, AppointmentGuard } from "../../common/guards/role.guard";
 
 
 const router = Router();
@@ -88,7 +88,7 @@ router.patch("/read-all", authGuard, notificationController.markAllAsRead);
 router.post(
   "/appointments/:appointmentId/send-reminder",
   authGuard,
-  AdminGuard,
+  AppointmentGuard,
   notificationController.sendReminder,
 );
 

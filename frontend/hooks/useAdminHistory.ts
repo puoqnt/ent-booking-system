@@ -12,7 +12,7 @@ export function useAdminHistory() {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [dateFilter, setDateFilter] = useState("all"); // today | week | month | year | all
+  const [dateFilter, setDateFilter] = useState("today"); // today | week | month | year | all
 
   // Pagination
   const [page, setPage] = useState(1);
@@ -91,12 +91,16 @@ export function useAdminHistory() {
     refresh: fetchData,
 
     // Filters
-    search, setSearch,
-    dateFilter, setDateFilter,
+    search,
+    setSearch,
+    dateFilter,
+    setDateFilter,
 
     // Pagination
-    page, setPage,
-    pageSize, setPageSize,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
     totalPages,
     totalRecords: filteredPayments.length,
   };

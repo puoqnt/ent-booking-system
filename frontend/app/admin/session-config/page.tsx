@@ -7,15 +7,12 @@ import {
   CalendarClock,
   Clock,
   Loader2,
-  Copy,
-  ChevronRight,
 } from "lucide-react";
 import { useSessionConfig } from "@/hooks/useSessionConfig";
 import { RecurringSchedulePanel } from "@/components/admins/schedule/RecurringSchedulePanel";
 import { doctorApi } from "@/services/doctor.service";
 import { Doctor } from "@/types/doctor";
 import { useState, useEffect } from "react";
-import { Select } from "antd";
 
 export default function SessionConfigPage() {
   const {

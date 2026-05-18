@@ -8,21 +8,21 @@ model MedicalRecord {
   diseaseProcess        String?
   medicalHistory        String?
   familyHistory         String?
+
   examEar               String?
   examNose              String?
   examThroat            String?
+  
   diagnosis             String
   differentialDiagnosis String?
   icd10Code             String?            @db.VarChar(10)
-  hearingTestResult     String?
-  hearingLevel          String?
-  tympanometry          String?
-  vaGrade               String?
+
   endoscopyResult       String?
   labResults            String?
   treatmentPlan         String?
   prognosis             String?
   notes                 String?
+
   isDispensed           Boolean            @default(false)
   dispensedById         String?            @db.Uuid
   dispensedAt           DateTime?

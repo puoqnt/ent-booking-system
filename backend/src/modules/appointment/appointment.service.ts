@@ -1,4 +1,11 @@
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc.js";
+import timezone from "dayjs/plugin/timezone.js";
 import { prisma } from "../../config/config.database";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.tz.setDefault("Asia/Ho_Chi_Minh");
 import { AppError } from "../../common/middlewares/error.middleware";
 import {
   CreateAppointmentDto,
@@ -83,8 +90,7 @@ export const appointmentService = {
     userId?: string,
     externalTx?: any,
   ) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = dayjs.tz().startOf("day");
 
     // Phân loại người đặt
     const isBookingForSelf = !!userId && data.bookForSelf === true;
@@ -134,28 +140,17 @@ export const appointmentService = {
         const slotDuration = matchedCfg.slotDuration;
         const session = matchedCfg.session as SessionType;
 
-        const slotDate = new Date(dateStr);
-        const startTime = new Date(
-          Date.UTC(
-            slotDate.getFullYear(),
-            slotDate.getMonth(),
-            slotDate.getDate(),
-            hours,
-            minutes,
-            0,
-            0,
-          ),
-        );
-        const endTime = new Date(startTime);
-        endTime.setUTCMinutes(startTime.getUTCMinutes() + slotDuration);
+        // Ép về 00:00:00 UTC để lưu vào db không bị lệch ngày
+        const slotDate = new Date(dateStr + "T00:00:00.000Z");
+
+        // Tạo startTime bằng cách ghép ngày string với giờ phút
+        const startTime = dayjs
+          .tz(`1970-01-01 ${hours}:${minutes}`, "Asia/Ho_Chi_Minh")
+          .toDate();
+        const endTime = dayjs(startTime).add(slotDuration, "minute").toDate();
 
         // Kiểm tra tính hợp lệ của Virtual Slot so với lịch định kỳ/ngoại lệ
-        const dayOfWeek = slotDate.getDay();
-
-        // Nghỉ Chủ Nhật
-        if (dayOfWeek === 0) {
-          throw new AppError("Phòng khám không làm việc vào Chủ Nhật", 400);
-        }
+        const dayOfWeek = dayjs.tz(dateStr, "Asia/Ho_Chi_Minh").day();
 
         const recurring = await (tx as any).doctorRecurringSchedule.findFirst({
           where: { doctorId, dayOfWeek, session, isActive: true },
@@ -225,10 +220,32 @@ export const appointmentService = {
         throw new AppError("Ca khám đã hết chỗ", 400);
       }
 
-      const slotDateObj = new Date(slot.slotDate);
-      slotDateObj.setHours(0, 0, 0, 0);
-      if (slotDateObj < today) {
+      const slotDateObj = dayjs(slot.slotDate)
+        .tz("Asia/Ho_Chi_Minh")
+        .startOf("day");
+
+      // 1. Kiểm tra ngày đã qua
+      if (slotDateObj.isBefore(today)) {
         throw new AppError("Không thể đặt lịch cho ngày đã qua", 400);
+      }
+
+      // 2. Nếu là ngày hôm nay, kiểm tra giờ đã qua chưa
+      if (slotDateObj.isSame(today, "day")) {
+        const nowVN = dayjs().tz("Asia/Ho_Chi_Minh");
+        const startTimeVN = dayjs(slot.startTime).tz("Asia/Ho_Chi_Minh");
+
+        // Tạo mốc thời gian đầy đủ của slot để so sánh
+        const slotFullTime = slotDateObj
+          .hour(startTimeVN.hour())
+          .minute(startTimeVN.minute())
+          .second(0);
+
+        if (slotFullTime.isBefore(nowVN)) {
+          throw new AppError(
+            "Khung giờ này đã trôi qua, vui lòng chọn khung giờ khác",
+            400,
+          );
+        }
       }
 
       let finalPatientId: string;
@@ -405,26 +422,11 @@ export const appointmentService = {
       });
 
       // Cập nhật thống kê bệnh nhân
-      const now = new Date();
-      const patient = await (tx as any).patient.findUnique({
-        where: { id: finalPatientId },
-        select: { firstVisitDate: true },
-      });
-
-      await (tx as any).patient.update({
-        where: { id: finalPatientId },
-        data: {
-          ...(patient?.firstVisitDate == null ? { firstVisitDate: now } : {}),
-          lastVisitDate: now,
-          totalVisits: { increment: 1 },
-        },
-      });
 
       return appointment;
     };
 
     if (externalTx) {
-      // Khi được gọi từ payment.service (externalTx), schedule email sẽ do payment.service đảm nhiệm với đầy đủ paymentData.
       // Admin tạo lịch
       return await execute(externalTx);
     }

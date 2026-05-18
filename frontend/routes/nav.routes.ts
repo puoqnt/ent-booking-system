@@ -39,6 +39,21 @@ const ROUTES = {
   ADMIN_MEDICINE_CATEGORIES: "/admin/medicine-categories",
   ADMIN_MEDICAL_RECORDS: "/admin/medical-records",
   ADMIN_DISPENSING: "/admin/dispensing",
+  ADMIN_REPORTS: "/admin/reports",
+
+  //---Receptionist--------------------
+  RECEPTIONIST: "/receptionist",
+  RECEPTIONIST_APPOINTMENTS: "/receptionist/appointments",
+  RECEPTIONIST_PATIENTS: "/receptionist/patients",
+  RECEPTIONIST_HISTORY: "/receptionist/history",
+  RECEPTIONIST_SCHEDULE: "/receptionist/schedule",
+
+  //---Pharmacist--------------------
+  PHARMACIST: "/pharmacist",
+  PHARMACIST_PRESCRIPTIONS: "/pharmacist/prescriptions",
+  PHARMACIST_INVENTORY: "/pharmacist/inventory",
+  PHARMACIST_MEDICINE_CATEGORIES: "/pharmacist/medicine-categories",
+  PHARMACIST_HISTORY: "/pharmacist/history",
 
   //---Assets--------------------
   DEFAULT_AVATAR: "/assets/avatar/user.png",

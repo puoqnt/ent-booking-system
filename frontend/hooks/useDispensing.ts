@@ -4,7 +4,7 @@ import { MedicalRecordResponse } from "@/types/medical-record";
 import dayjs from "dayjs";
 import { message } from "antd";
 
-export function useDispensing() {
+export function useDispensing(isDispensed: boolean = false) {
   const [records, setRecords] = useState<MedicalRecordResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -16,7 +16,7 @@ export function useDispensing() {
     setLoading(true);
     try {
       const res = await medicalRecordApi.findAll({ 
-        isDispensed: false,
+        isDispensed,
         date: dateFilter === "all" ? undefined : dateFilter 
       });
       setRecords(res);

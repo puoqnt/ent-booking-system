@@ -3,7 +3,7 @@
 import { useDoctorProfile } from "@/hooks/useDoctorProfile";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Loader2, Info, Camera, Upload } from "lucide-react";
-import { GenderType } from "@/types/enum";
+import { Toaster } from "react-hot-toast";
 
 export default function DoctorProfilePage() {
   const { user } = useAuthStore();
@@ -45,8 +45,10 @@ export default function DoctorProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      {/* Container chính */}
+    <>
+      <Toaster position="top-right" toastOptions={{ style: { zIndex: 999999 } }} />
+      <div className="max-w-6xl mx-auto space-y-6 pb-12">
+        {/* Container chính */}
       <div className="bg-white border border-gray-200 rounded-md overflow-hidden shadow-none">
         {/* Khối 1: Hiển thị thông tin (Hồ Sơ Bác Sĩ) */}
         <div className="p-8 border-b border-gray-200">
@@ -197,7 +199,12 @@ export default function DoctorProfilePage() {
                 </label>
                 <select
                   value={editData.gender || "male"}
-                  onChange={(e) => updateField("gender", e.target.value as "male" | "female" | "other")}
+                  onChange={(e) =>
+                    updateField(
+                      "gender",
+                      e.target.value as "male" | "female" | "other",
+                    )
+                  }
                   className="w-full border border-gray-300 rounded-sm px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white"
                 >
                   <option value="male">Nam</option>
@@ -367,6 +374,7 @@ export default function DoctorProfilePage() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

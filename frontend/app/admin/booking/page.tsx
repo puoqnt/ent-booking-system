@@ -21,6 +21,8 @@ import { notificationApi } from "@/services/notification.service";
 
 import { AdminBookingModal } from "@/components/admins/admin-booking-modal";
 import { useAdminBookingDashboard } from "@/hooks/useAdminBookingDashboard";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { BOOKING_STATUS_CONFIG } from "@/constants/status.constant";
 
 interface Appointment {
   id: string;
@@ -46,36 +48,7 @@ interface Appointment {
   cancellationReason?: string;
 }
 
-const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
-  pending: {
-    label: "Chờ xác nhận",
-    cls: "bg-amber-50 text-amber-700 border border-amber-200",
-  },
-  confirmed: {
-    label: "Đã xác nhận",
-    cls: "bg-blue-50 text-blue-700 border border-blue-200",
-  },
-  waiting: {
-    label: "Chờ khám",
-    cls: "bg-indigo-600 text-white border border-indigo-700 shadow-sm",
-  },
-  in_progress: {
-    label: "Đang khám",
-    cls: "bg-emerald-500 text-white border border-emerald-600 shadow-sm animate-pulse",
-  },
-  examined: {
-    label: "Chờ phát thuốc",
-    cls: "bg-violet-50 text-violet-700 border border-violet-200",
-  },
-  completed: {
-    label: "Hoàn thành",
-    cls: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-  },
-  cancelled: {
-    label: "Đã hủy",
-    cls: "bg-red-50 text-red-500 border border-red-200",
-  },
-};
+// Use BOOKING_STATUS_CONFIG from @/constants/status.constant
 
 export default function BookingAdminPage() {
   const {
@@ -400,10 +373,6 @@ export default function BookingAdminPage() {
               </thead>
               <tbody>
                 {appointments.map((a) => {
-                  const sc = STATUS_CONFIG[a.status] ?? {
-                    label: a.status,
-                    cls: "bg-gray-50 text-gray-500 border-gray-200",
-                  };
                   return (
                     <tr
                       key={a.id}
@@ -460,11 +429,7 @@ export default function BookingAdminPage() {
                         </p>
                       </td>
                       <td className="px-4 py-4">
-                        <span
-                          className={`text-[12px] font-bold px-2.5 py-1 rounded-lg ${sc.cls}`}
-                        >
-                          {sc.label}
-                        </span>
+                        <StatusBadge status={a.status} />
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
@@ -754,19 +719,7 @@ export default function BookingAdminPage() {
                   <p className="text-xs text-gray-400 font-semibold mb-1 uppercase tracking-wider">
                     Trạng thái
                   </p>
-                  {(() => {
-                    const sc = STATUS_CONFIG[detailModalData.status] ?? {
-                      label: detailModalData.status,
-                      cls: "bg-gray-100 text-gray-600",
-                    };
-                    return (
-                      <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${sc.cls}`}
-                      >
-                        {sc.label}
-                      </span>
-                    );
-                  })()}
+                  <StatusBadge status={detailModalData.status} />
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 font-semibold mb-1 uppercase tracking-wider">

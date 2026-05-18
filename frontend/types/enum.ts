@@ -6,4 +6,8 @@ export type UserRoleName =
   | "nurse"
   | "pharmacist"
   | "doctor"
-  | "patient";
+  | "patient"
+  | "receptionist";
+
+/** Mode đổi mật khẩu: user tự đổi hoặc admin đặt lại hộ */
+export type ChangePasswordMode = "user" | "admin";

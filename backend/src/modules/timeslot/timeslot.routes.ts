@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { timeslotController } from "./timeslot.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard } from "../../common/guards/role.guard";
+import { AdminGuard, AppointmentGuard } from "../../common/guards/role.guard";
 
 
 const router = Router();
@@ -48,7 +48,7 @@ router.get("/available", timeslotController.getAll);
  *     responses:
  *       200: { description: Danh sách tất cả timeslots }
  */
-router.get("/", authGuard, AdminGuard, timeslotController.getAllAdmin);
+router.get("/", authGuard, AppointmentGuard, timeslotController.getAllAdmin);
 
 /**
  * @swagger
@@ -60,7 +60,7 @@ router.get("/", authGuard, AdminGuard, timeslotController.getAllAdmin);
  *     tags: [Timeslots]
  *     summary: Xóa slot chưa có booking (Admin)
  */
-router.patch("/:id", authGuard, AdminGuard, timeslotController.updateSlot);
-router.delete("/:id", authGuard, AdminGuard, timeslotController.deleteSlot);
+router.patch("/:id", authGuard, AppointmentGuard, timeslotController.updateSlot);
+router.delete("/:id", authGuard, AppointmentGuard, timeslotController.deleteSlot);
 
 export default router;

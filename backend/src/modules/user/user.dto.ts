@@ -24,6 +24,7 @@ export const updateUserDto = z.object({
     .positive("roleId phải là số nguyên dương")
     .optional(),
   isActive: z.boolean().optional(),
+  fullName: z.string().min(1, "Họ tên không được để trống").optional(),
 });
 
 // Admin reset mật khẩu trực tiếp
@@ -42,7 +43,7 @@ export const updateMyProfileDto = z.object({
   gender: z.enum(["male", "female", "other"]).optional(),
   email: z.string().email("Email không hợp lệ").optional().or(z.literal("")),
   address: z.string().optional(),
-  healthNotes: z.string().optional(),
+  previousEntTreatment: z.string().optional(),
   insuranceNumber: z.string().optional(),
   insuranceProvider: z.string().optional(),
 });

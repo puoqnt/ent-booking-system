@@ -7,7 +7,14 @@ import { AuditLogResponse } from "@/types/audit-log";
 export const auditLogApi = {
   // Lấy danh sách log
   getAll: async (params?: { limit?: number; offset?: number }) => {
-    const res = await instance.get<AuditLogResponse>("/audit-logs", { params });
-    return res.data;
+    try {
+      const res = await instance.get<AuditLogResponse>("/audit-logs", {
+        params,
+      });
+      return res.data;
+    } catch (error) {
+      console.error("Get audit logs failed:", error);
+      throw error;
+    }
   },
 };

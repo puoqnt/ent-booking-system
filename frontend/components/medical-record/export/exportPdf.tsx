@@ -14,8 +14,6 @@ import { formatDisplayDate } from "@/lib/datetime";
 import dayjs from "dayjs";
 import { textInfo } from "@/constants/text-info";
 
-// Đăng ký font hỗ trợ tiếng Việt (tuỳ chọn, nếu dùng font chuẩn có thể lỗi font TV)
-// Tạm thời dùng font mặc định, nếu có lỗi font cần registerFont file .ttf
 Font.register({
   family: "Roboto",
   src: "https://cdnjs.cloudflare.com/ajax/libs/ink/3.1.10/fonts/Roboto/roboto-light-webfont.ttf",
@@ -131,8 +129,7 @@ const PdfDocument = ({ record }: { record: MedicalRecordResponse }) => {
         </View>
         <View style={styles.row}>
           <Text>Cân nặng: {vitals?.weight || "____"} kg - </Text>
-          <Text>Nhịp thở: {vitals?.respiratoryRate || "____"} l/p - </Text>
-          <Text>SpO2: {vitals?.spo2 || "____"} %</Text>
+          <Text>Nhịp thở: {vitals?.respiratoryRate || "____"} l/p</Text>
         </View>
 
         {/* 2. Khám bệnh */}
@@ -173,14 +170,6 @@ const PdfDocument = ({ record }: { record: MedicalRecordResponse }) => {
 
         {/* 4. Cận lâm sàng */}
         <Text style={styles.sectionTitle}>4. KẾT QUẢ CẬN LÂM SÀNG</Text>
-        <Text style={{ marginBottom: 4 }}>
-          <Text style={styles.subLabel}>Thính lực:</Text>{" "}
-          {record.hearingLevel || "____"}
-        </Text>
-        <Text style={{ marginBottom: 4 }}>
-          <Text style={styles.subLabel}>Nhĩ lượng:</Text>{" "}
-          {record.tympanometry || "____"}
-        </Text>
         <Text style={{ marginBottom: 4 }}>
           <Text style={styles.subLabel}>Nội soi:</Text>{" "}
           {record.endoscopyResult || "____"}

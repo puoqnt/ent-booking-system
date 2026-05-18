@@ -9,22 +9,13 @@ export function formatVnTime(date: Date): string {
 
 export function sortObject(obj: Record<string, any>): Record<string, any> {
     const sorted: Record<string, any> = {};
-    const str: string[] = [];
+    const keys = Object.keys(obj).sort();
     
-    for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key)) {
-            str.push(encodeURIComponent(key));
-        }
-    }
-
-    str.sort();
-
-    for (let key = 0; key < str.length; key++) {
-        const originalKey = decodeURIComponent(str[key]);
-        const value = obj[originalKey];
+    for (const key of keys) {
+        const value = obj[key];
         if (value !== '' && value !== undefined && value !== null) {
-            // VNPay yêu cầu encode value và replace %20 thành + để khớp với chuẩn sandbox của bạn
-            sorted[str[key]] = encodeURIComponent(value).replace(/%20/g, "+");
+            // Đối với hashing, VNPay yêu cầu encodeURIComponent nhưng thay thế %20 thành +
+            sorted[key] = encodeURIComponent(value).replace(/%20/g, "+");
         }
     }
     return sorted;

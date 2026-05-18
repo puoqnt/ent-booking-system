@@ -206,12 +206,15 @@ export const medicalRecordService = {
             },
           },
         },
+        prescriptionItems: {
+          include: { medicine: true },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
   },
 
-  // [Admin] Xác nhận đã cấp thuốc
+  // Xác nhận đã cấp thuốc
   dispense: async (id: string, dispensedByUserId: string) => {
     const record = await prisma.medicalRecord.findUnique({ where: { id } });
     if (!record) throw new AppError("Không tìm thấy bệnh án", 404);

@@ -11,6 +11,7 @@ import {
   XCircle,
   Trash2,
   KeyRound,
+  Pencil,
 } from "lucide-react";
 import { useUsers } from "@/hooks/useUsers";
 import { Role, User, CreateStaffDto, CreateDoctorDto } from "@/types/user";
@@ -36,6 +37,7 @@ export default function AccountsPage() {
     toggleUserStatus,
     changeUserRole,
     createUser,
+    updateUser,
     deleteUser,
     resetTarget,
     setResetTarget,
@@ -43,6 +45,12 @@ export default function AccountsPage() {
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [searchQ, setSearchQ] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editTarget, setEditTarget] = useState<{
+    id: string;
+    email: string;
+    roleId: number;
+    name: string;
+  } | null>(null);
 
   // Helper để lấy thông tin hiển thị (từ các bảng quan hệ staff/doctor/patient)
   const getUserDisplayInfo = (user: User) => {
@@ -60,7 +68,11 @@ export default function AccountsPage() {
     if (activeTab === "admin") return u.role.name === "admin";
     if (activeTab === "doctor") return u.role.name === "doctor";
     if (activeTab === "staff") {
-      return u.role.name === "nurse" || u.role.name === "pharmacist";
+      return (
+        u.role.name === "nurse" ||
+        u.role.name === "pharmacist" ||
+        u.role.name === "receptionist"
+      );
     }
     return true;
   });
@@ -200,8 +212,9 @@ export default function AccountsPage() {
                   admin: "bg-red-100 text-red-700",
                   doctor: "bg-purple-100 text-purple-700",
                   nurse: "bg-blue-100 text-blue-700",
-                  pharmacist: "bg-blue-100 text-blue-700",
+                  pharmacist: "bg-green-100 text-green-700",
                   patient: "bg-gray-100 text-gray-600",
+                  receptionist: "bg-orange-100 text-orange-700",
                 };
 
                 const roleLabels: Record<UserRoleName, string> = {
@@ -210,6 +223,7 @@ export default function AccountsPage() {
                   nurse: "Y tá",
                   pharmacist: "Dược sĩ",
                   patient: "Bệnh nhân",
+                  receptionist: "Lễ tân",
                 };
 
                 return (
@@ -275,6 +289,20 @@ export default function AccountsPage() {
                       <div className="flex items-center justify-end gap-1  transition-opacity">
                         <button
                           onClick={() =>
+                            setEditTarget({
+                              id: user.id,
+                              email: user.email,
+                              roleId: user.role.id,
+                              name: info.name,
+                            })
+                          }
+                          title="Chỉnh sửa tài khoản"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() =>
                             toggleUserStatus(user.id, user.isActive)
                           }
                           title={user.isActive ? "Khóa tài khoản" : "Mở khóa"}
@@ -328,6 +356,17 @@ export default function AccountsPage() {
           onClose={() => setShowAddModal(false)}
           onSuccess={() => setShowAddModal(false)}
           createUser={createUser}
+        />
+      )}
+
+      {/* Edit Modal */}
+      {editTarget && (
+        <EditAccountModal
+          roles={roles}
+          target={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSuccess={() => setEditTarget(null)}
+          updateUser={updateUser}
         />
       )}
 
@@ -537,6 +576,7 @@ function AddAccountModal({
                   nurse: "Y tá",
                   pharmacist: "Dược sĩ",
                   patient: "Bệnh nhân",
+                  receptionist: "Lễ tân",
                 };
                 return (
                   <option key={r.id} value={r.id}>
@@ -619,6 +659,154 @@ function AddAccountModal({
               className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50"
             >
               {isSubmitting ? "Đang tạo..." : "Tạo tài khoản"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+//EditAccountModal
+interface EditAccountModalProps {
+  roles: Role[];
+  target: { id: string; email: string; roleId: number; name: string };
+  onClose: () => void;
+  onSuccess: () => void;
+  updateUser: (
+    id: string,
+    data: { email?: string; roleId?: number; fullName?: string },
+  ) => Promise<{ success: boolean }>;
+}
+
+function EditAccountModal({
+  roles,
+  target,
+  onClose,
+  onSuccess,
+  updateUser,
+}: EditAccountModalProps) {
+  const roleLabels: Record<string, string> = {
+    admin: "Quản trị viên",
+    doctor: "Bác sĩ",
+    nurse: "Y tá",
+    pharmacist: "Dược sĩ",
+    receptionist: "Lễ tân",
+    patient: "Bệnh nhân",
+  };
+
+  const [formData, setFormData] = useState({
+    email: target.email,
+    roleId: target.roleId,
+    fullName: target.name,
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    const res = await updateUser(target.id, {
+      email: formData.email !== target.email ? formData.email : undefined,
+      roleId: formData.roleId !== target.roleId ? formData.roleId : undefined,
+      fullName: formData.fullName !== target.name ? formData.fullName : undefined,
+    });
+    setIsSubmitting(false);
+    if (res.success) onSuccess();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
+            <Pencil className="w-4 h-4 text-blue-600" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-gray-900">
+              Chỉnh sửa tài khoản
+            </h2>
+            <p className="text-xs text-gray-400">{target.name}</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Họ tên */}
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Họ tên người dùng
+            </label>
+            <input
+              required
+              type="text"
+              value={formData.fullName}
+              onChange={(e) =>
+                setFormData({ ...formData, fullName: e.target.value })
+              }
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+            />
+          </div>
+
+          {/* Email */}
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Email
+            </label>
+            <input
+              required
+              type="email"
+              value={formData.email}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+            />
+          </div>
+
+          {/* Role */}
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Quyền hạn (Role)
+            </label>
+            <select
+              value={formData.roleId}
+              onChange={(e) =>
+                setFormData({ ...formData, roleId: parseInt(e.target.value) })
+              }
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 font-medium"
+            >
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {roleLabels[r.name] || r.name}
+                </option>
+              ))}
+            </select>
+            <p className="text-[10px] text-amber-600 mt-1">
+              ⚠ Đổi role có thể ảnh hưởng đến quyền truy cập của tài khoản.
+            </p>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-2.5 border border-gray-200 text-gray-600 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50"
+            >
+              {isSubmitting ? "Đang lưu..." : "Lưu thay đổi"}
             </button>
           </div>
         </form>

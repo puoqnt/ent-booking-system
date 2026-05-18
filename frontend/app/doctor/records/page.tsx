@@ -809,7 +809,7 @@ export default function DoctorRecordsPage() {
                                     .includes(input.toLowerCase())
                                 }
                                 options={medicines.map((m) => ({
-                                  label: `${m.name} (${m.medicineCode})`,
+                                  label: `${m.name}`,
                                   value: m.id,
                                 }))}
                                 style={{ height: "42px" }}

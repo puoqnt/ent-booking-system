@@ -2,7 +2,6 @@ import { useState } from "react";
 import { authApi } from "@/services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { LoginPayload, RegisterPayload } from "@/types/auth";
-import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { ROUTES } from "@/routes/nav.routes";
@@ -21,7 +20,15 @@ export function useAuth() {
       const { user } = res.data;
       setAuth(user);
       toast.success("Đăng nhập thành công");
-      router.push("/");
+
+      // Redirect theo role
+      const role = user.role?.toLowerCase();
+      if (role === "admin") router.push(ROUTES.ADMIN);
+      else if (role === "doctor") router.push(ROUTES.DOCTOR);
+      else if (role === "receptionist") router.push(ROUTES.RECEPTIONIST);
+      else if (role === "pharmacist") router.push(ROUTES.PHARMACIST);
+      else router.push(ROUTES.PROFILE); // patient & others
+
       return { success: true };
     } catch (err) {
       const msg = "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";

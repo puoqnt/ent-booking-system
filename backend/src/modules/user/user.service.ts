@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../../config/config.database";
+import { AppError } from "../../common/middlewares/error.middleware";
 import {
   FilterUserDto,
   UpdateUserDto,
@@ -41,7 +42,7 @@ export const userService = {
             gender: true,
             address: true,
             avatarUrl: true,
-            healthNotes: true,
+            previousEntTreatment: true,
             insuranceNumber: true,
             insuranceProvider: true,
             createdAt: true,
@@ -81,7 +82,7 @@ export const userService = {
             gender: true,
             address: true,
             avatarUrl: true,
-            healthNotes: true,
+            previousEntTreatment: true,
             insuranceNumber: true,
             insuranceProvider: true,
             createdAt: true,
@@ -98,16 +99,58 @@ export const userService = {
 
   // [Admin] Cập nhật thông tin user
   updateById: async (id: string, data: UpdateUserDto) => {
-    const user = await prisma.user.update({
-      where: { id },
-      data,
-      select: {
-        id: true,
-        email: true,
-        isActive: true,
-        role: { select: { id: true, name: true } },
-        updatedAt: true,
-      },
+    const { fullName, ...userData } = data;
+
+    const user = await prisma.$transaction(async (tx) => {
+      // 1. Tìm user kèm hồ sơ hiện tại trước khi update
+      const existingUser = await tx.user.findUnique({
+        where: { id },
+        include: { doctor: true, patient: true, staff: true },
+      });
+
+      if (!existingUser) throw new AppError("Không tìm thấy người dùng", 404);
+
+      // 2. Nếu có fullName, cập nhật vào hồ sơ liên quan
+      if (fullName) {
+        if (existingUser.doctor) {
+          await tx.doctor.update({
+            where: { id: existingUser.doctor.id },
+            data: { fullName },
+          });
+        } else if (existingUser.patient) {
+          await tx.patient.update({
+            where: { id: existingUser.patient.id },
+            data: { fullName },
+          });
+        } else if (existingUser.staff) {
+          await tx.staff.update({
+            where: { id: existingUser.staff.id },
+            data: { fullName },
+          });
+        } else {
+          // Tạo hồ sơ Staff mặc định nếu chưa có (ví dụ cho Admin)
+          await tx.staff.create({
+            data: {
+              userId: id,
+              fullName,
+              phone: "",
+            },
+          });
+        }
+      }
+
+      // 3. Cập nhật bảng User
+      return await tx.user.update({
+        where: { id },
+        data: userData,
+        select: {
+          id: true,
+          email: true,
+          isActive: true,
+          role: { select: { id: true, name: true } },
+          updatedAt: true,
+        },
+      });
     });
 
     return user;
@@ -156,7 +199,7 @@ export const userService = {
             gender: true,
             address: true,
             avatarUrl: true,
-            healthNotes: true,
+            previousEntTreatment: true,
             insuranceNumber: true,
             insuranceProvider: true,
             createdAt: true,
@@ -190,8 +233,8 @@ export const userService = {
           ...(data.gender && { gender: data.gender as any }),
           ...(data.email !== undefined && { email: data.email || null }),
           ...(data.address !== undefined && { address: data.address }),
-          ...(data.healthNotes !== undefined && {
-            healthNotes: data.healthNotes,
+          ...(data.previousEntTreatment !== undefined && {
+            previousEntTreatment: data.previousEntTreatment,
           }),
           ...(data.insuranceNumber !== undefined && {
             insuranceNumber: data.insuranceNumber,

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { appointmentController } from "./appointment.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard, DoctorGuard } from "../../common/guards/role.guard";
+import { AdminGuard, AppointmentGuard, DoctorGuard } from "../../common/guards/role.guard";
 
 const router = Router();
 
@@ -55,7 +55,7 @@ router.patch("/doctor/:id/start-exam", authGuard, DoctorGuard, appointmentContro
 router.get(
   "/today-stats",
   authGuard,
-  AdminGuard,
+  AppointmentGuard,
   appointmentController.getTodayStats,
 );
 
@@ -89,7 +89,7 @@ router.get("/my", authGuard, appointmentController.getMyAppointments);
  *     responses:
  *       200: { description: Danh sách kết quả }
  */
-router.get("/search", authGuard, AdminGuard, appointmentController.search);
+router.get("/search", authGuard, AppointmentGuard, appointmentController.search);
 
 /**
  * @swagger
@@ -150,7 +150,7 @@ router.post("/", appointmentController.create);
 router.patch(
   "/:id/check-in",
   authGuard,
-  AdminGuard,
+  AppointmentGuard,
   appointmentController.checkIn,
 );
 
@@ -173,7 +173,7 @@ router.patch(
 router.patch(
   "/:id/complete",
   authGuard,
-  AdminGuard,
+  AppointmentGuard,
   appointmentController.complete,
 );
 
@@ -217,7 +217,7 @@ router.patch("/:id/cancel", authGuard, appointmentController.cancel);
 router.patch(
   "/:id/confirm",
   authGuard,
-  AdminGuard,
+  AppointmentGuard,
   appointmentController.confirm,
 );
 

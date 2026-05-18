@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { userApi } from "@/services/user.service";
-
-export type ChangePasswordMode = "user" | "admin";
+import type { ChangePasswordMode } from "@/types/enum";
+export type { ChangePasswordMode } from "@/types/enum";
 
 interface FormState {
   oldPassword: string;
@@ -16,11 +16,11 @@ interface UseChangePasswordOptions {
   onSuccess?: () => void;
 }
 
-/**
- * Hook quản lý luồng Đổi mật khẩu (user tự đổi) & Reset mật khẩu (Admin đổi hộ).
- * Validation phía Client trước khi gọi API.
- */
-export function useChangePassword({ mode, targetUserId, onSuccess }: UseChangePasswordOptions) {
+export function useChangePassword({
+  mode,
+  targetUserId,
+  onSuccess,
+}: UseChangePasswordOptions) {
   const [form, setForm] = useState<FormState>({
     oldPassword: "",
     newPassword: "",

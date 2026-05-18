@@ -8,7 +8,7 @@ export const registerDto = z.object({
   gender: z.enum(["male", "female", "other"], {
     message: "Giới tính không hợp lệ",
   }),
-  dateOfBirth: z.coerce.date({ message: "Ngày sinh không hợp lệ" }),
+  dateOfBirth: z.any(), // Chấp nhận mọi định dạng để Service tự parse (hỗ trợ dd/MM/yyyy)
 });
 
 export const loginDto = z.object({

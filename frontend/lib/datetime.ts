@@ -28,10 +28,8 @@ export function formatTime(value: string | Date): string {
 }
 
 export function formatTimeSlot(value: string | Date): string {
-  // Vì `@db.Time` của Prisma trả về nguyên thời gian tuyệt đối dưới dạng UTC,  
-  // Ta phải dùng dayjs.utc() format nguyên bản nó, cấm tuyệt đối việc ép về Timezone Local
-  // rồi dùng .getUTCHours() do js sẽ trừ hao 7 tiếng.
-  return dayjs.utc(value).format("HH:mm");
+  // DB lưu UTC, UI hiển thị UTC+7 (Asia/Ho_Chi_Minh)
+  return dayjs(value).tz(TZ).format("HH:mm");
 }
 
 export function formatDateTime(value: string | Date): string {

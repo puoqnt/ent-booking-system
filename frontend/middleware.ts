@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const ROUTE_USER = "/user";
+const ROUTE_DOCTOR_PRIVATE = "/doctor";
+const ROUTE_DOCTOR_PUBLIC = "/doctors";
+const ROUTE_RECEPTIONIST = "/receptionist";
+const ROUTE_PHARMACIST = "/pharmacist";
 
 function decodeJwt(token: string) {
   try {
@@ -30,11 +34,22 @@ export function middleware(request: NextRequest) {
     path.startsWith(ROUTES.LOGIN) || path.startsWith(ROUTES.REGISTER);
   const isUserRoute = path.startsWith(ROUTE_USER);
   const isAdminRoute = path.startsWith(ROUTES.ADMIN);
+  const isDoctorRoute =
+    path.startsWith(ROUTE_DOCTOR_PRIVATE) &&
+    !path.startsWith(ROUTE_DOCTOR_PUBLIC);
+  const isReceptionistRoute = path.startsWith(ROUTE_RECEPTIONIST);
+  const isPharmacistRoute = path.startsWith(ROUTE_PHARMACIST);
+
+  const isProtectedRoute =
+    isUserRoute ||
+    isAdminRoute ||
+    isDoctorRoute ||
+    isReceptionistRoute ||
+    isPharmacistRoute;
 
   // 1. Chưa đăng nhập
   if (!token) {
-    if (isUserRoute || isAdminRoute) {
-      // Cố tình vào trang bảo mật -> đuổi về login
+    if (isProtectedRoute) {
       return NextResponse.redirect(new URL(ROUTES.LOGIN, request.url));
     }
     return NextResponse.next();
@@ -48,16 +63,28 @@ export function middleware(request: NextRequest) {
   if (isAuthRoute) {
     if (role === "admin")
       return NextResponse.redirect(new URL(ROUTES.ADMIN, request.url));
-    if (role === "patient")
-      return NextResponse.redirect(new URL(ROUTES.PROFILE, request.url));
-    return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
+    if (role === "doctor")
+      return NextResponse.redirect(new URL(ROUTE_DOCTOR_PRIVATE, request.url));
+    if (role === "receptionist")
+      return NextResponse.redirect(new URL(ROUTE_RECEPTIONIST, request.url));
+    if (role === "pharmacist")
+      return NextResponse.redirect(new URL(ROUTE_PHARMACIST, request.url));
+    return NextResponse.redirect(new URL(ROUTES.PROFILE, request.url));
   }
 
-  // Phân quyền truy cập
+  // Phân quyền truy cập theo route
   if (isAdminRoute && role !== "admin") {
     return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
   }
-
+  if (isDoctorRoute && role !== "doctor") {
+    return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
+  }
+  if (isReceptionistRoute && role !== "receptionist") {
+    return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
+  }
+  if (isPharmacistRoute && role !== "pharmacist") {
+    return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
+  }
   if (isUserRoute && role !== "patient") {
     return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
   }

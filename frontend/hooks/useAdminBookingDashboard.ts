@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { appointmentApi } from "@/services/appointment.service";
 import { todayVN } from "@/lib/datetime";
 import { Appointment } from "@/types/appointment";
+import type { ToastState } from "@/types/ui";
 
 export function useAdminBookingDashboard() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -14,10 +15,7 @@ export function useAdminBookingDashboard() {
     "createdAt_desc",
   );
 
-  const [toast, setToast] = useState<{
-    type: "success" | "error";
-    msg: string;
-  } | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   // Clear toast automatically
   useEffect(() => {

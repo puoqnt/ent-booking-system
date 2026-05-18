@@ -3,11 +3,6 @@ import {
   Packer,
   Paragraph,
   TextRun,
-  Table,
-  TableRow,
-  TableCell,
-  BorderStyle,
-  WidthType,
   AlignmentType,
   HeadingLevel,
 } from "docx";
@@ -141,7 +136,6 @@ export const exportWord = async (record: MedicalRecordResponse) => {
               new TextRun({
                 text: `Nhịp thở: ${vitals?.respiratoryRate || "____"} l/p \t`,
               }),
-              new TextRun({ text: `SpO2: ${vitals?.spo2 || "____"} %` }),
             ],
             spacing: { after: 400 },
           }),
@@ -206,18 +200,6 @@ export const exportWord = async (record: MedicalRecordResponse) => {
           new Paragraph({
             text: "4. KẾT QUẢ CẬN LÂM SÀNG",
             heading: HeadingLevel.HEADING_3,
-          }),
-          new Paragraph({
-            children: [
-              new TextRun({ text: "Thính lực: ", bold: true }),
-              new TextRun({ text: record.hearingLevel || "____" }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun({ text: "Nhĩ lượng: ", bold: true }),
-              new TextRun({ text: record.tympanometry || "____" }),
-            ],
           }),
           new Paragraph({
             children: [

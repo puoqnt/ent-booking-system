@@ -45,7 +45,7 @@ export const buildPaymentTemplate = (data: PaymentEmailData): string => `
     <div style="background:linear-gradient(135deg,#059669,#10b981);padding:32px 24px;text-align:center;">
       <div style="font-size:40px;margin-bottom:12px;">✅</div>
       <h1 style="color:#fff;margin:0;font-size:22px;">Thanh toán thành công</h1>
-      <p style="color:#a7f3d0;margin:8px 0 0;font-size:14px;">Phòng khám Tai Mũi Họng · ENTKham</p>
+      <p style="color:#a7f3d0;margin:8px 0 0;font-size:14px;">Phòng khám Tai Mũi Họng · ENTClinic</p>
     </div>
     <div style="padding:28px 24px;">
       <p style="color:#374151;font-size:15px;">Xin chào <strong>${data.patientName}</strong>,</p>

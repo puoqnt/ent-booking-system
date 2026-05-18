@@ -16,7 +16,7 @@ import {
   Phone,
 } from "lucide-react";
 import { Empty, Spin } from "antd";
-import { useDispensing } from "@/hooks/use-dispensing";
+import { useDispensing } from "@/hooks/useDispensing";
 
 export default function AdminDispensingPage() {
   const {

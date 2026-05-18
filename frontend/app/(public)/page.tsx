@@ -8,7 +8,6 @@ import {
   CircleAlert,
   ScrollText,
   Stethoscope,
-  ArrowRight,
   ShieldCheck,
   HeartPulse,
   Award,
@@ -264,7 +263,6 @@ export default function Home() {
       <FeaturesSection />
       <CtaSection />
       <StatSection />
-      {/* <DoctorTeam /> */}
     </div>
   );
 }

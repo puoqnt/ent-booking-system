@@ -364,15 +364,6 @@ export default function DoctorMedicalRecordsPage() {
                           <small className="text-[10px]">kg</small>
                         </p>
                       </div>
-                      <div className="bg-sky-50/50 p-3 rounded-2xl border border-sky-100">
-                        <p className="text-[10px] text-sky-700 font-bold uppercase">
-                          SpO2
-                        </p>
-                        <p className="text-sm font-bold text-sky-700">
-                          {selectedRecord.vitalSigns?.spo2 || "--"}{" "}
-                          <small className="text-[10px]">%</small>
-                        </p>
-                      </div>
                     </div>
                     {selectedRecord.vitalSigns?.vitalOther && (
                       <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-100">

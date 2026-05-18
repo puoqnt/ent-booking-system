@@ -11,10 +11,8 @@ import {
   CheckCircle2,
   KeyRound,
 } from "lucide-react";
-import {
-  useChangePassword,
-  ChangePasswordMode,
-} from "@/hooks/useChangePassword";
+import { useChangePassword } from "@/hooks/useChangePassword";
+import type { ChangePasswordMode } from "@/types/enum";
 
 interface ChangePasswordModalProps {
   isOpen: boolean;

@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import axios, { isAxiosError } from "axios";
 import { userApi } from "@/services/user.service";
 import { User, Role, CreateStaffDto, CreateDoctorDto } from "@/types/user";
 import { toast } from "react-hot-toast";
@@ -94,6 +93,22 @@ export const useUsers = (initialFilters = {}) => {
     }
   };
 
+  const updateUser = async (
+    id: string,
+    data: { email?: string; roleId?: number; fullName?: string },
+  ) => {
+    try {
+      await userApi.update(id, data);
+      toast.success("Cập nhật tài khoản thành công");
+      fetchUsers();
+      return { success: true };
+    } catch (error) {
+      console.error("Update user error:", error);
+      toast.error("Có lỗi xảy ra khi cập nhật tài khoản");
+      return { success: false };
+    }
+  };
+
   const deleteUser = async (id: string, fullName: string) => {
     if (
       confirm(
@@ -121,6 +136,7 @@ export const useUsers = (initialFilters = {}) => {
     toggleUserStatus,
     changeUserRole,
     createUser,
+    updateUser,
     deleteUser,
     resetTarget,
     setResetTarget,

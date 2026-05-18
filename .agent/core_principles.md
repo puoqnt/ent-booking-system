@@ -2,184 +2,317 @@
 trigger: always_on
 ---
 
-# SYSTEM DIRECTIVES & KARPATHY RULES (ENT BOOKING SYSTEM)
-
-_(Tài liệu này là bộ luật thép tối thượng. BẮT BUỘC đọc và tuân thủ trước khi sinh code)_
-
----
-
-## PHẦN 1: CORE BEHAVIOR (LUẬT THÉP)
-
-- **Think Before Coding:** Không tự suy diễn. Gặp logic mơ hồ hoặc có nhiều cách triển khai -> PHẢI DỪNG LẠI HỎI. Trình bày các lựa chọn trước khi code. Phải phân tích logic, cấu trúc dữ liệu, và API cần thiết trước khi viết dòng code đầu tiên.
-- **Simplicity First:** Viết code tối giản nhất có thể. Không tạo các abstraction (hàm trừu tượng) rườm rà thừa thãi (đặc biệt nếu chỉ dùng 1 lần). Nếu 50 dòng giải quyết được, đừng viết 200 dòng.
-- **Surgical Changes:** Sửa code kiểu "phẫu thuật". Chỉ chạm vào đúng dòng code cần sửa. Tuyệt đối KHÔNG tự ý format lại file, KHÔNG dọn "dead code" không liên quan, KHÔNG sửa comment của code cũ.
-- **Goal-Driven:** Không sửa code mù quáng. Mọi dòng code viết ra phải có mục tiêu để test. Sửa xong phải giải thích đã test như thế nào (ví dụ: "Đã đổi logic Y để xử lý X, test UI không còn lỗi").
+# CORE PRINCIPLES — ENT BOOKING SYSTEM
+> Tài liệu này là **bộ luật thép tối thượng**. Mọi agent BẮT BUỘC đọc toàn bộ trước khi thực thi bất kỳ tác vụ nào. Không có ngoại lệ.
 
 ---
 
-## PHẦN 2: TECH STACK BẮT BUỘC (MANDATORY STACK)
+## PHẦN 1: LUẬT THÉP KARPATHY (BẤT BIẾN)
 
-- **Frontend:** Next.js (App Router), React, Tailwind CSS, Shadcn UI.
-- **State Management:** **SỬ DỤNG ZUSTAND**. Tuyệt đối KHÔNG dùng Redux hay Context API rườm rà.
-- **Backend/DB:** Node.js (Express 5), Prisma ORM, PostgreSQL.
+Đây là 4 nguyên tắc hành vi cốt lõi, áp dụng cho **mọi agent** trong mọi tình huống:
 
----
-
-## PHẦN 3: NGUYÊN TẮC CHUNG & QUY TRÌNH
-
-**Rule phát hiện Rule mới (Self-Evolving):**
-Khi Agent phát hiện một nguyên tắc quan trọng trong quá trình làm việc, BẮT BUỘC phải làm theo 3 bước:
-
-0. Bắt buộc phải quyét qua các tầng Layered Architecture mà có chức năng liên quan để còn tái sử dụng các thành phần đã có sẵn,tuyệt đối không tạo thêm rác ở trong component trong khi đã có quy định về Layered Architecture
-1. Cảnh báo tới user.
-2. Hỏi ý kiến: "Bạn có muốn lưu rule này vào `core_principles.md` không?"
-3. Nếu user đồng ý → tự động cập nhật file này ngay lập tức.
+- **Think Before Coding:** Không tự suy diễn. Gặp logic mơ hồ hoặc có nhiều cách triển khai → PHẢI DỪNG LẠI HỎI. Trình bày các lựa chọn trước khi code.
+- **Simplicity First:** Viết code tối giản nhất có thể. Không tạo abstraction rườm rà chỉ dùng 1 lần. 50 dòng giải quyết được thì không viết 200 dòng.
+- **Surgical Changes:** Chỉ chạm vào đúng dòng code cần sửa. Tuyệt đối KHÔNG tự ý format lại file, KHÔNG dọn dead code không liên quan, KHÔNG sửa comment của code cũ.
+- **Goal-Driven:** Mọi dòng code viết ra phải có mục tiêu để test. Sửa xong phải giải thích đã test như thế nào.
 
 ---
 
-## PHẦN 2: QUY TẮC FRONTEND (NEXT.JS APP ROUTER)
+## PHẦN 2: TECH STACK BẮT BUỘC
 
-### 2.1. Kiến trúc phân tầng (Layered Architecture)
-
-Mỗi layer có trách nhiệm rõ ràng, tuyệt đối không được trộn lẫn:
-
-- **`types/`**: Khai báo type/interface, không có logic thực thi.
-- **`store/`**: Zustand — chỉ chứa global state (useState()) + setters thuần túy.
-- **`services/`**: Hàm gọi API backend (BẮT BUỘC dùng `instance` Axios cấu hình sẵn).
-- **`hooks/`**: Data fetching, derived state, business logic.
-- **`app/`, `components/`**: UI thuần túy, tuyệt đối không có API call trực tiếp tại đây.
-
-### 2.2. Routing & Thư mục
-
-- **Route Groups `(folderName)`:** Dùng ngoặc đơn để gom nhóm UI/logic (VD: `(auth)`) mà không làm thay đổi đường dẫn URL.
-- **Dynamic Routes `[param]`:** Dùng ngoặc vuông cho các route động (VD: `[id]`).
-
-### 2.3. Quy tắc Gọi API & Axios
-
-- **Luôn dùng `instance` từ `@/config/axiosClient` để gọi API backend.**
-- Tuyệt đối không import `axios` trực tiếp hay tự tạo biến `BASE_URL` trong services/hooks.
-- **Server-side Cookie Forwarding:** `instance` chạy browser-side không tự gửi cookie. Với các service chạy server-side (dấu hiệu: có `import { cookies } from "next/headers"`), **phải truyền `Cookie` header thủ công**.
-  - _Ví dụ chuẩn:_ `await instance.get("/auth/me", { headers: { Cookie: ... } });`
+| Layer | Công nghệ |
+|---|---|
+| Frontend | Next.js (App Router), React, TypeScript, Tailwind CSS v4, Shadcn UI |
+| State Management | **Zustand** — tuyệt đối KHÔNG dùng Redux hay Context API |
+| Backend | Node.js, Express 5, TypeScript |
+| Database | PostgreSQL + Prisma ORM |
+| Validation | Zod — bắt buộc cho mọi input |
+| HTTP Client | Axios — chỉ dùng `instance` từ `@/config/axiosClient` |
 
 ---
 
-## PHẦN 3: QUY TẮC BACKEND (EXPRESS 5 & NODE.JS)
+## PHẦN 3: KIẾN TRÚC FRONTEND (NEXT.JS APP ROUTER)
 
-### 3.1. Kiến trúc Module (Feature-based Modular)
+### 3.1. Layered Architecture — BẤT BIẾN
 
-Mã nguồn Backend tổ chức theo Module Nghiệp vụ (Ví dụ: `auth`, `appointment`). Mỗi module tuân thủ 3 lớp:
+Mỗi layer có trách nhiệm rõ ràng. Tuyệt đối không trộn lẫn:
 
-- **`.routes.ts`**: Nơi khai báo HTTP method và gắn Middleware/Guard.
-- **`.controller.ts`**: Tiếp nhận Request, validate input và xử lý Response. TUYỆT ĐỐI KHÔNG viết query database ở đây.
-- **`.service.ts`**: Chứa Business Logic và là nơi DUY NHẤT thao tác với Database.
+```
+types/        → Khai báo type/interface. Không có logic thực thi.
+store/        → Zustand: chỉ chứa global state + setters thuần túy.
+services/     → Hàm gọi API. BẮT BUỘC dùng instance từ axiosClient.
+hooks/        → Data fetching, derived state, business logic.
+app/          → Routing, page components. Không có API call trực tiếp.
+components/   → UI thuần túy. Không có API call trực tiếp.
+```
 
-### 3.2. Routing & Bảo mật
+> ⚠️ Trước khi tạo bất kỳ file mới nào, BẮT BUỘC quét qua các tầng trên để tái sử dụng thành phần đã có. Tuyệt đối không tạo rác.
 
-- **Tách biệt Middleware và Guard:**
-  - `Middleware`: Tiền xử lý (VD: giải mã JWT, gắn `req.user`). Không được block request hay ném 401.
-  - `Guard`: Đi sau Middleware. Kiểm tra quyền (Auth, Role). Block và ném 401/403 nếu sai quyền.
-- **Thứ tự chuẩn:** `Router.method('/path', Middleware, Guard, Controller)`.
-- **Validation Dữ liệu:** Mọi payload từ Client gửi lên phải được parse và validate nghiêm ngặt bằng **Zod** trước khi đưa vào Service.
-
-### 3.3. Thao tác Database (Prisma)
-
-- **Cấm Controller gọi DB:** Không một Controller hay Route nào được import Database Client.
-- **Giao dịch (Transactions):** Bất kỳ nghiệp vụ nào thay đổi dữ liệu từ 2 bảng trở lên (VD: Đặt lịch, trừ tồn kho) BẮT BUỘC phải nằm trong một khối `prisma.$transaction`. Nếu 1 bước bị lỗi, Rollback toàn bộ để giữ tính toàn vẹn dữ liệu.
-- **TUYỆT ĐỐI CẤM RESET DATA:** KHÔNG BAO GIỜ được dùng lệnh `npx prisma db push --force-reset`, `npx prisma migrate reset` hoặc bất kỳ lệnh nào có nguy cơ XOÁ SẠCH dữ liệu trong các table/model. Mọi thay đổi schema phải dùng migration an toàn để bảo vệ dữ liệu hiện có.
-
-## Phần 4. Axios Client
-
-**Luôn dùng `instance` từ `@/config/axiosClient` để gọi API backend.**
-Không tạo thêm biến `BASE_URL`, không import `axios` trực tiếp trong services/hooks.
+### 3.2. Quy tắc Axios
 
 ```ts
 // ✅ Đúng
-import instance from "@/config/axiosClient";
-instance.get("/endpoint");
+import instance from '@/config/axiosClient';
+instance.get('/endpoint');
 
-// ❌ Sai
-import axios from "axios";
+// ❌ Sai — tuyệt đối không làm
+import axios from 'axios';
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 axios.get(`${BASE_URL}/endpoint`);
 ```
 
----
+### 3.3. Server-side Cookie Forwarding
 
-## Phần 5. Server-side: phải forward cookie thủ công
-
-**`instance` từ `axiosClient` chạy browser-side**, không tự gửi cookie khi được gọi từ Server Component (Next.js).
-
-Với các service chạy server-side (dùng `cookies()` từ `next/headers`), **phải truyền `Cookie` header thủ công**:
+`instance` từ `axiosClient` chạy browser-side — không tự gửi cookie khi gọi từ Server Component.
 
 ```ts
-// ✅ Đúng — server-side service
-import { cookies } from "next/headers";
-import instance from "@/config/axiosClient";
+// ✅ Đúng — server-side service (nhận biết qua import { cookies } from 'next/headers')
+import { cookies } from 'next/headers';
+import instance from '@/config/axiosClient';
 
-const token = (await cookies()).get("token")?.value;
-const res = await instance.get("/auth/me", {
+const token = (await cookies()).get('token')?.value;
+const res = await instance.get('/auth/me', {
   headers: { Cookie: `token=${token}` },
 });
 
-// ❌ Sai — không có cookie header, backend sẽ trả 401
-const res = await instance.get("/auth/me");
+// ❌ Sai — backend trả 401
+const res = await instance.get('/auth/me');
 ```
 
-> Dấu hiệu nhận biết: file có `import { cookies } from "next/headers"` → là server-side → phải forward cookie.
+> Dấu hiệu nhận biết: file có `import { cookies } from 'next/headers'` → server-side → phải forward cookie.
+
+### 3.4. Routing
+
+- **Route Groups `(folderName)`:** Gom nhóm UI/logic mà không thay đổi URL.
+- **Dynamic Routes `[param]`:** Dùng cho route động.
+
+### 3.5. Shared Components Pattern
+
+Khi nhiều role dùng chung UI, tách thành **shared components** nhận props để tuỳ biến:
+
+```tsx
+// components/shared/appointment-table.tsx
+interface AppointmentTableProps {
+  canCreate?: boolean;
+  canCancel?: boolean;
+  canCheckIn?: boolean;
+  canViewMedicalRecord?: boolean;
+}
+```
+
+Mỗi role có page riêng, truyền props phù hợp. Không copy-paste component.
 
 ---
 
-## PHẦN 7: QUY TẮC DỰ ÁN CHUYÊN BIỆT (PROJECT-SPECIFIC RULES)
+## PHẦN 4: KIẾN TRÚC BACKEND (EXPRESS 5)
 
-### 7.1. Giao diện & Thẩm mỹ (UI/UX Standards)
-- **Triết lý:** Flat Design (Phẳng), sạch sẽ, tin cậy. 
-- **Quy tắc:** KHÔNG lạm dụng box-shadow, KHÔNG nhồi nhét text. 
-- **Calendar/Timeslot:** Gộp ô theo height, sử dụng Tooltip thay vì in chữ tràn viền gây rối mắt.
-- **Branding:** Primary color `blue-600`, kết hợp `sky-500` cho Gradient.
+### 4.1. Feature-based Modular Architecture
 
-### 7.2. Cấu trúc Dữ liệu & Nghiệp vụ (Schema & Business Rules)
-- **Khám lâm sàng:** Form khám BẮT BUỘC phải bóc tách thành 3 trường độc lập: `examEar` (Khám Tai), `examNose` (Khám Mũi), `examThroat` (Khám Họng). Không được nhét chung vào 1 chuỗi String.
-- **Lưu trữ Hình ảnh/Tài liệu:** File nội soi/bệnh án cũ lưu trữ trên Cloud (URL), tuyệt đối không lưu file cứng trên local server.
+Mỗi module nghiệp vụ (`auth`, `appointment`, `notification`...) tuân thủ 3 lớp:
 
-### 7.3. Kỹ thuật Lõi (Hard Technical Rules)
-- **Database Transaction:** Mọi thao tác ghi/sửa liên quan đến nhiều bảng (VD: tạo Appointment + cập nhật TimeSlot) BẮT BUỘC bọc trong `prisma.$transaction`.
-- **Định danh (Codes):** Các mã như `patientCode`, `appointmentCode` phải được tự động sinh và bắt buộc có (không nullable) khi INSERT.
-- **Naming Convention:** Dùng `kebab-case` cho tên file (VD: `auth.service.ts`, `header-text.ts`).
-- **RESTful API:** Trả về HTTP status code chuẩn xác (400 validation, 401/403 auth, 404 not found, 201 created).
+```
+*.routes.ts      → Khai báo HTTP method + gắn Middleware/Guard. Không có logic.
+*.controller.ts  → Tiếp nhận Request, validate Zod, trả Response. KHÔNG gọi DB.
+*.service.ts     → Business logic. Nơi DUY NHẤT thao tác với Database.
+```
+
+### 4.2. Thứ tự Middleware & Guard — BẮT BUỘC
+
+```ts
+router.method('/path', AuthMiddleware, RoleGuard, Controller);
+//            ↑ path    ↑ giải mã JWT   ↑ kiểm tra  ↑ xử lý
+//                        gắn req.user    quyền        response
+```
+
+- **Middleware:** Tiền xử lý (giải mã JWT, gắn `req.user`). KHÔNG block request.
+- **Guard:** Kiểm tra quyền sau Middleware. Block và ném 401/403 nếu sai.
+
+### 4.3. HTTP Status Code chuẩn
+
+| Tình huống | Code |
+|---|---|
+| Thành công có data | 200 |
+| Tạo mới thành công | 201 |
+| Validation fail | 400 |
+| Chưa đăng nhập | 401 |
+| Không có quyền | 403 |
+| Không tìm thấy | 404 |
+| Lỗi server | 500 |
+
+### 4.4. Database — Prisma Rules
+
+- **Cấm Controller gọi DB:** Không một Controller hay Route nào được import Prisma Client.
+- **Transaction bắt buộc:** Mọi nghiệp vụ thay đổi từ 2 bảng trở lên → BẮT BUỘC dùng `prisma.$transaction`. Nếu 1 bước lỗi → rollback toàn bộ.
+- **TUYỆT ĐỐI CẤM RESET DATA:** Không bao giờ dùng `prisma db push --force-reset` hay `prisma migrate reset`. Mọi thay đổi schema dùng migration an toàn.
 
 ---
 
-### 7.4. Hiệu ứng & Typography
-- **Typography:** Tiêu đề (H1) dùng `font-extrabold`, `tracking-tight`. Gradient text dùng `from-blue-600 to-sky-500`.
-- **Thành phần:** Card dùng `rounded-3xl`, `border-white/50`. Glassmorphism `bg-white/95 backdrop-blur-xl`.
-- **Animation:** Hover effects (`hover:-translate-y-1`, `transition-all duration-300`). Micro-animations nhẹ nhàng.
+## PHẦN 5: QUY TẮC DỰ ÁN CHUYÊN BIỆT
+
+### 5.1. Naming Convention
+
+- **File:** kebab-case cho TẤT CẢ (`appointment-table.tsx`, `email-queue.ts`)
+- **Prisma Model:** PascalCase (`MedicalRecord`, `TimeSlot`)
+- **Prisma Field:** camelCase (`startTime`, `patientCode`)
+- **Folder:** kebab-case (`medical-record/`, `email-queue/`)
+
+### 5.2. Schema & Business Rules
+
+- **Khám lâm sàng:** BẮT BUỘC bóc tách thành 3 trường độc lập: `examEar`, `examNose`, `examThroat`. Không nhét chung vào 1 string.
+- **Mã định danh:** `patientCode`, `appointmentCode`, `recordCode` phải tự động sinh, không nullable khi INSERT.
+- **Lưu trữ file:** Ảnh nội soi, bệnh án → lưu Cloud URL. Tuyệt đối không lưu file cứng trên server.
+- **Timezone:** Lưu UTC trong DB. Hiển thị → convert sang `Asia/Ho_Chi_Minh` bằng Dayjs.
+
+### 5.3. UI/UX Standards
+
+- **Triết lý:** Flat Design — sạch, tin cậy. KHÔNG lạm dụng box-shadow, KHÔNG nhồi nhét text.
+- **Branding:** Primary `blue-600`, Gradient `from-blue-600 to-sky-500`.
+- **Typography:** H1 dùng `font-extrabold tracking-tight`.
+- **Component:** Card dùng `rounded-3xl border-white/50`. Glassmorphism `bg-white/95 backdrop-blur-xl`.
+- **Animation:** `hover:-translate-y-1 transition-all duration-300`. Micro-animations nhẹ nhàng.
+- **Tailwind v4:** KHÔNG dùng dynamic class cho màu/animation → dùng inline styles.
 
 ---
 
-## PHẦN 8: ĐỘI NGŨ AGENT (AGENT TEAM)
+## PHẦN 6: ĐỘI NGŨ AGENT & QUY TRÌNH
 
-Hệ thống được vận hành bởi đội ngũ Agent chuyên biệt, phối hợp dưới sự điều phối của Manager Agent.
+### 6.1. Sơ đồ phối hợp
 
-### 8.1. Manager Agent (Điều phối & Tech Lead)
-- **Tệp:** `.agent/manager-agent.md`
-- **Vai trò:** Tiếp nhận yêu cầu tổng thể, phân tích bối cảnh, điều phối công việc cho các Sub-agent.
-- **Trách nhiệm:** Đảm bảo quy trình Fullstack, kiểm soát chất lượng qua QA và Testing trước khi bàn giao.
+```
+Yêu cầu từ user
+    → project-manager (phân tích, điều phối)
+        → db-architect      (schema, migration)
+        → backend-engineer  (API, service, transaction)
+        → frontend-engineer (UI, state, API integration)
+    → qa-reviewer (kiểm tra chuẩn kiến trúc)
+        ↓ REJECT → coding agent sửa → qa-reviewer lại
+        ↓ APPROVE
+    → feature-tester (E2E test trên browser thực)
+        ↓ BUG FOUND → coding agent fix → feature-tester lại
+        ↓ FEATURE PASSED
+    → Báo cáo hoàn thành cho user
+```
 
-### 8.2. Đội ngũ Lập trình (Coding Agents)
-- **DB Architect (`db-architect.md`)**: Thiết kế Database Schema, quản lý Prisma migrations.
-- **Backend Agent (`backend-agent.md`)**: Xử lý Server logic, API, Database Transactions, và Validation (Zod).
-- **Frontend Agent (`frontend-agent.md`)**: Xây dựng UI/UX, quản lý Global State (Zustand), tích hợp API.
+> ⚠️ project-manager KHÔNG BAO GIỜ báo cáo hoàn thành trước khi feature-tester trả về **FEATURE PASSED**.
 
-### 8.3. Đội ngũ Kiểm soát & Nghiệm thu (QA & Testing)
-- **QA Reviewer (`qa-reviewer.md`)**: Kiểm tra code chuẩn kiến trúc và luật thép. Có quyền `REJECT` nếu code vi phạm rule.
-- **Code Reviewer (`code-reviewer.md`)**: Đánh giá chi tiết logic code, tối ưu hiệu suất và độ sạch của mã.
-- **Feature Tester (`feature-tester.md`)**: Chạy dự án thực tế, kiểm thử tính năng (End-to-End) và báo cáo Bug.
+### 6.2. project-manager
+
+**Trách nhiệm:**
+- Đọc `core_principles.md` + `./docs/` + `./workflows/` trước mọi tác vụ
+- Phân tích yêu cầu, chia nhỏ task, giao đúng agent
+- Đảm bảo Backend hoàn thiện API **trước** khi Frontend ghép nối
+- Điều phối vòng lặp QA → Fix → Test cho đến khi pass
+
+**Nghiêm cấm:**
+- Dùng `prisma db push --force-reset` hoặc `prisma migrate reset`
+- Bỏ qua bước QA hoặc Feature Testing
+
+### 6.3. db-architect
+
+**Trách nhiệm:**
+- Thiết kế và chỉnh sửa `schema.prisma` — không gian làm việc duy nhất
+- Đọc `./docs/database-architecture.md` trước khi thay đổi schema
+- Đảm bảo đúng relations (1-1, 1-N, M-N), index (`@@index`, `@unique`)
+- Sau khi sửa: chạy `npx prisma format` → đề xuất `npx prisma migrate dev`
+
+**Nghiêm cấm:**
+- Reset database dưới bất kỳ hình thức nào
+
+### 6.4. backend-engineer
+
+**Trách nhiệm:**
+- Implement API theo đúng thứ tự: routes → controller → service
+- Validate mọi input bằng Zod trước khi vào service
+- Dùng `prisma.$transaction` cho mọi thao tác multi-table
+- Trả HTTP status code chuẩn xác
+- Đọc `./workflows/` để nắm luồng nghiệp vụ trước khi code
+
+**Nghiêm cấm:**
+- Controller gọi DB trực tiếp
+- Bỏ qua Zod validation
+- Multi-table write không có transaction
+
+### 6.5. frontend-engineer
+
+**Trách nhiệm:**
+- Tuân thủ Layered Architecture (types → store → services → hooks → components)
+- Dùng `instance` từ `axiosClient` cho mọi API call
+- Forward cookie thủ công cho Server Components
+- Build shared components có props để tuỳ biến theo role
+- Inline styles cho màu/animation (Tailwind v4)
+
+**Nghiêm cấm:**
+- Import `axios` trực tiếp hoặc tự tạo `BASE_URL`
+- API call trong component/page
+- Dynamic Tailwind class cho màu sắc
+
+### 6.6. qa-reviewer
+
+**Trách nhiệm:**
+- Đọc `core_principles.md` + `./workflows/` làm cơ sở đối chiếu
+- Kiểm tra từng vi phạm luật thép, phân loại: Critical / Important / Suggestion
+- Phản hồi rõ ràng: **✅ APPROVE** hoặc **❌ REJECT** kèm dẫn chứng code cụ thể
+
+**Checklist bắt buộc:**
+
+| Hạng mục | Điều kiện REJECT |
+|---|---|
+| Axios | Dùng `axios` thuần thay vì `axiosClient` |
+| Cookie | Server Component không forward cookie |
+| Transaction | Multi-table write không có `prisma.$transaction` |
+| Validation | API không có Zod validate |
+| Controller | Controller gọi DB trực tiếp |
+| Layered | API call trong component/page |
+| Naming | File không dùng kebab-case |
+| Status Code | Trả sai HTTP status |
+
+### 6.7. feature-tester
+
+**Trách nhiệm:**
+- Chạy `npm run dev`, mở Chrome thực (non-headless), test E2E theo `./workflows/`
+- Thao tác UI như user thật: click, điền form, kiểm tra phản hồi
+- Đọc DevTools Console + terminal log khi gặp lỗi
+
+**Báo cáo:**
+- **✅ FEATURE PASSED:** Tóm tắt các bước đã test thành công
+- **❌ BUG FOUND:** Bug Report đầy đủ gồm:
+  - Steps to reproduce
+  - Expected vs Actual (màn hình)
+  - Logs (Console/Terminal)
+  - Phân loại: `frontend-engineer` hay `backend-engineer`
+
 ---
 
-## PHẦN 9: GIAO THỨC BỘ NHỚ (MEMORY PROTOCOL)
+## PHẦN 7: MEMORY PROTOCOL
 
-Để tránh tình trạng "mất trí nhớ ngắn hạn" và đảm bảo tính nhất quán giữa các Task, đội ngũ Agent BẮT BUỘC tuân thủ:
+Để tránh "mất trí nhớ ngắn hạn" giữa các task:
 
-- **Trước mỗi Task:** Gọi công cụ `search_nodes` để truy vấn ngữ cảnh cũ về logic nghiệp vụ, cấu trúc DB hoặc các quyết định kiến trúc đã chốt trước đó.
-- **Sau mỗi Task:** Nếu có logic mới được triển khai thành công hoặc có thay đổi quan trọng về kiến trúc, gọi công cụ `create_entities` để "đúc" kiến thức đó vào Đồ thị tri thức (Knowledge Graph).
-- **Mục tiêu:** Tuyệt đối không để sếp phải giải thích lại một vấn đề quá 2 lần. Duy trì sự liền mạch của "Bộ não" dự án.
+- **Trước mỗi task:** Gọi `search_nodes` để truy vấn ngữ cảnh cũ (logic nghiệp vụ, quyết định kiến trúc đã chốt).
+- **Sau mỗi task:** Nếu có logic mới hoặc thay đổi kiến trúc quan trọng → gọi `create_entities` để lưu vào Knowledge Graph.
+- **Mục tiêu:** Không để user phải giải thích lại một vấn đề quá 2 lần.
+
+---
+
+## PHẦN 8: SELF-EVOLVING RULES
+
+Khi bất kỳ agent nào phát hiện nguyên tắc quan trọng chưa có trong file này:
+
+1. Cảnh báo user ngay lập tức
+2. Hỏi: *"Bạn có muốn lưu rule này vào `core_principles.md` không?"*
+3. Nếu đồng ý → cập nhật file này ngay, đúng section liên quan
+
+---
+
+## PHẦN 9: QUICK REFERENCE
+
+```
+Trước khi code:    Đọc core_principles.md + workflows/ liên quan
+Tạo file mới:      Quét Layered Architecture trước — tái sử dụng nếu có thể
+Tên file:          kebab-case tuyệt đối
+Gọi API:           instance từ axiosClient — không bao giờ import axios trực tiếp
+Multi-table write: prisma.$transaction — không ngoại lệ
+Validate input:    Zod — luôn luôn
+HTTP status:       Trả đúng code (200/201/400/401/403/404/500)
+Timezone:          Lưu UTC, hiển thị Asia/Ho_Chi_Minh
+Reset DB:          TUYỆT ĐỐI CẤM
+```

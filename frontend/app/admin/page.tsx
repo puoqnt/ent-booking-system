@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 import {
   Activity,
@@ -21,6 +22,11 @@ import {
 } from "lucide-react";
 import { formatTimeSlot } from "@/lib/datetime";
 import Link from "next/link";
+import { StatusBadge } from "@/components/shared/status-badge";
+import {
+  BOOKING_STATUS_CONFIG,
+  DEFAULT_STATUS_CONFIG,
+} from "@/constants/status.constant";
 import {
   PieChart,
   Pie,
@@ -34,55 +40,13 @@ import {
   CartesianGrid,
   LineChart,
   Line,
-  Legend,
 } from "recharts";
 import { ROUTES } from "@/routes/nav.routes";
 
 // ─── Helpers
 const formatMoney = (amount: number) => amount.toLocaleString("vi-VN") + " đ";
 
-// ─── Status Badge
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; style: string }> = {
-    waiting: {
-      label: "Chờ khám",
-      style: "bg-amber-100 text-amber-700 border-amber-200",
-    },
-    confirmed: {
-      label: "Đã xác nhận",
-      style: "bg-blue-100 text-blue-700 border-blue-200",
-    },
-    in_progress: {
-      label: "Đang khám",
-      style: "bg-purple-100 text-purple-700 border-purple-200",
-    },
-    pending: {
-      label: "Chờ xác nhận",
-      style: "bg-slate-100 text-slate-600 border-slate-200",
-    },
-    completed: {
-      label: "Hoàn thành",
-      style: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    },
-    cancelled: {
-      label: "Đã hủy",
-      style: "bg-rose-100 text-rose-700 border-rose-200",
-    },
-  };
-
-  const config = map[status] ?? {
-    label: status,
-    style: "bg-slate-100 text-slate-600 border-slate-200",
-  };
-
-  return (
-    <span
-      className={`px-2.5 py-1 text-xs font-semibold rounded-full border ${config.style}`}
-    >
-      {config.label}
-    </span>
-  );
-}
+// Replaced with shared StatusBadge component
 
 // ─── KPI Card
 interface StatCardProps {
@@ -126,8 +90,7 @@ function StatCard({
   );
 }
 
-// ─── Donut Chart Colors
-const CHART_COLORS = ["#3b82f6", "#f59e0b", "#8b5cf6", "#10b981", "#ef4444"];
+// CHART_COLORS derived from BOOKING_STATUS_CONFIG
 
 // ─── Quick Actions
 const QUICK_ACTIONS = [
@@ -178,45 +141,48 @@ function CardSkeleton() {
   );
 }
 
-// ─── Custom Tooltip for Line Chart
-interface TooltipPayloadItem {
-  name: string;
-  value: number | string;
-  color: string;
-  dataKey: string;
+type Period = "week" | "month";
+const PERIODS: { label: string; value: Period }[] = [
+  { label: "7 ngày", value: "week" },
+  { label: "30 ngày", value: "month" },
+];
+
+function PeriodFilter({
+  value,
+  onChange,
+}: {
+  value: Period;
+  onChange: (p: Period) => void;
+}) {
+  return (
+    <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+      {PERIODS.map((p) => (
+        <button
+          key={p.value}
+          type="button"
+          onClick={() => onChange(p.value)}
+          className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+            value === p.value
+              ? "bg-white text-blue-600 shadow-sm"
+              : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-interface LineChartTooltipProps {
-  active?: boolean;
-  payload?: TooltipPayloadItem[];
-  label?: string;
-}
-
-const LineChartTooltip = ({
-  active,
-  payload,
-  label,
-}: LineChartTooltipProps) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-3 text-xs">
-        <p className="font-semibold text-slate-700 mb-1">{label}</p>
-        {payload.map((p) => (
-          <p key={p.name} style={{ color: p.color }} className="font-medium">
-            {p.name}: <span className="font-bold">{p.value}</span>
-          </p>
-        ))}
-      </div>
-    );
-  }
-  return null;
+const PERIOD_LABEL: Record<Period, string> = {
+  week: "7 ngày qua",
+  month: "30 ngày qua",
 };
 
 // ─── Main Page
 export default function AdminDashboard() {
   const {
     stats,
-    revenue,
     weeklyRevenue,
     appointmentTrend, // số lịch hẹn theo ngày (7-30 ngày)
     emailStats, // thống kê email reminder hôm nay
@@ -226,6 +192,26 @@ export default function AdminDashboard() {
     error,
     refetch,
   } = useAdminDashboard();
+
+  const [revenuePeriod, setRevenuePeriod] = useState<Period>("week");
+  const [trendPeriod, setTrendPeriod] = useState<Period>("month");
+
+  // Slice weeklyRevenue (max 30 days) based on period
+  const REVENUE_SLICE: Record<Period, number> = { week: 7, month: 30 };
+  const filteredRevenue = weeklyRevenue?.length
+    ? weeklyRevenue.slice(-REVENUE_SLICE[revenuePeriod])
+    : [];
+  const filteredRevenueTotal = filteredRevenue.reduce(
+    (s, d) => s + d.amount,
+    0,
+  );
+
+  // Slice appointmentTrend (max 30 days) based on period
+  const TREND_SLICE: Record<Period, number> = { week: 7, month: 30 };
+  const filteredTrend = appointmentTrend?.length
+    ? appointmentTrend.slice(-TREND_SLICE[trendPeriod])
+    : [];
+  const filteredTrendTotal = filteredTrend.reduce((s, d) => s + d.total, 0);
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("vi-VN", {
@@ -237,11 +223,36 @@ export default function AdminDashboard() {
 
   const chartData = stats
     ? [
-        { name: "Chờ xác nhận", value: stats.pending },
-        { name: "Đang chờ", value: stats.waiting },
-        { name: "Đang khám", value: stats.inProgress },
-        { name: "Hoàn thành", value: stats.completed },
-        { name: "Hủy", value: stats.cancelled },
+        {
+          name: BOOKING_STATUS_CONFIG.pending.label,
+          value: stats.pending,
+          color: BOOKING_STATUS_CONFIG.pending.chartColor,
+        },
+        {
+          name: BOOKING_STATUS_CONFIG.waiting.label,
+          value: stats.waiting,
+          color: BOOKING_STATUS_CONFIG.waiting.chartColor,
+        },
+        {
+          name: BOOKING_STATUS_CONFIG.in_progress.label,
+          value: stats.inProgress,
+          color: BOOKING_STATUS_CONFIG.in_progress.chartColor,
+        },
+        {
+          name: BOOKING_STATUS_CONFIG.examined.label,
+          value: stats.examined,
+          color: BOOKING_STATUS_CONFIG.examined.chartColor,
+        },
+        {
+          name: BOOKING_STATUS_CONFIG.completed.label,
+          value: stats.completed,
+          color: BOOKING_STATUS_CONFIG.completed.chartColor,
+        },
+        {
+          name: BOOKING_STATUS_CONFIG.cancelled.label,
+          value: stats.cancelled,
+          color: BOOKING_STATUS_CONFIG.cancelled.chartColor,
+        },
       ].filter((d) => d.value > 0)
     : [];
 
@@ -310,26 +321,26 @@ export default function AdminDashboard() {
               label="Đang chờ"
               value={stats.waiting + stats.pending}
               icon={<Clock className="w-4 h-4 text-amber-600" />}
-              bgColor="bg-amber-50"
-              textColor="text-amber-700"
-              borderColor="border-amber-100"
+              bgColor={BOOKING_STATUS_CONFIG.pending.kpi.bg}
+              textColor={BOOKING_STATUS_CONFIG.pending.kpi.text}
+              borderColor={BOOKING_STATUS_CONFIG.pending.kpi.border}
               subLabel={`${stats.pending} chờ xác nhận`}
             />
             <StatCard
               label="Đang khám"
               value={stats.inProgress}
-              icon={<Stethoscope className="w-4 h-4 text-purple-600" />}
-              bgColor="bg-purple-50"
-              textColor="text-purple-700"
-              borderColor="border-purple-100"
+              icon={<Stethoscope className="w-4 h-4 text-emerald-600" />}
+              bgColor={BOOKING_STATUS_CONFIG.in_progress.kpi.bg}
+              textColor={BOOKING_STATUS_CONFIG.in_progress.kpi.text}
+              borderColor={BOOKING_STATUS_CONFIG.in_progress.kpi.border}
             />
             <StatCard
               label="Hoàn thành"
               value={stats.completed}
               icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" />}
-              bgColor="bg-emerald-50"
-              textColor="text-emerald-700"
-              borderColor="border-emerald-100"
+              bgColor={BOOKING_STATUS_CONFIG.completed.kpi.bg}
+              textColor={BOOKING_STATUS_CONFIG.completed.kpi.text}
+              borderColor={BOOKING_STATUS_CONFIG.completed.kpi.border}
             />
             <StatCard
               label="BN mới hôm nay"
@@ -343,9 +354,9 @@ export default function AdminDashboard() {
               label="Hủy lịch"
               value={stats.cancelled}
               icon={<XCircle className="w-4 h-4 text-rose-600" />}
-              bgColor="bg-rose-50"
-              textColor="text-rose-700"
-              borderColor="border-rose-100"
+              bgColor={BOOKING_STATUS_CONFIG.cancelled.kpi.bg}
+              textColor={BOOKING_STATUS_CONFIG.cancelled.kpi.text}
+              borderColor={BOOKING_STATUS_CONFIG.cancelled.kpi.border}
             />
           </>
         ) : null}
@@ -559,40 +570,34 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Revenue + Donut + Quick Actions ── */}
+      {/* Appointments Trend + Donut + Quick Actions ── */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Revenue Card */}
+        {/* Appointments Trend Card (col-span-2) */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 lg:col-span-2 flex flex-col">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="p-2 bg-emerald-50 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-emerald-600" />
+          <div className="flex items-center justify-between gap-3 mb-5">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-50 rounded-lg">
+                <Calendar className="w-5 h-5 text-blue-600" />
+              </div>
+              <h3 className="font-bold text-slate-800">Biểu đồ lịch hẹn</h3>
             </div>
-            <h3 className="font-bold text-slate-800">
-              Doanh thu & Xu hướng (7 ngày)
-            </h3>
+            <PeriodFilter value={trendPeriod} onChange={setTrendPeriod} />
           </div>
           <div className="flex-1 flex flex-col justify-between">
-            {isLoading && !revenue ? (
-              <div className="space-y-3 mb-6">
-                <div className="w-40 h-8 bg-slate-100 rounded animate-pulse" />
-                <div className="w-28 h-4 bg-slate-100 rounded animate-pulse" />
-              </div>
-            ) : revenue ? (
-              <div className="mb-6">
-                <p className="text-3xl font-bold text-emerald-700 mb-1">
-                  {formatMoney(revenue.totalAmount)}
-                </p>
-                <p className="text-sm text-slate-500">
-                  Hôm nay ({revenue.totalTransactions} giao dịch thành công)
-                </p>
-              </div>
-            ) : null}
-            {weeklyRevenue && weeklyRevenue.length > 0 ? (
+            <div className="mb-4">
+              <p className="text-3xl font-bold text-blue-700 mb-1">
+                {filteredTrendTotal}
+              </p>
+              <p className="text-sm text-slate-500">
+                Tổng lịch hẹn — {PERIOD_LABEL[trendPeriod]}
+              </p>
+            </div>
+            {filteredTrend.length > 0 ? (
               <div className="mt-auto">
                 <ResponsiveContainer width="100%" height={160}>
                   <BarChart
-                    data={weeklyRevenue}
-                    margin={{ top: 10, right: 0, left: -20, bottom: 0 }}
+                    data={filteredTrend}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -600,26 +605,22 @@ export default function AdminDashboard() {
                       stroke="#f1f5f9"
                     />
                     <XAxis
-                      dataKey="shortDate"
+                      dataKey="date"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
-                      dy={10}
+                      tick={{ fontSize: 11, fill: "#94a3b8" }}
+                      dy={8}
+                      interval="preserveStartEnd"
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
-                      tickFormatter={(v) =>
-                        v === 0 ? "0" : (v / 1000).toLocaleString("vi-VN") + "k"
-                      }
+                      tick={{ fontSize: 11, fill: "#94a3b8" }}
+                      allowDecimals={false}
                     />
                     <Tooltip
-                      cursor={{ fill: "#f8fafc" }}
-                      formatter={(value) => [
-                        formatMoney(Number(value) || 0),
-                        "Doanh thu",
-                      ]}
+                      cursor={{ fill: "#eff6ff" }}
+                      formatter={(value) => [value, "Lịch hẹn"]}
                       labelStyle={{ color: "#0f172a", fontWeight: 600 }}
                       contentStyle={{
                         borderRadius: "8px",
@@ -628,8 +629,9 @@ export default function AdminDashboard() {
                       }}
                     />
                     <Bar
-                      dataKey="amount"
-                      fill="#10b981"
+                      dataKey="total"
+                      name="Lịch hẹn"
+                      fill="#3b82f6"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={40}
                     />
@@ -639,7 +641,7 @@ export default function AdminDashboard() {
             ) : (
               !isLoading && (
                 <div className="h-[160px] flex items-center justify-center text-slate-400 text-sm mt-auto border-t border-slate-100 pt-4">
-                  Chưa có dữ liệu doanh thu 7 ngày qua
+                  Chưa có dữ liệu lịch hẹn
                 </div>
               )
             )}
@@ -666,10 +668,10 @@ export default function AdminDashboard() {
                     paddingAngle={3}
                     dataKey="value"
                   >
-                    {chartData.map((_, index) => (
+                    {chartData.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={CHART_COLORS[index % CHART_COLORS.length]}
+                        fill={entry.color}
                       />
                     ))}
                   </Pie>
@@ -685,8 +687,7 @@ export default function AdminDashboard() {
                     <div
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{
-                        backgroundColor:
-                          CHART_COLORS[index % CHART_COLORS.length],
+                        backgroundColor: entry.color,
                       }}
                     />
                     <span className="text-[11px] text-slate-600">
@@ -722,40 +723,42 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Line Chart Lịch hẹn theo ngày ── */}
+      {/* Revenue Bar Chart (full-width) ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <Calendar className="w-5 h-5 text-blue-600" />
+            <div className="p-2 bg-emerald-50 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-emerald-600" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800">
-                Xu hướng lịch hẹn (30 ngày gần nhất)
-              </h3>
+              <h3 className="font-bold text-slate-800">Biều đồ doanh thu</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Số lượng lịch hẹn được tạo mỗi ngày
+                {formatMoney(filteredRevenueTotal)} —{" "}
+                {PERIOD_LABEL[revenuePeriod]}
               </p>
             </div>
           </div>
-          {appointmentTrend && appointmentTrend.length > 0 && (
-            <Link
-              href={ROUTES.ADMIN_BOOKING}
-              className="text-sm font-medium text-blue-600 hover:underline"
-            >
-              Xem tất cả
-            </Link>
-          )}
+          <div className="flex items-center gap-3">
+            <PeriodFilter value={revenuePeriod} onChange={setRevenuePeriod} />
+            {weeklyRevenue && weeklyRevenue.length > 0 && (
+              <Link
+                href={ROUTES.ADMIN_HISTORY}
+                className="text-sm font-medium text-emerald-600 hover:underline hidden sm:block"
+              >
+                Xem lịch sử
+              </Link>
+            )}
+          </div>
         </div>
 
-        {isLoading && !appointmentTrend ? (
+        {isLoading && !weeklyRevenue ? (
           <div className="h-48 flex items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
           </div>
-        ) : appointmentTrend && appointmentTrend.length > 0 ? (
+        ) : filteredRevenue.length > 0 ? (
           <ResponsiveContainer width="100%" height={200}>
             <LineChart
-              data={appointmentTrend}
+              data={filteredRevenue}
               margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
             >
               <CartesianGrid
@@ -764,34 +767,47 @@ export default function AdminDashboard() {
                 stroke="#f1f5f9"
               />
               <XAxis
-                dataKey="date"
+                dataKey="shortDate"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#64748b" }}
                 dy={8}
                 interval="preserveStartEnd"
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
-                allowDecimals={false}
+                tick={{ fontSize: 11, fill: "#64748b" }}
+                tickFormatter={(v) =>
+                  v === 0 ? "0" : (v / 1000).toLocaleString("vi-VN") + "k"
+                }
               />
-              <Tooltip content={<LineChartTooltip />} />
+              <Tooltip
+                formatter={(value) => [
+                  formatMoney(Number(value) || 0),
+                  "Doanh thu",
+                ]}
+                labelStyle={{ color: "#0f172a", fontWeight: 600 }}
+                contentStyle={{
+                  borderRadius: "8px",
+                  border: "1px solid #e2e8f0",
+                  boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                }}
+              />
               <Line
                 type="monotone"
-                dataKey="total"
-                name="Lịch hẹn"
-                stroke="#3b82f6"
+                dataKey="amount"
+                name="Doanh thu"
+                stroke="#10b981"
                 strokeWidth={2.5}
-                dot={false}
-                activeDot={{ r: 5, fill: "#3b82f6", strokeWidth: 0 }}
+                dot={{ r: 3, fill: "#10b981", strokeWidth: 0 }}
+                activeDot={{ r: 5, fill: "#10b981", strokeWidth: 0 }}
               />
             </LineChart>
           </ResponsiveContainer>
         ) : (
           <div className="h-48 flex items-center justify-center text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl">
-            Chưa có dữ liệu lịch hẹn 30 ngày qua
+            Chưa có dữ liệu doanh thu
           </div>
         )}
       </div>

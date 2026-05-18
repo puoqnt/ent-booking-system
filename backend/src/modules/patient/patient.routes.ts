@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { patientController } from "./patient.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard } from "../../common/guards/role.guard";
+import { AppointmentGuard } from "../../common/guards/role.guard";
 
 const router = Router();
 
@@ -20,7 +20,7 @@ const router = Router();
  *     responses:
  *       200: { description: Danh sách bệnh nhân khớp SĐT }
  */
-router.get("/search", authGuard, AdminGuard, patientController.searchByPhone);
+router.get("/search", authGuard, AppointmentGuard, patientController.searchByPhone);
 
 /**
  * @swagger
@@ -48,8 +48,8 @@ router.get("/search", authGuard, AdminGuard, patientController.searchByPhone);
  *     responses:
  *       200: { description: Danh sách bệnh nhân }
  */
-router.post("/", authGuard, AdminGuard, patientController.create);
-router.get("/", authGuard, AdminGuard, patientController.getAll);
+router.post("/", authGuard, AppointmentGuard, patientController.create);
+router.get("/", authGuard, AppointmentGuard, patientController.getAll);
 
 /**
  * @swagger
@@ -91,8 +91,8 @@ router.get("/", authGuard, AdminGuard, patientController.getAll);
  *     responses:
  *       200: { description: Đã xóa }
  */
-router.get("/:id", authGuard, AdminGuard, patientController.getById);
-router.patch("/:id", authGuard, AdminGuard, patientController.update);
-router.delete("/:id", authGuard, AdminGuard, patientController.softDelete);
+router.get("/:id", authGuard, AppointmentGuard, patientController.getById);
+router.patch("/:id", authGuard, AppointmentGuard, patientController.update);
+router.delete("/:id", authGuard, AppointmentGuard, patientController.softDelete);
 
 export default router;

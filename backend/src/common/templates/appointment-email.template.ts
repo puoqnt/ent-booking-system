@@ -50,7 +50,7 @@ export const buildConfirmTemplate = (data: AppointmentEmailData): string => `
     <div style="padding:28px 24px;">
       <p style="color:#374151;font-size:15px;">Xin chào <strong>${data.patientName}</strong>,</p>
       <p style="color:#6b7280;font-size:14px;line-height:1.6;">
-        Cảm ơn bạn đã sử dụng dịch vụ đặt lịch khám của ENTKham. Dưới đây là thông tin chi tiết:
+        Cảm ơn bạn đã sử dụng dịch vụ đặt lịch khám của ENTClinic. Dưới đây là thông tin chi tiết:
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:20px;margin:20px 0;">
         <table style="width:100%;border-collapse:collapse;">

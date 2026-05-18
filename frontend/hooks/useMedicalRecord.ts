@@ -1,15 +1,16 @@
 import { useState, useEffect, useCallback } from "react";
-import { appointmentApi } from "../services/appointment.service";
-import { medicineService } from "../services/medicine.service";
-import { medicalRecordApi } from "../services/medical-record.service";
-import { AppointmentResponse } from "../types/appointment";
+import { appointmentApi } from "@/services/appointment.service";
+import { medicineService } from "@/services/medicine.service";
+import { medicalRecordApi } from "@/services/medical-record.service";
+import { AppointmentResponse } from "@/types/appointment";
 import {
   MedicineResponse,
   PrescriptionItem,
   VitalSigns,
-} from "../types/medical-record";
+} from "@/types/medical-record";
 import { message } from "antd";
 import dayjs from "dayjs";
+
 
 export function useMedicalRecord() {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
@@ -36,11 +37,6 @@ export function useMedicalRecord() {
   const [diagnosis, setDiagnosis] = useState("");
   const [differentialDiagnosis, setDifferentialDiagnosis] = useState("");
   const [icd10Code, setIcd10Code] = useState("");
-
-  // Chỉ số chuyên khoa
-  const [hearingLevel, setHearingLevel] = useState("");
-  const [tympanometry, setTympanometry] = useState("");
-  const [vaGrade, setVaGrade] = useState("");
 
   // Cận lâm sàng & kết quả
   const [endoscopyResult, setEndoscopyResult] = useState("");
@@ -82,9 +78,7 @@ export function useMedicalRecord() {
       setNotes("");
       setVitalSigns({});
       setVitalOther("");
-      setHearingLevel("");
-      setTympanometry("");
-      setVaGrade("");
+
       setPrescription([
         { medicineId: "", quantity: 1, usageRoute: "", instruction: "" },
       ]);
@@ -103,9 +97,6 @@ export function useMedicalRecord() {
     treatmentPlan.trim() !== "" ||
     notes.trim() !== "" ||
     vitalOther.trim() !== "" ||
-    hearingLevel.trim() !== "" ||
-    tympanometry.trim() !== "" ||
-    vaGrade.trim() !== "" ||
     Object.values(vitalSigns).some((v) => v !== undefined && v !== "") ||
     prescription.some(
       (item) => item.medicineId || item.instruction || item.quantity > 1,
@@ -232,9 +223,6 @@ export function useMedicalRecord() {
         diagnosis,
         differentialDiagnosis: differentialDiagnosis || undefined,
         icd10Code: icd10Code || undefined,
-        hearingLevel: hearingLevel || undefined,
-        tympanometry: tympanometry || undefined,
-        vaGrade: vaGrade || undefined,
         endoscopyResult: endoscopyResult || undefined,
         labResults: labResults || undefined,
         treatmentPlan: treatmentPlan || undefined,
@@ -302,12 +290,6 @@ export function useMedicalRecord() {
     setVitalSigns,
     vitalOther,
     setVitalOther,
-    hearingLevel,
-    setHearingLevel,
-    tympanometry,
-    setTympanometry,
-    vaGrade,
-    setVaGrade,
     // Prescription
     prescription,
     addMedication,

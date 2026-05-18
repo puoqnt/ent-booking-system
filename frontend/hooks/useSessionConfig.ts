@@ -2,15 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import { sessionConfigApi } from "@/services/session-config.service";
 import { SessionConfig, UpsertSessionConfigPayload } from "@/types/schedule";
 import { SessionType } from "@/types/enum";
+import type { ToastState } from "@/types/ui";
 
 export function useSessionConfig() {
   const [configs, setConfigs] = useState<SessionConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<SessionType | null>(null);
-  const [toast, setToast] = useState<{
-    type: "success" | "error";
-    msg: string;
-  } | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   const loadConfigs = useCallback(async () => {
     try {

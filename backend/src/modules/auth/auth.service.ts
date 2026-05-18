@@ -40,8 +40,14 @@ export const authService = {
     dateOfBirth,
   }: RegisterDto) {
     try {
-      const existing = await prisma.user.findUnique({ where: { email } });
-      if (existing) return { data: null, error: "Email đã được đăng ký" };
+      // 1. Kiểm tra Email tuyệt đối (Vì DB có constraint UNIQUE trên cột email)
+      const existingAny = await prisma.user.findFirst({ where: { email } });
+      if (existingAny) {
+        if (existingAny.deletedAt) {
+          return { data: null, error: "Email này đã từng được sử dụng và đang bị kẹt trong hệ thống (đã bị xóa mềm). Vui lòng dùng email khác hoặc liên hệ Admin." };
+        }
+        return { data: null, error: "Email đã được đăng ký" };
+      }
 
       const patientRole = await prisma.role.findFirst({
         where: { name: "patient" },
@@ -57,19 +63,56 @@ export const authService = {
           data: { email, password, roleId: patientRole.id },
         });
 
-        const patientCode = await generatePatientCode();
+        // Xử lý parse ngày sinh từ định dạng dd/MM/yyyy nếu cần
+        let finalDob = dateOfBirth;
+        if (typeof dateOfBirth === "string" && dateOfBirth.includes("/")) {
+          const [day, month, year] = dateOfBirth.split("/").map(Number);
+          finalDob = new Date(year, month - 1, day);
+        } else {
+          finalDob = new Date(dateOfBirth);
+        }
 
-        const patient = await tx.patient.create({
-          data: {
-            userId: user.id,
-            fullName,
-            phone,
-            gender,
-            dateOfBirth,
-            email,
-            patientCode,
-          },
+        // Tìm hồ sơ Guest (userId == null) có cùng SĐT
+        const candidatesByPhone = await tx.patient.findMany({
+          where: { phone, userId: null },
         });
+
+        const normalizeFullName = (name: string) =>
+          name.trim().toLowerCase().replace(/\s+/g, " ");
+
+        const normalizedInput = normalizeFullName(fullName);
+        const incomingDOB = new Date(finalDob).toDateString();
+
+        const existingGuest = candidatesByPhone.find(
+          (p) =>
+            normalizeFullName(p.fullName) === normalizedInput &&
+            new Date(p.dateOfBirth).toDateString() === incomingDOB,
+        );
+
+        let patient;
+        if (existingGuest) {
+          patient = await tx.patient.update({
+            where: { id: existingGuest.id },
+            data: {
+              userId: user.id,
+              gender: gender ?? existingGuest.gender,
+              email: email || existingGuest.email,
+            },
+          });
+        } else {
+          const patientCode = await generatePatientCode();
+          patient = await tx.patient.create({
+            data: {
+              userId: user.id,
+              fullName,
+              phone,
+              gender,
+              dateOfBirth: finalDob,
+              email,
+              patientCode,
+            },
+          });
+        }
 
         return { user, patient };
       });
@@ -82,9 +125,9 @@ export const authService = {
         },
         error: null,
       };
-    } catch (error) {
-      console.error("Lỗi đăng ký:", error);
-      return { data: null, error: "Lỗi hệ thống" };
+    } catch (error: any) {
+      console.error("❌ LỖI ĐĂNG KÝ CHI TIẾT:", error);
+      return { data: null, error: error.message || "Lỗi hệ thống" };
     }
   },
 

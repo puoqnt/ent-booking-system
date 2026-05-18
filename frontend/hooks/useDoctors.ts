@@ -30,6 +30,16 @@ export function useDoctors(initialFilters?: FilterDoctorParams) {
     fetchDoctors(initialFilters || { isActive: true });
   }, [fetchDoctors, initialFilters]);
 
+  const addDoctor = async (data: Partial<Doctor>) => {
+    try {
+      const created = await doctorApi.createDoctor(data);
+      setDoctors([...doctors, created]);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  };
+
   const updateDoctor = async (id: string, data: Partial<Doctor>) => {
     try {
       const updated = await doctorApi.updateDoctor(id, data);
@@ -50,7 +60,15 @@ export function useDoctors(initialFilters?: FilterDoctorParams) {
     }
   };
 
-  return { doctors, loading, error, fetchDoctors, updateDoctor, deleteDoctor };
+  return {
+    doctors,
+    loading,
+    error,
+    fetchDoctors,
+    addDoctor,
+    updateDoctor,
+    deleteDoctor,
+  };
 }
 
 /**

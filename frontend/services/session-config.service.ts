@@ -5,8 +5,13 @@ import { SessionType } from "@/types/enum";
 export const sessionConfigApi = {
   // Public: tất cả config (kể cả inactive) — Admin
   getAll: async (): Promise<SessionConfig[]> => {
-    const res = await instance.get<SessionConfig[]>("/session-configs");
-    return res.data;
+    try {
+      const res = await instance.get<SessionConfig[]>("/session-configs");
+      return res.data;
+    } catch (error) {
+      console.error("Get all session configs failed:", error);
+      throw error;
+    }
   },
 
   // Admin: cập nhật cấu hình 1 buổi
@@ -14,10 +19,15 @@ export const sessionConfigApi = {
     session: SessionType,
     data: UpsertSessionConfigPayload,
   ): Promise<SessionConfig> => {
-    const res = await instance.put<SessionConfig>(
-      `/session-configs/${session}`,
-      data,
-    );
-    return res.data;
+    try {
+      const res = await instance.put<SessionConfig>(
+        `/session-configs/${session}`,
+        data,
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Update session config failed:", error);
+      throw error;
+    }
   },
 };

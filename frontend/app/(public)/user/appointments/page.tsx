@@ -16,54 +16,9 @@ import { useBookingHistory } from "@/hooks/useBookingHistory";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatTimeSlot, formatDisplayDate } from "@/lib/datetime";
 import dayjs from "dayjs";
+import { StatusBadge } from "@/components/shared/status-badge";
 
-const getStatusBadge = (status: string) => {
-  switch (status) {
-    case "pending":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-700">
-          Chờ xác nhận
-        </span>
-      );
-    case "confirmed":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700">
-          Đã xác nhận
-        </span>
-      );
-    case "waiting":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-700">
-          Chờ khám
-        </span>
-      );
-
-    case "examined":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-violet-100 text-violet-700">
-          Chờ phát thuốc
-        </span>
-      );
-    case "completed":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">
-          Hoàn thành
-        </span>
-      );
-    case "cancelled":
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700">
-          Đã hủy
-        </span>
-      );
-    default:
-      return (
-        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
-          {status}
-        </span>
-      );
-  }
-};
+// Replaced with shared StatusBadge component
 
 export default function UserAppointmentsPage() {
   const { appointments, loading, error, handleCancelAppointment } =
@@ -149,7 +104,7 @@ export default function UserAppointmentsPage() {
                         <span className="text-[14px] font-bold text-slate-800">
                           {appt.appointmentCode}
                         </span>
-                        {getStatusBadge(appt.status)}
+                        <StatusBadge status={appt.status} />
                       </div>
                       <p className="text-[13px] text-slate-500 flex items-center gap-1.5">
                         <Clock size={14} className="text-slate-400" />

@@ -123,7 +123,10 @@
 
 @media print {
   /* Ẩn sidebar, header, nút bấm */
-  .sidebar, .navbar, .export-buttons, .no-print {
+  .sidebar,
+  .navbar,
+  .export-buttons,
+  .no-print {
     display: none !important;
   }
 

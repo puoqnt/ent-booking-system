@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { scheduleController } from "./schedule.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard } from "../../common/guards/role.guard";
+import { AdminGuard, AppointmentGuard } from "../../common/guards/role.guard";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import {
   createRecurringScheduleDto,
@@ -44,9 +44,9 @@ const router = Router();
  *       201: { description: Tạo thành công }
  */
 router.get("/recurring-public", scheduleController.getRecurring);
-router.get("/recurring", authGuard, AdminGuard, scheduleController.getRecurring);
-router.post("/recurring", authGuard, AdminGuard, validateData(createRecurringScheduleDto), scheduleController.createRecurring);
-router.post("/recurring/sync", authGuard, AdminGuard, validateData(syncRecurringScheduleDto), scheduleController.syncRecurring);
+router.get("/recurring", authGuard, AppointmentGuard, scheduleController.getRecurring);
+router.post("/recurring", authGuard, AppointmentGuard, validateData(createRecurringScheduleDto), scheduleController.createRecurring);
+router.post("/recurring/sync", authGuard, AppointmentGuard, validateData(syncRecurringScheduleDto), scheduleController.syncRecurring);
 
 /**
  * @swagger
@@ -72,8 +72,8 @@ router.post("/recurring/sync", authGuard, AdminGuard, validateData(syncRecurring
  *     responses:
  *       200: { description: Đã xóa }
  */
-router.patch("/recurring/:id", authGuard, AdminGuard, validateData(updateRecurringScheduleDto), scheduleController.updateRecurring);
-router.delete("/recurring/:id", authGuard, AdminGuard, scheduleController.deleteRecurring);
+router.patch("/recurring/:id", authGuard, AppointmentGuard, validateData(updateRecurringScheduleDto), scheduleController.updateRecurring);
+router.delete("/recurring/:id", authGuard, AppointmentGuard, scheduleController.deleteRecurring);
 
 /**
  * @swagger
@@ -108,8 +108,8 @@ router.delete("/recurring/:id", authGuard, AdminGuard, scheduleController.delete
  *     responses:
  *       201: { description: Tạo thành công }
  */
-router.get("/exceptions", authGuard, AdminGuard, scheduleController.getExceptions);
-router.post("/exceptions", authGuard, AdminGuard, validateData(createExceptionDto), scheduleController.createException);
+router.get("/exceptions", authGuard, AppointmentGuard, scheduleController.getExceptions);
+router.post("/exceptions", authGuard, AppointmentGuard, validateData(createExceptionDto), scheduleController.createException);
 
 /**
  * @swagger
@@ -125,6 +125,6 @@ router.post("/exceptions", authGuard, AdminGuard, validateData(createExceptionDt
  *     responses:
  *       200: { description: Đã xóa }
  */
-router.delete("/exceptions/:id", authGuard, AdminGuard, scheduleController.deleteException);
+router.delete("/exceptions/:id", authGuard, AppointmentGuard, scheduleController.deleteException);
 
 export default router;

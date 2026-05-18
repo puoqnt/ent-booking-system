@@ -36,10 +36,6 @@ export type CreateAppointmentPayload = {
   timeSlotId: string;
   patientId?: string;
   symptoms?: string;
-  /**
-   * true  → User đặt cho bản thân
-   * false → User đặt hộ người khác
-   */
   bookForSelf?: boolean;
   patientInfo?: PatientInfoPayload;
 };

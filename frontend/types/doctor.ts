@@ -24,3 +24,19 @@ export interface FilterDoctorParams {
   isAcceptingPatients?: boolean;
   search?: string;
 }
+
+/**
+ * Form edit state cho hồ sơ bác sĩ.
+ * Mở rộng Doctor với các UI-only fields không thuộc API response.
+ */
+export type DoctorEditData = Partial<
+  Doctor & {
+    /** Mật khẩu mới (khi bác sĩ muốn đổi password trong cùng form) */
+    newPassword?: string;
+    /** Mật khẩu hiện tại để xác thực đổi password */
+    currentPassword?: string;
+    /** Chuỗi qualification phân cách bằng dấu phẩy, dùng cho textarea UI */
+    qualificationString?: string;
+  }
+>;
+

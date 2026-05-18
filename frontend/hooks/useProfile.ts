@@ -1,16 +1,8 @@
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { userApi } from "@/services/user.service";
-import { GenderType } from "@/types/enum";
+import type { UserProfileFormState } from "@/types/user";
 
-export type UserProfileFormState = {
-  fullName: string;
-  phone: string;
-  email: string;
-  dateOfBirth: string;
-  gender: GenderType;
-  address: string;
-};
 
 export function useProfile() {
   const { user } = useAuthStore();

@@ -29,10 +29,14 @@ export default function HistoryPage() {
     loading,
     error,
     refresh,
-    search, setSearch,
-    dateFilter, setDateFilter,
-    page, setPage,
-    pageSize, setPageSize,
+    search,
+    setSearch,
+    dateFilter,
+    setDateFilter,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
     totalPages,
     totalRecords,
   } = useAdminHistory();
@@ -47,7 +51,7 @@ export default function HistoryPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-violet-500" />
+              {/* <CreditCard className="w-5 h-5 text-violet-500" /> */}
               Lịch sử thanh toán
             </h1>
             <p className="text-sm text-gray-500">
@@ -72,6 +76,24 @@ export default function HistoryPage() {
 
       {/* Filter Bar */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-5 flex items-end gap-4 flex-wrap">
+        {/* Date filter */}
+        <div className="min-w-[240px]">
+          <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            Thời gian
+          </label>
+          <select
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none bg-white"
+          >
+            <option value="all">Tất cả</option>
+            <option value="today">Hôm nay</option>
+            <option value="week">Tuần này</option>
+            <option value="month">Tháng này</option>
+            <option value="year">Năm này</option>
+          </select>
+        </div>
+
         {/* Search */}
         <div className="flex-1 min-w-[220px]">
           <label className="block text-xs font-semibold text-gray-500 mb-1.5">
@@ -88,31 +110,16 @@ export default function HistoryPage() {
             />
           </div>
         </div>
-
-        {/* Date filter */}
-        <div className="min-w-[160px]">
-          <label className="block text-xs font-semibold text-gray-500 mb-1.5">
-            Thời gian
-          </label>
-          <select
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none bg-white"
-          >
-            <option value="all">Tất cả</option>
-            <option value="today">Hôm nay</option>
-            <option value="week">Tuần này</option>
-            <option value="month">Tháng này</option>
-            <option value="year">Năm này</option>
-          </select>
-        </div>
       </div>
 
       {/* Revenue summary */}
       <div className="mb-5">
         <div className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm inline-flex items-center gap-4">
           <p className="text-sm text-gray-500 font-medium">
-            Tổng doanh thu {dateFilter !== "all" ? `(${dateFilter === "today" ? "hôm nay" : dateFilter === "week" ? "tuần này" : dateFilter === "month" ? "tháng này" : "năm này"})` : ""}
+            Tổng tiền phí khám{" "}
+            {dateFilter !== "all"
+              ? `(${dateFilter === "today" ? "hôm nay" : dateFilter === "week" ? "tuần này" : dateFilter === "month" ? "tháng này" : "năm này"})`
+              : ""}
           </p>
           <p className="text-xl font-bold text-emerald-600">
             {new Intl.NumberFormat("vi-VN", {
@@ -139,7 +146,15 @@ export default function HistoryPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/50">
-                  {["#", "Bệnh nhân", "Số tiền", "Mã giao dịch", "Ngân hàng", "Trạng thái", "Ngày"].map((h) => (
+                  {[
+                    "#",
+                    "Bệnh nhân",
+                    "Số tiền",
+                    "Mã giao dịch",
+                    "Ngân hàng",
+                    "Trạng thái",
+                    "Ngày",
+                  ].map((h) => (
                     <th
                       key={h}
                       className="text-left px-5 py-3.5 text-[12px] font-bold text-gray-500 uppercase tracking-wider"
@@ -152,13 +167,19 @@ export default function HistoryPage() {
               <tbody className="divide-y divide-gray-50">
                 {payments.length === 0 && !loading ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-20 text-gray-400 text-sm">
+                    <td
+                      colSpan={7}
+                      className="text-center py-20 text-gray-400 text-sm"
+                    >
                       Không có dữ liệu thanh toán phù hợp
                     </td>
                   </tr>
                 ) : (
                   payments.map((p, idx) => (
-                    <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr
+                      key={p.id}
+                      className="hover:bg-slate-50/70 transition-colors"
+                    >
                       <td className="px-5 py-4 text-xs text-gray-400 font-mono">
                         {(page - 1) * pageSize + idx + 1}
                       </td>
@@ -180,7 +201,8 @@ export default function HistoryPage() {
                       <td className="px-5 py-4">
                         <span
                           className={`text-[11px] font-bold px-2.5 py-1 rounded-lg ${
-                            statusStyle[p.status.toLowerCase()] ?? "bg-gray-100 text-gray-600"
+                            statusStyle[p.status.toLowerCase()] ??
+                            "bg-gray-100 text-gray-600"
                           }`}
                         >
                           {statusLabel[p.status.toLowerCase()] ?? p.status}
@@ -201,9 +223,13 @@ export default function HistoryPage() {
         <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100 bg-gray-50/30">
           <div className="flex items-center gap-3">
             <p className="text-xs text-gray-500">
-              Trang <span className="font-bold text-gray-700">{page}</span> / {totalPages}
+              Trang <span className="font-bold text-gray-700">{page}</span> /{" "}
+              {totalPages}
               {" · "}
-              <span className="font-semibold text-gray-700">{totalRecords}</span> bản ghi
+              <span className="font-semibold text-gray-700">
+                {totalRecords}
+              </span>{" "}
+              bản ghi
             </p>
             <select
               value={pageSize}
@@ -211,7 +237,9 @@ export default function HistoryPage() {
               className="px-2 py-1 text-xs border border-gray-200 rounded-lg focus:outline-none bg-white"
             >
               {PAGE_SIZES.map((s) => (
-                <option key={s} value={s}>{s} / trang</option>
+                <option key={s} value={s}>
+                  {s} / trang
+                </option>
               ))}
             </select>
           </div>

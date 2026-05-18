@@ -1,22 +1,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { appointmentApi } from "@/services/appointment.service";
 import { todayVN } from "@/lib/datetime";
-
-interface Appointment {
-  id: string;
-  appointmentCode: string;
-  status: string;
-  source: string;
-  patient: { fullName: string; phone: string; patientCode: string };
-  timeSlot: {
-    slotDate: string;
-    startTime: string;
-    endTime: string;
-    doctor: { fullName: string; title: string };
-  };
-  symptoms?: string;
-  cancellationReason?: string;
-}
+import type { Appointment } from "@/types/appointment";
+import type { ToastState } from "@/types/ui";
 
 export function useDoctorBookingDashboard() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -24,10 +10,12 @@ export function useDoctorBookingDashboard() {
   const [dateMode, setDateMode] = useState<"all" | "date">("date");
   const [selectedDate, setSelectedDate] = useState(todayVN());
   const [listPhone, setListPhone] = useState("");
-  const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">("createdAt_desc");
+  const [sortMode, setSortMode] = useState<"createdAt_desc" | "slotDate_desc">(
+    "createdAt_desc",
+  );
   const [statusFilter, setStatusFilter] = useState("");
 
-  const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   // Clear toast automatically
   useEffect(() => {
@@ -87,14 +75,20 @@ export function useDoctorBookingDashboard() {
   return {
     appointments,
     loadingList,
-    dateMode, setDateMode,
-    selectedDate, setSelectedDate,
-    listPhone, setListPhone,
-    sortMode, setSortMode,
-    statusFilter, setStatusFilter,
-    toast, setToast,
+    dateMode,
+    setDateMode,
+    selectedDate,
+    setSelectedDate,
+    listPhone,
+    setListPhone,
+    sortMode,
+    setSortMode,
+    statusFilter,
+    setStatusFilter,
+    toast,
+    setToast,
     loadAppointments,
     startExamAppointment,
-    cancelAppointment
+    cancelAppointment,
   };
 }

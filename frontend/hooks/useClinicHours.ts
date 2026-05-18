@@ -2,14 +2,10 @@ import { useState, useEffect } from "react";
 import { doctorApi } from "@/services/doctor.service";
 import { scheduleApi } from "@/services/schedule.service";
 import { sessionConfigApi } from "@/services/session-config.service";
-import { SessionConfig } from "@/types/schedule";
+import { SessionConfig, ScheduleGroup } from "@/types/schedule";
 import { useClinicStore } from "@/store/useClinicStore";
 import { SessionType } from "@/types/enum";
 
-interface ScheduleGroup {
-  days: string;
-  time: string;
-}
 
 const DAY_LABELS = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 

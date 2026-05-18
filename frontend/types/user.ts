@@ -63,9 +63,10 @@ export interface UpdateMyProfileDto {
   gender?: GenderType;
   email?: string;
   address?: string;
-  healthNotes?: string;
   insuranceNumber?: string;
   insuranceProvider?: string;
+  insuranceExpiry?: string;
+  idCardNumber?: string;
 }
 
 export interface UserListResponse {
@@ -76,3 +77,13 @@ export interface UserListResponse {
     limit: number;
   };
 }
+
+/** Form state cho trang chỉnh sửa hồ sơ cá nhân (Patient) */
+export type UserProfileFormState = {
+  fullName: string;
+  phone: string;
+  email: string;
+  dateOfBirth: string;
+  gender: GenderType;
+  address: string;
+};

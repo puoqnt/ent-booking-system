@@ -29,10 +29,6 @@ export const createMedicalRecordDto = z.object({
   differentialDiagnosis: z.string().optional(),
   icd10Code: z.string().optional(),
 
-  hearingLevel: z.string().optional(),
-  tympanometry: z.string().optional(),
-  vaGrade: z.string().optional(),
-
   endoscopyResult: z.string().optional(),
   labResults: z.string().optional(),
 

@@ -15,7 +15,6 @@ export type PatientInfoPayload = {
 export type BookingState = {
   step: number;
 
-  // Patient Info (dùng khi guest hoặc user đặt hộ)
   fullName: string;
   phone: string;
   dateOfBirth: string;
@@ -25,11 +24,6 @@ export type BookingState = {
   symptoms: string;
   profileLoaded: boolean;
 
-  /**
-   * Chỉ có tác dụng khi user đã đăng nhập.
-   * true  → đặt cho bản thân (dùng hồ sơ bệnh nhân gắn với tài khoản)
-   * false → đặt hộ người khác (cần điền patientInfo)
-   */
   bookForSelf: boolean;
 
   // Schedule
@@ -50,7 +44,6 @@ export type BookingState = {
   paymentSubmitting: boolean;
   paymentError: string;
 
-  // Cải tiến UX: theo dõi các trường đã có dữ liệu từ profile để khóa
   initialDisabledFields: string[];
   errors: Record<string, string>;
 };

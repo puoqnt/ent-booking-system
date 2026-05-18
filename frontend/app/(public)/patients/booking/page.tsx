@@ -17,7 +17,7 @@ import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useBooking } from "@/hooks/useBooking";
-import { formatTimeSlot, formatDisplayDate, todayVN } from "@/lib/datetime";
+import { formatTimeSlot, formatDisplayDate } from "@/lib/datetime";
 import { DatePicker, Tooltip } from "antd";
 import locale from "antd/es/date-picker/locale/vi_VN";
 import dayjs from "dayjs";
@@ -81,7 +81,9 @@ export default function BookingPage() {
   } = useBooking();
 
   const [showPhoneTooltip, setShowPhoneTooltip] = React.useState(false);
-  const [sessionConfigs, setSessionConfigs] = React.useState<SessionConfig[]>([]);
+  const [sessionConfigs, setSessionConfigs] = React.useState<SessionConfig[]>(
+    [],
+  );
 
   React.useEffect(() => {
     sessionConfigApi.getAll().then(setSessionConfigs).catch(console.error);

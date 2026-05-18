@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { medicalRecordController } from "./medical-record.controller";
 import { authGuard } from "../../common/guards/auth.guard";
-import { AdminGuard, ClinicalGuard } from "../../common/guards/role.guard";
+import {
+  AdminGuard,
+  ClinicalGuard,
+  PharmacyGuard,
+} from "../../common/guards/role.guard";
 import { validateData } from "../../common/middlewares/validate.middleware";
 import { createMedicalRecordDto } from "./medical-record.dto";
 
@@ -51,13 +55,9 @@ router.post(
 );
 
 // Route cho bác sĩ lấy bệnh án của mình
-router.get(
-  "/doctor",
-  authGuard,
-  medicalRecordController.getForDoctor,
-);
+router.get("/doctor", authGuard, medicalRecordController.getForDoctor);
 
-router.get("/", authGuard, AdminGuard, medicalRecordController.getAll);
+router.get("/", authGuard, PharmacyGuard, medicalRecordController.getAll);
 
 /**
  * @swagger
@@ -99,7 +99,6 @@ router.get(
 router.get(
   "/patient/:patientId",
   authGuard,
-  ClinicalGuard,
   medicalRecordController.getByPatientId,
 );
 
@@ -120,7 +119,7 @@ router.get(
 router.patch(
   "/:id/dispense",
   authGuard,
-  AdminGuard,
+  PharmacyGuard,
   medicalRecordController.dispense,
 );
 

@@ -1,5 +1,12 @@
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc.js";
+import timezone from "dayjs/plugin/timezone.js";
 import { prisma } from "../../config/config.database";
 import { SessionType } from "@prisma/client";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+const TZ = "Asia/Ho_Chi_Minh";
 import { AppError } from "../../common/middlewares/error.middleware";
 import {
   FilterTimeSlotDto,
@@ -16,10 +23,10 @@ import { sessionConfigService } from "../session-config/session-config.service";
 
 export const VIRTUAL_PREFIX = "virtual";
 
-// Helper: Sinh ID ảo cho slot
+// Helper: Sinh ID ảo cho slot — dùng giờ VN để Frontend/Backend nhất quán
 const generateVirtualId = (doctorId: string, date: Date, startTime: Date) => {
-  const dateStr = date.toISOString().split("T")[0];
-  const timeStr = startTime.toISOString().split("T")[1].substring(0, 5); // HH:mm
+  const dateStr = dayjs(date).tz(TZ).format("YYYY-MM-DD");
+  const timeStr = dayjs(startTime).tz(TZ).format("HH:mm");
   return `${VIRTUAL_PREFIX}:${doctorId}:${dateStr}:${timeStr}`;
 };
 
@@ -85,11 +92,12 @@ export const timeslotService = {
       endDate &&
       (!status || status === "available")
     ) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
+      const startDay = dayjs.tz(startDate, TZ).startOf("day");
+      const endDay = dayjs.tz(endDate, TZ).endOf("day");
       const daysToProcess: Date[] = [];
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        daysToProcess.push(new Date(d));
+      
+      for (let m = startDay; m.isBefore(endDay); m = m.add(1, "day")) {
+        daysToProcess.push(m.toDate());
       }
 
       if (daysToProcess.length > 0) {
@@ -98,7 +106,13 @@ export const timeslotService = {
             where: { doctorId, isActive: true },
           }),
           prisma.doctorWorkDayException.findMany({
-            where: { doctorId, exceptionDate: { gte: start, lte: end } },
+            where: {
+              doctorId,
+              exceptionDate: {
+                gte: startDay.toDate(),
+                lte: endDay.toDate(),
+              },
+            },
           }),
           prisma.doctor.findUnique({
             where: { id: doctorId },
@@ -106,14 +120,14 @@ export const timeslotService = {
           }),
         ]);
 
-        const today = new Date();
-        today.setUTCHours(0, 0, 0, 0);
+        const today = dayjs().tz(TZ).startOf("day");
 
         for (const currentDate of daysToProcess) {
-          if (currentDate < today) continue;
+          const mCurrent = dayjs(currentDate).tz(TZ);
+          if (mCurrent.isBefore(today)) continue;
 
           const sessionsToWork = new Set<string>();
-          const dayOfWeek = currentDate.getDay();
+          const dayOfWeek = mCurrent.day();
           const exceptionForDay = exceptions.filter((ex) =>
             isSameDateVN(ex.exceptionDate, currentDate),
           );
@@ -147,45 +161,31 @@ export const timeslotService = {
             const month = currentDate.getMonth();
             const date = currentDate.getDate();
 
-            let currentSlotStart = new Date(
-              Date.UTC(
-                year,
-                month,
-                date,
-                sessionCfg.startHour,
-                sessionCfg.startMinute,
-                0,
-                0,
-              ),
-            );
-            const sessionEndTime = new Date(
-              Date.UTC(
-                year,
-                month,
-                date,
-                sessionCfg.endHour,
-                sessionCfg.endMinute,
-                0,
-                0,
-              ),
-            );
+            let currentSlotStart = dayjs
+              .tz(
+                `1970-01-01 ${String(sessionCfg.startHour).padStart(2, "0")}:${String(sessionCfg.startMinute).padStart(2, "0")}`,
+                TZ,
+              )
+              .toDate();
+            const sessionEndTime = dayjs
+              .tz(
+                `1970-01-01 ${String(sessionCfg.endHour).padStart(2, "0")}:${String(sessionCfg.endMinute).padStart(2, "0")}`,
+                TZ,
+              )
+              .toDate();
 
             while (currentSlotStart < sessionEndTime) {
-              const slotEnd = new Date(currentSlotStart);
-              slotEnd.setUTCMinutes(
-                currentSlotStart.getUTCMinutes() + slotDuration,
-              );
+              const slotEnd = dayjs(currentSlotStart)
+                .add(slotDuration, "minute")
+                .toDate();
 
               if (slotEnd <= sessionEndTime) {
                 // Kiểm tra xem slot vật lý đã tồn tại chưa (chỉ so sánh giờ:phút)
-                const timeToMatch = currentSlotStart
-                  .toISOString()
-                  .split("T")[1]
-                  .substring(0, 5);
+                const timeToMatch = dayjs(currentSlotStart).tz(TZ).format("HH:mm");
                 const exists = physicalSlots.find(
                   (ps) =>
-                    ps.startTime.toISOString().split("T")[1].substring(0, 5) ===
-                      timeToMatch && isSameDateVN(ps.slotDate, currentDate),
+                    dayjs(ps.startTime).tz(TZ).format("HH:mm") === timeToMatch &&
+                    isSameDateVN(ps.slotDate, currentDate),
                 );
 
                 if (!exists) {

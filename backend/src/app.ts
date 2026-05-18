@@ -23,6 +23,7 @@ import categoryRoutes from "./modules/category/category.routes";
 import medicineRoutes from "./modules/medicine/medicine.routes";
 import sessionConfigRoutes from "./modules/session-config/session-config.routes";
 import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
+import reportsRoutes from "./modules/reports/reports.routes";
 import "./common/workers/email.worker"; // Khởi động BullMQ email worker
 
 
@@ -87,6 +88,7 @@ app.use("/api/appointments", appointmentRoutes);
 app.use("/api/medical-records", medicalRecordRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/session-configs", sessionConfigRoutes);
+app.use("/api/reports", reportsRoutes);
 
 // Global error handler — must be last
 app.use(errorHandler);

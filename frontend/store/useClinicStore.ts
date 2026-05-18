@@ -1,9 +1,5 @@
 import { create } from "zustand";
-
-interface ScheduleGroup {
-  days: string;
-  time: string;
-}
+import type { ScheduleGroup } from "@/types/schedule";
 
 interface ClinicStore {
   schedules: ScheduleGroup[];

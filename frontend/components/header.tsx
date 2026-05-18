@@ -12,7 +12,6 @@ import {
   FileText,
   CreditCard,
   LogOut,
-  Mail,
   MapPin,
 } from "lucide-react";
 import Link from "next/link";
@@ -135,7 +134,7 @@ const Headers = () => {
             </div>
             <div className="flex flex-col leading-tight whitespace-nowrap">
               <span className="text-white font-extrabold tracking-tight text-xl md:text-2xl">
-                ENT<span className="text-blue-500">Kham</span>
+                ENT<span className="text-blue-500">Clinic</span>
               </span>
               <span className="text-blue-400 text-[10px] md:text-xs uppercase tracking-widest font-semibold mt-0.5">
                 Chuyên Khoa Tai Mũi Họng
@@ -215,12 +214,16 @@ const Headers = () => {
                   </span>
                   <span className="text-white text-[14px] font-bold truncate max-w-[200px] leading-tight">
                     {user.role?.toLowerCase() === "admin"
-                      ? "Admin"
+                      ? "Quản trị viên"
                       : user.role?.toLowerCase() === "doctor"
                         ? "Bác sĩ"
-                        : user.role?.toLowerCase() === "patient"
-                          ? user.fullName
-                          : ""}
+                        : user.role?.toLowerCase() === "receptionist"
+                          ? "Lễ tân"
+                          : user.role?.toLowerCase() === "pharmacist"
+                            ? "Dược sĩ"
+                            : user.role?.toLowerCase() === "patient"
+                              ? user.fullName
+                              : ""}
                   </span>
                 </div>
 
@@ -286,6 +289,28 @@ const Headers = () => {
                         >
                           <UserIcon size={16} className="text-gray-400" />
                           <span className="font-medium">Trang bác sĩ</span>
+                        </Link>
+                      </div>
+                    ) : user.role.toLowerCase() === "receptionist" ? (
+                      <div className="py-1">
+                        <Link
+                          href={ROUTES.RECEPTIONIST}
+                          onClick={() => setIsDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors"
+                        >
+                          <UserIcon size={16} className="text-gray-400" />
+                          <span className="font-medium">Trang lễ tân</span>
+                        </Link>
+                      </div>
+                    ) : user.role.toLowerCase() === "pharmacist" ? (
+                      <div className="py-1">
+                        <Link
+                          href={ROUTES.PHARMACIST}
+                          onClick={() => setIsDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors"
+                        >
+                          <UserIcon size={16} className="text-gray-400" />
+                          <span className="font-medium">Trang dược sĩ</span>
                         </Link>
                       </div>
                     ) : (

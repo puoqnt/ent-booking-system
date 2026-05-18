@@ -58,10 +58,6 @@ export const MedicalRecordPrint = React.forwardRef<HTMLDivElement, Props>(
                   ? `${vitals.respiratoryRate} l/p`
                   : "____"}
               </span>
-              <span>
-                <strong>SpO2:</strong>{" "}
-                {vitals?.spo2 ? `${vitals.spo2} %` : "____"}
-              </span>
             </div>
 
             {/* Khám bệnh */}
@@ -129,27 +125,8 @@ export const MedicalRecordPrint = React.forwardRef<HTMLDivElement, Props>(
               4. KẾT QUẢ CẬN LÂM SÀNG
             </h3>
             <div style={{ paddingLeft: "15px", marginBottom: "15px" }}>
-              {record.hearingLevel ||
-              record.tympanometry ||
-              record.vaGrade ||
-              record.endoscopyResult ||
-              record.labResults ? (
+              {record.endoscopyResult || record.labResults ? (
                 <>
-                  {record.hearingLevel && (
-                    <p style={{ margin: "4px 0" }}>
-                      <strong>Thính lực:</strong> {record.hearingLevel}
-                    </p>
-                  )}
-                  {record.tympanometry && (
-                    <p style={{ margin: "4px 0" }}>
-                      <strong>Nhĩ lượng:</strong> {record.tympanometry}
-                    </p>
-                  )}
-                  {record.vaGrade && (
-                    <p style={{ margin: "4px 0" }}>
-                      <strong>V.A:</strong> {record.vaGrade}
-                    </p>
-                  )}
                   {record.endoscopyResult && (
                     <p style={{ margin: "4px 0" }}>
                       <strong>Nội soi:</strong> {record.endoscopyResult}

@@ -7,12 +7,14 @@ import {
   Stethoscope,
   CalendarDays,
   BarChart3,
+  BarChart2,
   UserCog,
   LayoutGrid,
   Pill,
   Clock,
   Package,
   ClipboardList,
+  TrendingUp,
 } from "lucide-react";
 
 export interface AdminNavGroup {
@@ -46,7 +48,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       },
       {
         id: "schedule",
-        title: "Lịch khám",
+        title: "Lịch làm việc",
         icon: CalendarDays,
         href: ROUTES.ADMIN_SCHEDULE,
         description: "Lịch theo Calendar, quản lý lịch làm việc",
@@ -124,12 +126,19 @@ export const adminNavGroups: AdminNavGroup[] = [
         href: ROUTES.ADMIN_MEDICAL_RECORDS,
         description: "Quản lý danh sách hồ sơ bệnh án",
       },
+      // {
+      //   id: "history",
+      //   title: "Lịch sử thanh toán",
+      //   icon: BarChart3,
+      //   href: ROUTES.ADMIN_HISTORY,
+      //   description: "Lịch sử thanh toán",
+      // },
       {
-        id: "history",
-        title: "Lịch sử thanh toán",
-        icon: BarChart3,
-        href: ROUTES.ADMIN_HISTORY,
-        description: "Lịch sử thanh toán",
+        id: "reports",
+        title: "Báo cáo & Thống kê",
+        icon: TrendingUp,
+        href: ROUTES.ADMIN_REPORTS,
+        description: "Doanh thu, bệnh nhân, thuốc — filter theo kỳ",
       },
     ],
   },

@@ -2,6 +2,7 @@
 
 import { CalendarDays, RefreshCw, User2, Settings } from "lucide-react";
 import { Doctor } from "@/types/doctor";
+import { useAuthStore } from "@/store/useAuthStore";
 
 interface ScheduleHeaderProps {
   doctors: Doctor[];
@@ -22,6 +23,8 @@ export function ScheduleHeader({
   onRefresh,
   loading,
 }: ScheduleHeaderProps) {
+  const { user } = useAuthStore();
+  const role = user?.role;
   return (
     <>
       <div className="flex items-start justify-between mb-6 flex-wrap gap-3">
@@ -57,16 +60,18 @@ export function ScheduleHeader({
       </div>
 
       {/* Action buttons Context */}
-      <div className="flex items-center justify-between gap-3 mb-5 p-3 bg-white border border-gray-100 shadow-sm rounded-2xl flex-wrap">
+      <div className="flex items-center  gap-3 mb-5 p-3 bg-white border border-gray-100 shadow-sm rounded-2xl flex-wrap">
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => onOpenExceptionModal()}
-            disabled={!selectedDoctorId}
-            className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 disabled:opacity-50 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
-          >
-            <Settings className="w-4 h-4" />
-            Quản lý ngày nghỉ
-          </button>
+          {role === "admin" && (
+            <button
+              onClick={() => onOpenExceptionModal()}
+              disabled={!selectedDoctorId}
+              className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-700 disabled:opacity-50 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+            >
+              <Settings className="w-4 h-4" />
+              Quản lý ngày nghỉ
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

@@ -60,3 +60,8 @@ export interface UpsertSessionConfigPayload {
   isActive?: boolean;
   displayOrder?: number;
 }
+
+export interface ScheduleGroup {
+  days: string;
+  time: string;
+}

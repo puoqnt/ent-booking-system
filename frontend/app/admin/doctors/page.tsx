@@ -10,6 +10,7 @@ import {
   Eye,
   Info,
   CircleUserRound,
+  Plus,
 } from "lucide-react";
 import {
   Tooltip,
@@ -37,9 +38,11 @@ export default function DoctorsAdminPage() {
   const [searchQ, setSearchQ] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isAddingDoctor, setIsAddingDoctor] = useState(false);
 
   // Fetch real data from hook
-  const { doctors, loading, error, updateDoctor, deleteDoctor } = useDoctors();
+  const { doctors, loading, error, addDoctor, updateDoctor, deleteDoctor } =
+    useDoctors();
 
   const filtered = doctors.filter((d) => {
     const matchSearch =
@@ -73,6 +76,13 @@ export default function DoctorsAdminPage() {
             </p>
           </div>
         </div>
+        <button
+          onClick={() => setIsAddingDoctor(true)}
+          className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors shadow-sm"
+        >
+          <Plus className="w-4 h-4" />
+          Thêm bác sĩ
+        </button>
       </div>
 
       {/* Stats */}
@@ -261,54 +271,36 @@ export default function DoctorsAdminPage() {
                           </button>
                         </Tooltip>
 
-                        <button
-                          onClick={() => setEditingId(doctor.id)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
-                          title="Chỉnh sửa hồ sơ"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <Dropdown
-                          menu={{
-                            items: [
-                              {
-                                key: "delete",
-                                label: (
-                                  <Popconfirm
-                                    title="Xóa hồ sơ bác sĩ"
-                                    description="Bạn có chắc chắn muốn xóa bác sĩ này? Hành động này không thể hoàn tác."
-                                    onConfirm={async () => {
-                                      const res = await deleteDoctor(doctor.id);
-                                      if (res.success) {
-                                        message.success("Đã xóa bác sĩ");
-                                      } else {
-                                        message.error(
-                                          res.error || "Lỗi khi xóa",
-                                        );
-                                      }
-                                    }}
-                                    okText="Xóa"
-                                    cancelText="Hủy"
-                                    okButtonProps={{ danger: true }}
-                                  >
-                                    <div className="flex items-center gap-2 text-red-500">
-                                      <XCircle className="w-4 h-4" />
-                                      <span>Xóa bác sĩ</span>
-                                    </div>
-                                  </Popconfirm>
-                                ),
-                              },
-                            ],
-                          }}
-                          trigger={["click"]}
-                        >
+                        <Tooltip title="Chỉnh sửa hồ sơ" placement="top">
                           <button
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                            title="Thêm thao tác"
+                            onClick={() => setEditingId(doctor.id)}
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
                           >
-                            <MoreHorizontal className="w-4 h-4" />
+                            <Edit2 className="w-4 h-4" />
                           </button>
-                        </Dropdown>
+                        </Tooltip>
+
+                        <Tooltip title="Xóa bác sĩ" placement="top">
+                          <Popconfirm
+                            title="Xóa hồ sơ bác sĩ"
+                            description="Bạn có chắc chắn muốn xóa bác sĩ này? Hành động này không thể hoàn tác."
+                            onConfirm={async () => {
+                              const res = await deleteDoctor(doctor.id);
+                              if (res.success) {
+                                message.success("Đã xóa bác sĩ");
+                              } else {
+                                message.error(res.error || "Lỗi khi xóa");
+                              }
+                            }}
+                            okText="Xóa"
+                            cancelText="Hủy"
+                            okButtonProps={{ danger: true }}
+                          >
+                            <button className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                              <XCircle className="w-4 h-4" />
+                            </button>
+                          </Popconfirm>
+                        </Tooltip>
                       </div>
                     </td>
                   </tr>
@@ -332,12 +324,20 @@ export default function DoctorsAdminPage() {
         />
       )}
 
-      {/* Edit Modal */}
+      {/* Form Modal (Edit) */}
       {editingDoctor && (
-        <DoctorEditModal
+        <DoctorFormModal
           doctor={editingDoctor}
           onClose={() => setEditingId(null)}
-          onUpdate={updateDoctor}
+          onSubmit={(data) => updateDoctor(editingDoctor.id, data)}
+        />
+      )}
+
+      {/* Form Modal (Add) */}
+      {isAddingDoctor && (
+        <DoctorFormModal
+          onClose={() => setIsAddingDoctor(false)}
+          onSubmit={addDoctor}
         />
       )}
     </div>
@@ -502,47 +502,66 @@ function DetailItem({
     </div>
   );
 }
-function DoctorEditModal({
+function DoctorFormModal({
   doctor,
   onClose,
-  onUpdate,
+  onSubmit,
 }: {
-  doctor: Doctor;
+  doctor?: Doctor;
   onClose: () => void;
-  onUpdate: (
-    id: string,
+  onSubmit: (
     data: Partial<Doctor>,
   ) => Promise<{ success: boolean; error?: string }>;
 }) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [avatarBase64, setAvatarBase64] = useState<string | null>(
-    doctor.avatarUrl || null,
+    doctor?.avatarUrl || null,
   );
+
+  const practiceStartDate = Form.useWatch("practiceStartDate", form);
+  const computedExperience = practiceStartDate
+    ? dayjs().year() - practiceStartDate.year()
+    : 0;
 
   interface DoctorFormValues extends Omit<
     Partial<Doctor>,
     "practiceStartDate"
   > {
     practiceStartDate?: dayjs.Dayjs | null;
+    qualificationString?: string;
   }
 
   const handleFinish = async (values: DoctorFormValues) => {
     setLoading(true);
-    const formattedValues = {
-      ...values,
+    const { qualificationString, practiceStartDate, ...rest } = values;
+    const formattedValues: Partial<Doctor> = {
+      ...rest,
       avatarUrl: avatarBase64,
-      practiceStartDate: values.practiceStartDate
-        ? values.practiceStartDate.toISOString()
+      practiceStartDate: practiceStartDate
+        ? practiceStartDate.toISOString()
         : null,
+      qualification: qualificationString
+        ? qualificationString
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [],
     };
-    const res = await onUpdate(doctor.id, formattedValues);
+    const res = await onSubmit(formattedValues);
     setLoading(false);
     if (res.success) {
-      message.success("Cập nhật thông tin bác sĩ thành công");
+      message.success(
+        doctor
+          ? "Cập nhật thông tin bác sĩ thành công"
+          : "Thêm bác sĩ thành công",
+      );
       onClose();
     } else {
-      message.error(res.error || "Có lỗi xảy ra khi cập nhật");
+      message.error(
+        res.error ||
+          (doctor ? "Có lỗi xảy ra khi cập nhật" : "Có lỗi xảy ra khi thêm"),
+      );
     }
   };
 
@@ -552,11 +571,11 @@ function DoctorEditModal({
         <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
           <Edit2 className="w-5 h-5 text-teal-600" />
           <span className="text-lg font-bold text-gray-800">
-            Chỉnh sửa hồ sơ Bác sĩ
+            {doctor ? "Chỉnh sửa hồ sơ Bác sĩ" : "Thêm Bác sĩ mới"}
           </span>
         </div>
       }
-      open={!!doctor}
+      open={true}
       onCancel={onClose}
       footer={null}
       width={700}
@@ -566,12 +585,22 @@ function DoctorEditModal({
       <Form
         form={form}
         layout="vertical"
-        initialValues={{
-          ...doctor,
-          practiceStartDate: doctor.practiceStartDate
-            ? dayjs(doctor.practiceStartDate)
-            : null,
-        }}
+        initialValues={
+          doctor
+            ? {
+                ...doctor,
+                practiceStartDate: doctor.practiceStartDate
+                  ? dayjs(doctor.practiceStartDate)
+                  : null,
+                qualificationString: doctor.qualification?.join(", ") || "",
+              }
+            : {
+                isActive: true,
+                isAcceptingPatients: true,
+                gender: "male",
+                qualificationString: "",
+              }
+        }
         onFinish={handleFinish}
         className="mt-6"
       >
@@ -640,12 +669,11 @@ function DoctorEditModal({
                 Năm kinh nghiệm
               </span>
             }
-            name="experienceYears"
           >
             <InputNumber
-              className="w-full rounded-lg py-1"
-              min={0}
-              placeholder="VD: 10"
+              className="w-full rounded-lg py-1 bg-gray-50 text-gray-500 font-medium"
+              value={computedExperience}
+              disabled
             />
           </Form.Item>
 
@@ -682,6 +710,32 @@ function DoctorEditModal({
           <Form.Item
             label={
               <span className="text-xs font-bold text-gray-500 uppercase">
+                Số điện thoại liên hệ
+              </span>
+            }
+            name="phone"
+          >
+            <Input className="rounded-lg py-2" placeholder="VD: 0912345678" />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
+                Email công tác
+              </span>
+            }
+            name="email"
+            rules={[{ type: "email", message: "Email không đúng định dạng" }]}
+          >
+            <Input
+              className="rounded-lg py-2"
+              placeholder="VD: bacsi@example.com"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-xs font-bold text-gray-500 uppercase">
                 Trạng thái nhận bệnh
               </span>
             }
@@ -710,12 +764,12 @@ function DoctorEditModal({
                 Bằng cấp & Chứng chỉ
               </span>
             }
-            name="qualification"
+            name="qualificationString"
           >
-            <Select
-              mode="tags"
-              className="rounded-lg h-auto"
-              placeholder="Nhập bằng cấp và nhấn Enter..."
+            <Input.TextArea
+              rows={2}
+              className="rounded-lg"
+              placeholder="VD: Thạc sĩ, Bác sĩ Chuyên khoa I (Phân cách bằng dấu phẩy)"
             />
           </Form.Item>
 

@@ -125,48 +125,108 @@ export default function MedicalRecordDetailPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Info Card Left */}
-        <div className="lg:col-span-2 space-y-6">
+      <div className="space-y-6">
+        {/* Thông tin chung */}
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
+            Thông tin chung
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div>
+              <p className="text-slate-500 mb-1">Bệnh nhân</p>
+              <p className="font-semibold">
+                {record.appointment?.patient?.fullName}
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-500 mb-1">Bác sĩ khám</p>
+              <p className="font-semibold">
+                {record.appointment?.timeSlot?.doctor?.fullName || "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-500 mb-1">Chẩn đoán</p>
+              <p className="font-semibold text-rose-600 wrap-wrap-break-words break-all">
+                {record.diagnosis}
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-500 mb-1">Mã ICD-10</p>
+              <p className="font-semibold">{record.icd10Code || "—"}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Sinh hiệu & Hỏi bệnh */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
-              Thông tin chung
+              Sinh hiệu
             </h2>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 mb-1">Bệnh nhân</p>
-                <p className="font-semibold">
-                  {record.appointment?.patient?.fullName}
-                </p>
+                <p className="font-bold text-slate-700">Mạch</p>
+                <p className="text-slate-600">{record.vitalSigns?.pulse ? `${record.vitalSigns.pulse} nhịp/phút` : "—"}</p>
               </div>
               <div>
-                <p className="text-slate-500 mb-1">Bác sĩ khám</p>
-                <p className="font-semibold">
-                  {record.appointment?.timeSlot?.doctor?.fullName || "—"}
-                </p>
+                <p className="font-bold text-slate-700">Nhiệt độ</p>
+                <p className="text-slate-600">{record.vitalSigns?.temp ? `${record.vitalSigns.temp} °C` : "—"}</p>
               </div>
               <div>
-                <p className="text-slate-500 mb-1">Chẩn đoán</p>
-                <p className="font-semibold text-rose-600 wrap-wrap-break-words break-all">
-                  {record.diagnosis}
-                </p>
+                <p className="font-bold text-slate-700">Huyết áp</p>
+                <p className="text-slate-600">{record.vitalSigns?.bloodPressure ? `${record.vitalSigns.bloodPressure} mmHg` : "—"}</p>
               </div>
               <div>
-                <p className="text-slate-500 mb-1">Mã ICD-10</p>
-                <p className="font-semibold">{record.icd10Code || "—"}</p>
+                <p className="font-bold text-slate-700">Nhịp thở</p>
+                <p className="text-slate-600">{record.vitalSigns?.respiratoryRate ? `${record.vitalSigns.respiratoryRate} lần/phút` : "—"}</p>
               </div>
-              <div className="col-span-2">
-                <p className="text-slate-500 mb-1">Phác đồ điều trị</p>
-                <p className="font-medium text-slate-800 wrap-break-words break-all">
-                  {record.treatmentPlan || "—"}
-                </p>
+              <div>
+                <p className="font-bold text-slate-700">Cân nặng</p>
+                <p className="text-slate-600">{record.vitalSigns?.weight ? `${record.vitalSigns.weight} kg` : "—"}</p>
+              </div>
+              <div>
+                <p className="font-bold text-slate-700">SpO2</p>
+                <p className="text-slate-600">{record.vitalSigns?.spo2 ? `${record.vitalSigns.spo2} %` : "—"}</p>
+              </div>
+              <div className="col-span-full">
+                <p className="font-bold text-slate-700">Ghi chú khác</p>
+                <p className="text-slate-600">{record.vitalOther || "—"}</p>
               </div>
             </div>
           </div>
 
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
-              Khám Chuyên Khoa
+              Hỏi bệnh & Tiền sử
+            </h2>
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="font-bold text-slate-700">Lý do khám</p>
+                  <p className="text-slate-600 mt-1">{record.chiefComplaint || "—"}</p>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-700">Quá trình bệnh lý</p>
+                  <p className="text-slate-600 mt-1">{record.diseaseProcess || "—"}</p>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-700">Tiền sử bản thân</p>
+                  <p className="text-slate-600 mt-1">{record.medicalHistory || "—"}</p>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-700">Tiền sử gia đình</p>
+                  <p className="text-slate-600 mt-1">{record.familyHistory || "—"}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Khám chuyên khoa & Cận lâm sàng */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
+              Khám chuyên khoa
             </h2>
             <div className="space-y-4 text-sm">
               <div>
@@ -189,44 +249,91 @@ export default function MedicalRecordDetailPage() {
               </div>
             </div>
           </div>
+
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
+                Cận lâm sàng
+              </h2>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <p className="font-bold text-slate-700">Nội soi TMH</p>
+                  <p className="text-slate-600 mt-1 wrap-break-words break-all">
+                    {record.endoscopyResult || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-700">Xét nghiệm khác</p>
+                  <p className="text-slate-600 mt-1 wrap-break-words break-all">
+                    {record.labResults || "—"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
+                Hướng điều trị & Tiên lượng
+              </h2>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <p className="font-bold text-slate-700">Phác đồ điều trị</p>
+                  <p className="text-slate-600 mt-1 wrap-break-words break-all">
+                    {record.treatmentPlan || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-700">Tiên lượng</p>
+                  <p className="text-slate-600 mt-1 wrap-break-words break-all">
+                    {record.prognosis || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-700">Lời dặn bác sĩ</p>
+                  <p className="text-slate-600 mt-1 wrap-break-words break-all">
+                    {record.notes || "—"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Info Card Right */}
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
-              Đơn thuốc ({record.prescriptionItems?.length || 0})
-            </h2>
-            {record.prescriptionItems && record.prescriptionItems.length > 0 ? (
-              <div className="space-y-3">
-                {record.prescriptionItems.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 bg-slate-50 rounded-lg border border-slate-100"
-                  >
-                    <div className="flex justify-between items-start mb-1">
-                      <p className="font-bold text-sm text-slate-800 wrap-break-words">
-                        {item.medicine?.name}
-                      </p>
-                      <span className="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
-                        x{item.quantity} {item.medicine?.unit}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mb-1">
-                      <span className="font-semibold uppercase">
-                        {item.usageRoute || item.medicine?.usageRoute}
-                      </span>
-                    </p>
-                    <p className="text-xs text-slate-700 wrap-break-words break-all">
-                      {item.instruction}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-slate-500 italic">Không có thuốc</p>
-            )}
-          </div>
+        {/* Đơn thuốc */}
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
+            Đơn thuốc ({record.prescriptionItems?.length || 0})
+          </h2>
+          {record.prescriptionItems && record.prescriptionItems.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left border border-slate-200 rounded-lg">
+                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                  <tr>
+                    <th className="px-4 py-3 whitespace-nowrap">STT</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Tên thuốc</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Đường dùng</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Đơn vị</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Số lượng</th>
+                    <th className="px-4 py-3 min-w-[200px]">Liều lượng</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {record.prescriptionItems.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50/50">
+                      <td className="px-4 py-3 font-medium text-slate-700">{idx + 1}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-800">{item.medicine?.name}</td>
+                      <td className="px-4 py-3 text-slate-600 uppercase text-xs font-medium">{item.usageRoute || item.medicine?.usageRoute}</td>
+                      <td className="px-4 py-3 text-slate-600">{item.medicine?.unit}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">{item.quantity}</td>
+                      <td className="px-4 py-3 text-slate-600 italic">{item.instruction}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500 italic">Không có thuốc</p>
+          )}
         </div>
       </div>
 
