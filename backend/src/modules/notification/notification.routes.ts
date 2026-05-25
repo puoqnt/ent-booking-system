@@ -3,7 +3,6 @@ import { notificationController } from "./notification.controller";
 import { authGuard } from "../../common/guards/auth.guard";
 import { AdminGuard, AppointmentGuard } from "../../common/guards/role.guard";
 
-
 const router = Router();
 
 /**
@@ -93,4 +92,3 @@ router.post(
 );
 
 export default router;
-

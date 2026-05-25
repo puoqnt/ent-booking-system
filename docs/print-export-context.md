@@ -1,4 +1,8 @@
-# Task: Template In & Export Bệnh Án — ENT Booking System
+# Template In & Export Bệnh Án — ENT Booking System
+
+_Cập nhật lần cuối: 2026-05-25_
+
+> **Trạng thái:** Tính năng in/export đang trong lộ trình phát triển. Các schema và field mapping trong tài liệu này đã được xác minh khớp với codebase thực tế.
 
 ## Phạm vi
 1. **Template in bệnh án** — React component chế độ in (CSS `@media print` + xuất PDF)
@@ -132,7 +136,7 @@ const medicalRecord = await prisma.medicalRecord.findUnique({
 | Tên bác sĩ | `medicalRecord.appointment.timeSlot.doctor.fullName` |
 | Danh xưng BS | `medicalRecord.appointment.timeSlot.doctor.title` |
 | Ngày khám | `medicalRecord.appointment.timeSlot.startTime` |
-| Sinh hiệu | `medicalRecord.vitalSigns` (JSON: temperature, pulse, bloodPressure, weight, height, spo2) |
+| Sinh hiệu | `medicalRecord.vitalSigns` (JSON: temperature, pulse, bloodPressure, spo2, respiratoryRate...) *(Cân nặng đã bỏ khỏi sinh hiệu)* |
 | Tên thuốc | `item.medicine.name` |
 | Đơn vị thuốc | `item.medicine.unit` |
 | Số lượng | `item.quantity` |
@@ -183,7 +187,8 @@ frontend/
 ### MedicalRecordPrint.tsx — Bệnh án (theo layout ảnh 1)
 ```
 SINH HIỆU
-  Nhiệt độ | Mạch | Huyết áp | Cân nặng | Chiều cao | SpO2
+  Nhiệt độ | Mạch | Huyết áp | SpO2 | Nhịp thở | Tri giác | Da niêm mạc
+  *(Đã loại bỏ Cân nặng khỏi sinh hiệu)*
 
 MÔ TẢ
   Lý do khám:        [chiefComplaint]

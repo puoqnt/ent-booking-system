@@ -15,7 +15,7 @@ function HeroSection() {
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6 text-slate-800">
           Giới thiệu{" "}
           <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-sky-500">
-            Trung tâm
+            Phòng khám
           </span>
         </h1>
         <div className="flex items-center gap-2 text-[13px] font-medium text-slate-500">

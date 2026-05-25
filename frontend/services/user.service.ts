@@ -139,4 +139,49 @@ export const userApi = {
       throw error;
     }
   },
+
+  createPatient: async (data: any) => {
+    try {
+      const response = await instance.post("/patients", data);
+      return response.data;
+    } catch (error) {
+      console.error("Create patient failed:", error);
+      throw error;
+    }
+  },
+
+  // --- Phone-linked account creation (Admin) ---
+
+  lookupProfile: async (phone: string, roleId: number): Promise<{
+    id: string;
+    fullName: string;
+    phone: string | null;
+    avatarUrl: string | null;
+    hasAccount: boolean;
+    profileType: "staff" | "patient" | "doctor";
+  }> => {
+    const response = await instance.get("/users/lookup", {
+      params: { phone, roleId },
+    });
+    return response.data;
+  },
+
+  createUser: async (data: {
+    phone: string;
+    roleId: number;
+    email: string;
+    password: string;
+  }) => {
+    const response = await instance.post("/users", data);
+    return response.data;
+  },
+
+  relinkProfile: async (data: {
+    profileId: string;
+    newUserId: string;
+    profileType: "staff" | "patient" | "doctor";
+  }) => {
+    const response = await instance.post("/users/relink", data);
+    return response.data;
+  },
 };

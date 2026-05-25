@@ -102,7 +102,7 @@ function DoctorProfileCard({ doctor }: { doctor: Doctor }) {
             href={ROUTES.DOCTOR_DETAIL(doctor.slug ?? doctor.id)}
             className="group/btn flex-1 flex items-center justify-center gap-2 bg-slate-50 text-slate-700 font-bold text-[15px] px-6 py-4 rounded-xl border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition-all"
           >
-            Xem hồ sơ năng lực
+            Xem chi tiết
             <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
           </Link>
         </div>

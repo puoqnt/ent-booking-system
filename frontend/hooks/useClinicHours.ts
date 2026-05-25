@@ -6,7 +6,6 @@ import { SessionConfig, ScheduleGroup } from "@/types/schedule";
 import { useClinicStore } from "@/store/useClinicStore";
 import { SessionType } from "@/types/enum";
 
-
 const DAY_LABELS = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 
 export function useClinicHours() {
@@ -35,6 +34,7 @@ export function useClinicHours() {
         const configMap = new Map(activeSessions.map((c) => [c.session, c]));
 
         // Nhóm theo ngày
+        // dayMap: Mỗi ngày trong tuần có những ca nào
         const dayMap = new Map<number, SessionType[]>(); // dayOfWeek -> sessions[]
         recurring
           .filter((r) => r.isActive)
@@ -73,10 +73,10 @@ export function useClinicHours() {
 
         // Gom nhóm các ngày có cùng khung giờ
         const groups: ScheduleGroup[] = [];
-        let currentGroup: number[] = [];
-        let currentStr = "";
+        let currentGroup: number[] = []; // Giỏ chứa ngày 0,1,2...
+        let currentStr = ""; // Chuỗi khung giờ hiện tại "08h00 - 17h00"
 
-        // Chạy từ Thứ 2 (1) -> Thứ 7 (6) -> Chủ Nhật (0)
+        // Chạy từ Thứ 2 -> Chủ Nhật
         const order = [1, 2, 3, 4, 5, 6, 0];
 
         for (const d of order) {

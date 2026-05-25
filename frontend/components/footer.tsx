@@ -31,10 +31,10 @@ export default function Footer() {
             <div>
               <Link href={ROUTES.HOME} className="flex flex-col">
                 <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                  ENT<span className="text-blue-600">Kham</span>
+                  ENT<span className="text-blue-600">Clinic</span>
                 </span>
                 <span className="text-blue-600 text-[11px] font-bold uppercase tracking-widest mt-1">
-                  Phòng Khám Chuyên Khoa
+                  Chuyên Khoa Tai Mũi Họng
                 </span>
               </Link>
             </div>

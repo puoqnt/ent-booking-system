@@ -45,6 +45,7 @@ export const staffService = {
               phone: data.phone,
               gender: data.gender,
               avatarUrl: data.avatarUrl,
+              position: data.position,
             },
           });
 
@@ -65,6 +66,7 @@ export const staffService = {
           phone: data.phone,
           gender: data.gender,
           avatarUrl: data.avatarUrl,
+          position: data.position,
         },
       });
       return { data: { staff }, error: null };
@@ -75,8 +77,11 @@ export const staffService = {
 
   // [Admin] Lấy danh sách nhân viên
   findAll: async (query: FilterStaffDto) => {
-    const filters: Prisma.StaffWhereInput = {
-      ...(query.search && {
+    const andFilters: Prisma.StaffWhereInput[] = [];
+
+    // Bộ lọc tìm kiếm
+    if (query.search) {
+      andFilters.push({
         OR: [
           { fullName: { contains: query.search, mode: "insensitive" } },
           { phone: { contains: query.search } },
@@ -84,12 +89,34 @@ export const staffService = {
             user: { email: { contains: query.search, mode: "insensitive" } },
           },
         ],
-      }),
+      });
+    }
+
+    // Không hiển thị tài khoản admin trong phần staff
+    // Chỉ hiển thị staff chưa có user (userId = null) hoặc user chưa bị soft-delete và không có role admin
+    andFilters.push({
       OR: [
         { userId: null },
-        { user: { deletedAt: null } },
+        {
+          user: {
+            deletedAt: null,
+            role: {
+              name: { not: "admin" },
+            },
+          },
+        },
       ],
-      ...(query.roleId && { user: { roleId: query.roleId } }),
+    });
+
+    // Lọc theo roleId nếu có
+    if (query.roleId) {
+      andFilters.push({
+        user: { roleId: query.roleId },
+      });
+    }
+
+    const filters: Prisma.StaffWhereInput = {
+      AND: andFilters,
     };
 
     const staffs = await prisma.staff.findMany({
@@ -156,6 +183,7 @@ export const staffService = {
           ...(data.phone && { phone: data.phone }),
           ...(data.gender && { gender: data.gender }),
           ...(data.avatarUrl && { avatarUrl: data.avatarUrl }),
+          ...(data.position !== undefined && { position: data.position }),
         },
         include: {
           user: {
@@ -175,6 +203,7 @@ export const staffService = {
     if (data.phone !== undefined) updateData.phone = data.phone;
     if (data.gender !== undefined) updateData.gender = data.gender;
     if (data.avatarUrl !== undefined) updateData.avatarUrl = data.avatarUrl;
+    if (data.position !== undefined) updateData.position = data.position;
 
     if (Object.keys(updateData).length === 0) {
       return { data: null, error: "Không có dữ liệu cập nhật" };

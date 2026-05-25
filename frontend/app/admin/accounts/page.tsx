@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   UserCog,
   Plus,
@@ -12,11 +12,18 @@ import {
   Trash2,
   KeyRound,
   Pencil,
+  Phone,
+  UserCheck,
+  AlertCircle,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useUsers } from "@/hooks/useUsers";
 import { Role, User, CreateStaffDto, CreateDoctorDto } from "@/types/user";
 import { UserRoleName, GenderType } from "@/types/enum";
 import ChangePasswordModal from "@/components/ui/change-password-modal";
+import { userApi } from "@/services/user.service";
+import { toast } from "react-hot-toast";
 
 type TabType = "all" | "locked" | "admin" | "doctor" | "staff" | "patient";
 
@@ -36,7 +43,6 @@ export default function AccountsPage() {
     loading,
     toggleUserStatus,
     changeUserRole,
-    createUser,
     updateUser,
     deleteUser,
     resetTarget,
@@ -349,13 +355,16 @@ export default function AccountsPage() {
           </table>
         </div>
       </div>
-      {/* Add Modal */}
+      {/* Smart Add Account Modal */}
       {showAddModal && (
         <AddAccountModal
           roles={roles}
           onClose={() => setShowAddModal(false)}
-          onSuccess={() => setShowAddModal(false)}
-          createUser={createUser}
+          onSuccess={() => {
+            setShowAddModal(false);
+            // refresh list
+            window.location.reload();
+          }}
         />
       )}
 
@@ -382,269 +391,471 @@ export default function AccountsPage() {
   );
 }
 
+// AddAccountModal
 interface AddAccountModalProps {
   roles: Role[];
   onClose: () => void;
   onSuccess: () => void;
-  createUser: (
-    data: CreateStaffDto | CreateDoctorDto,
-    roleName: UserRoleName,
-  ) => Promise<{ success: boolean; error?: string }>;
 }
 
-/**
- * Component Modal tách biệt để quản lý Form state
- */
-function AddAccountModal({
-  roles,
-  onClose,
-  onSuccess,
-  createUser,
-}: AddAccountModalProps) {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    password: "",
-    roleId:
-      roles.find((r: Role) => r.name === "nurse")?.id || roles[0]?.id || "",
-    gender: "male" as GenderType,
-    // Các trường riêng cho doctor
-    licenseNumber: "",
-    title: "",
-    practiceStartDate: "",
-  });
+const roleLabelsMap: Record<string, string> = {
+  admin: "Quản trị viên",
+  doctor: "Bác sĩ",
+  nurse: "Y tá",
+  pharmacist: "Dược sĩ",
+  patient: "Bệnh nhân",
+  receptionist: "Lễ tân",
+};
+
+function AddAccountModal({ roles, onClose, onSuccess }: AddAccountModalProps) {
+  const [roleId, setRoleId] = useState<number>(
+    roles.find((r) => r.name === "nurse")?.id || roles[0]?.id || 0
+  );
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [gender, setGender] = useState<GenderType>("male");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+
+  // Doctor specific
+  const [licenseNumber, setLicenseNumber] = useState("");
+  const [title, setTitle] = useState("");
+  const [practiceStartDate, setPracticeStartDate] = useState("");
+
+  // UI state
+  const [showPw, setShowPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const selectedRole = roles.find(
-    (r: Role) => r.id === parseInt(formData.roleId.toString()),
-  );
+  // Lookup state
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [existingProfile, setExistingProfile] = useState<any | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const selectedRole = roles.find((r) => r.id === roleId);
   const isDoctor = selectedRole?.name === "doctor";
+  const isPatient = selectedRole?.name === "patient";
+
+  const isLocked = !!(existingProfile && existingProfile !== "not-found");
+  const displayFullName = isLocked ? (existingProfile?.fullName ?? "") : fullName;
+
+  const performLookup = useCallback(async (phoneVal: string, roleIdVal: number) => {
+    if (phoneVal.length < 9) return;
+    setLookupLoading(true);
+    setLookupError(null);
+    try {
+      const data = await userApi.lookupProfile(phoneVal, roleIdVal);
+      setExistingProfile(data);
+      if (data) {
+        setFullName(data.fullName);
+      }
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        setExistingProfile("not-found");
+      } else {
+        setLookupError(err?.response?.data?.message ?? "Lỗi tra cứu SĐT");
+      }
+    } finally {
+      setLookupLoading(false);
+    }
+  }, []);
+
+  // Background lookup
+  useEffect(() => {
+    if (phone.length < 9) {
+      setExistingProfile(null);
+      setLookupError(null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      performLookup(phone, roleId);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [phone, roleId, performLookup]);
+
+  const handleManualSearch = () => {
+    performLookup(phone, roleId);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password !== confirmPassword) {
+      setCreateError("Mật khẩu xác nhận không khớp");
+      return;
+    }
+
     setIsSubmitting(true);
+    setCreateError(null);
 
-    let payload: CreateStaffDto | CreateDoctorDto;
+    const isLinkOnly = existingProfile && existingProfile !== "not-found" && !existingProfile.hasAccount;
 
-    if (isDoctor) {
-      payload = {
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        password: formData.password,
-        roleId: parseInt(formData.roleId.toString()),
-        gender: formData.gender,
-        licenseNumber: formData.licenseNumber || undefined,
-        title: formData.title || undefined,
-        practiceStartDate: formData.practiceStartDate || undefined,
-      };
-    } else {
-      payload = {
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        password: formData.password,
-        roleId: parseInt(formData.roleId.toString()),
-        gender: formData.gender,
-      };
+    try {
+      if (isLinkOnly) {
+        // Luồng 1: Chỉ tạo tài khoản và tự động liên kết
+        await userApi.createUser({
+          phone,
+          roleId,
+          email,
+          password,
+        });
+        toast.success("Tạo tài khoản và liên kết thành công!");
+        onSuccess();
+      } else {
+        // Luồng 2: Tạo mới cả hồ sơ và tài khoản
+        const roleName = selectedRole?.name;
+
+        if (roleName === "doctor") {
+          await userApi.createDoctor({
+            fullName,
+            phone,
+            gender,
+            email,
+            licenseNumber: licenseNumber || undefined,
+            title: title || undefined,
+            practiceStartDate: practiceStartDate || undefined,
+          });
+          await userApi.createUser({
+            phone,
+            roleId,
+            email,
+            password,
+          });
+        } else if (roleName === "patient") {
+          await userApi.createPatient({
+            fullName,
+            phone,
+            gender,
+            dateOfBirth,
+            email,
+          });
+          await userApi.createUser({
+            phone,
+            roleId,
+            email,
+            password,
+          });
+        } else {
+          // staff (nurse, pharmacist, receptionist, admin, etc.)
+          await userApi.createStaff({
+            fullName,
+            phone,
+            gender,
+            email,
+            password,
+            roleId,
+          });
+        }
+
+        toast.success("Tạo tài khoản và hồ sơ mới thành công!");
+        onSuccess();
+      }
+    } catch (err: any) {
+      console.error(err);
+      setCreateError(err?.response?.data?.message ?? "Lỗi tạo tài khoản");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const res = await createUser(payload, selectedRole?.name as UserRoleName);
-
-    if (res.success) {
-      onSuccess();
-    }
-    setIsSubmitting(false);
   };
+
+  const isSubmitDisabled =
+    isSubmitting ||
+    lookupLoading ||
+    (existingProfile && existingProfile !== "not-found" && existingProfile.hasAccount);
 
   return (
     <div
-      className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center backdrop-blur-sm"
+      className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-3xl shadow-2xl p-6 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto border border-white/50 bg-white/95 backdrop-blur-xl animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-lg font-bold text-gray-900 mb-4">
+        <h2 className="text-lg font-extrabold text-gray-900 tracking-tight mb-4">
           Thêm tài khoản mới
         </h2>
-        <form onSubmit={handleSubmit} className="space-y-3">
+
+        {/* Banner hiển thị trạng thái check */}
+        {!lookupLoading && phone.length >= 9 && (
+          <div className="mb-4 space-y-2 animate-in fade-in duration-200">
+            {existingProfile && existingProfile !== "not-found" && existingProfile.hasAccount && (
+              <div className="flex items-start gap-2.5 text-xs text-red-700 bg-red-50 border border-red-100 p-3.5 rounded-2xl">
+                <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Số điện thoại đã có tài khoản</p>
+                  <p className="text-red-600/90 mt-0.5">Số điện thoại này đã được cấp tài khoản cho vai trò đã chọn. Không thể tạo thêm.</p>
+                </div>
+              </div>
+            )}
+
+            {existingProfile && existingProfile !== "not-found" && !existingProfile.hasAccount && (
+              <div className="flex items-start gap-2.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 p-3.5 rounded-2xl">
+                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Tìm thấy hồ sơ trùng khớp</p>
+                  <p className="text-emerald-600/90 mt-0.5">Tìm thấy hồ sơ &ldquo;{existingProfile.fullName}&rdquo;. Tài khoản đăng nhập mới sẽ được tự động liên kết với hồ sơ này.</p>
+                </div>
+              </div>
+            )}
+
+            {existingProfile === "not-found" && (
+              <div className="flex items-start gap-2.5 text-xs text-blue-700 bg-blue-50 border border-blue-100 p-3.5 rounded-2xl">
+                <AlertCircle className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Tạo hồ sơ và tài khoản mới</p>
+                  <p className="text-blue-600/90 mt-0.5">Số điện thoại này chưa có hồ sơ. Hệ thống sẽ tự động tạo mới hồ sơ kèm theo tài khoản.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Row 1: Role & Phone */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Quyền hạn (Role)
+              </label>
+              <select
+                required
+                value={roleId}
+                onChange={(e) => {
+                  setRoleId(Number(e.target.value));
+                  setExistingProfile(null);
+                }}
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400 font-semibold"
+              >
+                {roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {roleLabelsMap[r.name] || r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Số điện thoại
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    required
+                    type="text"
+                    placeholder="VD: 0912345678"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+                  />
+                  {lookupLoading && (
+                    <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
+                      <div className="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleManualSearch}
+                  disabled={phone.length < 9 || lookupLoading}
+                  className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition-colors border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 shrink-0"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  Tìm
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Email & Họ tên */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Email đăng nhập
+              </label>
+              <input
+                required
+                type="email"
+                placeholder="email@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
                 Họ tên
               </label>
               <input
                 required
                 type="text"
                 placeholder="Họ tên..."
-                value={formData.fullName}
-                onChange={(e) =>
-                  setFormData({ ...formData, fullName: e.target.value })
-                }
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+                value={displayFullName}
+                disabled={isLocked}
+                onChange={(e) => setFullName(e.target.value)}
+                className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:border-blue-400 ${
+                  isLocked ? "bg-gray-50 text-gray-500 cursor-not-allowed border-gray-200" : "border-gray-200"
+                }`}
               />
             </div>
+          </div>
+
+          {/* Row 3: Password & Confirm Password */}
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Mật khẩu
+              </label>
+              <div className="relative">
+                <input
+                  required
+                  type={showPw ? "text" : "password"}
+                  placeholder="Tối thiểu 6 ký tự"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3 py-2 pr-9 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
+                Xác nhận mật khẩu
+              </label>
+              <div className="relative">
+                <input
+                  required
+                  type={showConfirmPw ? "text" : "password"}
+                  placeholder="Nhập lại mật khẩu"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className={`w-full px-3 py-2 pr-9 text-sm border rounded-lg focus:outline-none ${
+                    confirmPassword && confirmPassword !== password
+                      ? "border-red-300 focus:border-red-400"
+                      : "border-gray-200 focus:border-blue-400"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPw(!showConfirmPw)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showConfirmPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+          </div>
+          {confirmPassword && confirmPassword !== password && (
+            <p className="text-xs text-red-500 -mt-2">Mật khẩu xác nhận không khớp</p>
+          )}
+
+          {/* Row 4: Giới tính & Ngày sinh (Nếu là Bệnh nhân) */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">
                 Giới tính
               </label>
               <select
-                value={formData.gender}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    gender: e.target.value as GenderType,
-                  })
-                }
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+                value={gender}
+                disabled={isLocked}
+                onChange={(e) => setGender(e.target.value as GenderType)}
+                className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:border-blue-400 ${
+                  isLocked ? "bg-gray-50 text-gray-500 cursor-not-allowed border-gray-200" : "border-gray-200"
+                }`}
               >
                 <option value="male">Nam</option>
                 <option value="female">Nữ</option>
                 <option value="other">Khác</option>
               </select>
             </div>
+            {isPatient && !isLocked && (
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">
+                  Ngày sinh
+                </label>
+                <input
+                  required
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+                />
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Email
-              </label>
-              <input
-                required
-                type="email"
-                placeholder="Email..."
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Số điện thoại
-              </label>
-              <input
-                required
-                type="text"
-                placeholder="SĐT..."
-                value={formData.phone}
-                onChange={(e) =>
-                  setFormData({ ...formData, phone: e.target.value })
-                }
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
-              Mật khẩu ban đầu
-            </label>
-            <input
-              required
-              type="password"
-              placeholder="Mật khẩu..."
-              value={formData.password}
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
-              Quyền hạn (Role)
-            </label>
-            <select
-              required
-              value={formData.roleId}
-              onChange={(e) =>
-                setFormData({ ...formData, roleId: e.target.value })
-              }
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400 font-semibold"
-            >
-              {roles.map((r: Role) => {
-                const roleLabels: Record<string, string> = {
-                  admin: "Quản trị viên",
-                  doctor: "Bác sĩ",
-                  nurse: "Y tá",
-                  pharmacist: "Dược sĩ",
-                  patient: "Bệnh nhân",
-                  receptionist: "Lễ tân",
-                };
-                return (
-                  <option key={r.id} value={r.id}>
-                    {roleLabels[r.name] || r.name}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-
-          {/* Các trường riêng cho Bác sĩ */}
-          {isDoctor && (
-            <div className="pt-3 mt-3 border-t border-dashed border-gray-200 space-y-3 animate-in fade-in slide-in-from-top-1">
+          {/* Các trường riêng cho Bác sĩ (chỉ hiện khi tạo mới và role là doctor) */}
+          {isDoctor && !isLocked && (
+            <div className="pt-3 mt-3 border-t border-dashed border-gray-200 space-y-3 animate-in fade-in duration-200">
               <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider italic">
                 Thông tin bác sĩ bổ sung
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">
                     Số giấy phép
                   </label>
                   <input
                     type="text"
                     placeholder="Giấy phép hành nghề..."
-                    value={formData.licenseNumber}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        licenseNumber: e.target.value,
-                      })
-                    }
+                    value={licenseNumber}
+                    onChange={(e) => setLicenseNumber(e.target.value)}
                     className="w-full px-3 py-2 text-sm border border-blue-100 bg-blue-50/10 rounded-lg focus:outline-none focus:border-blue-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">
                     Chức danh
                   </label>
                   <input
                     type="text"
                     placeholder="TS. BS / ThS. BS..."
-                    value={formData.title}
-                    onChange={(e) =>
-                      setFormData({ ...formData, title: e.target.value })
-                    }
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
                     className="w-full px-3 py-2 text-sm border border-blue-100 bg-blue-50/10 rounded-lg focus:outline-none focus:border-blue-400"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
+                <label className="block text-xs font-semibold text-gray-600 mb-1">
                   Ngày bắt đầu hành nghề
                 </label>
                 <input
                   type="date"
-                  value={formData.practiceStartDate}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      practiceStartDate: e.target.value,
-                    })
-                  }
+                  value={practiceStartDate}
+                  onChange={(e) => setPracticeStartDate(e.target.value)}
                   className="w-full px-3 py-2 text-sm border border-blue-100 bg-blue-50/10 rounded-lg focus:outline-none focus:border-blue-400"
                 />
               </div>
             </div>
           )}
 
+          {/* Lỗi */}
+          {lookupError && (
+            <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {lookupError}
+            </div>
+          )}
+
+          {createError && (
+            <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {createError}
+            </div>
+          )}
+
+          {/* Nút bấm */}
           <div className="flex gap-3 mt-6">
             <button
               type="button"
@@ -655,8 +866,11 @@ function AddAccountModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50"
+              disabled={isSubmitDisabled}
+              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 hover:-translate-y-0.5 active:translate-y-0 duration-200 shadow-sm font-semibold"
+              style={{
+                background: isSubmitDisabled ? "#d1d5db" : "linear-gradient(to right, var(--color-blue-600, #2563eb), var(--color-sky-500, #0ea5e9))"
+              }}
             >
               {isSubmitting ? "Đang tạo..." : "Tạo tài khoản"}
             </button>
@@ -666,6 +880,7 @@ function AddAccountModal({
     </div>
   );
 }
+
 
 //EditAccountModal
 interface EditAccountModalProps {

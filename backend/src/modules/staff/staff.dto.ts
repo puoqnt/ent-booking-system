@@ -12,6 +12,7 @@ export const createStaffDto = z
     phone: z.string().min(10, "Số điện thoại không hợp lệ"),
     gender: z.enum(["male", "female", "other"]).optional(),
     avatarUrl: z.string().url("URL avatar không hợp lệ").optional(),
+    position: z.string().optional(),
   })
   .refine(
     (data) => {
@@ -35,6 +36,7 @@ export const updateStaffDto = z.object({
   phone: z.string().min(10, "Số điện thoại không hợp lệ").optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
   avatarUrl: z.string().url("URL avatar không hợp lệ").optional(),
+  position: z.string().optional(),
 });
 
 // Nhân viên tự cập nhật hồ sơ cá nhân
@@ -43,6 +45,7 @@ export const updateStaffProfileDto = z.object({
   phone: z.string().min(10, "Số điện thoại không hợp lệ").optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
   avatarUrl: z.string().url("URL avatar không hợp lệ").optional(),
+  position: z.string().optional(),
 });
 
 // Admin tìm kiếm nhân viên
@@ -58,3 +61,4 @@ export type CreateStaffDto = z.infer<typeof createStaffDto>;
 export type UpdateStaffDto = z.infer<typeof updateStaffDto>;
 export type UpdateStaffProfileDto = z.infer<typeof updateStaffProfileDto>;
 export type FilterStaffDto = z.infer<typeof filterStaffDto>;
+

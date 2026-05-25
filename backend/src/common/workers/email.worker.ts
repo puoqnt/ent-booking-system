@@ -98,13 +98,12 @@ export const emailWorker = new Worker<EmailJobData>(
       data: { reminderSent: true, reminderSentAt: new Date() },
     });
 
-    // Ghi log vào AppointmentReminder
+    // Ghi log vào AppointmentReminder (tìm theo appointmentId + pending)
     await prisma.appointmentReminder
-      .update({
+      .updateMany({
         where: {
-          // Tìm bản ghi reminder đang pending cho job này
-          // Dùng appointmentId + reminderType để update
-          id: job.id ?? "",
+          appointmentId,
+          status: "pending",
         },
         data: { status: "sent", sentAt: new Date() },
       })

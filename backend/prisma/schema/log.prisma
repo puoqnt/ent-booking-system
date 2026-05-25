@@ -28,20 +28,3 @@ model EmailLog {
 
   @@map("email_logs")
 }
-
-model SmsLog {
-  id           String    @id @default(uuid()) @db.Uuid
-  phone        String    @db.VarChar(20)
-  message      String
-  status       SmsStatus @default(pending)
-  provider     String?   @db.VarChar(50)
-  referenceId  String?   @db.VarChar(100)
-  paymentId    String?   @db.Uuid
-  sentAt       DateTime?
-  deliveredAt  DateTime?
-  errorMessage String?
-  retryCount   Int       @default(0)
-  createdAt    DateTime  @default(now())
-
-  @@map("sms_logs")
-}

@@ -273,7 +273,7 @@ export default function ChangePasswordModal({
                     ) : isAdminMode ? (
                       "Đặt lại mật khẩu"
                     ) : (
-                      "Xác nhận đổi mật khẩu"
+                      "Đổi mật khẩu"
                     )}
                   </button>
                 </div>

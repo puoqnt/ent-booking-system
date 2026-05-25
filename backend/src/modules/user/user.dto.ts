@@ -60,3 +60,31 @@ export type UpdateUserDto = z.infer<typeof updateUserDto>;
 export type AdminResetPasswordDto = z.infer<typeof adminResetPasswordDto>;
 export type UpdateMyProfileDto = z.infer<typeof updateMyProfileDto>;
 export type ChangePasswordDto = z.infer<typeof changePasswordDto>;
+
+// [Admin] Tra cứu hồ sơ theo số điện thoại + role
+export const lookupByPhoneDto = z.object({
+  phone: z.string().min(9, "Số điện thoại không hợp lệ"),
+  roleId: z
+    .string()
+    .transform((val) => parseInt(val, 10))
+    .refine((val) => !isNaN(val) && val > 0, { message: "roleId không hợp lệ" }),
+});
+
+// [Admin] Tạo tài khoản + liên kết hồ sơ
+export const createUserDto = z.object({
+  phone: z.string().min(9, "Số điện thoại không hợp lệ"),
+  roleId: z.number().int().positive("roleId phải là số nguyên dương"),
+  email: z.string().email("Email không hợp lệ"),
+  password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
+});
+
+// [Admin] Gán lại liên kết hồ sơ ↔ tài khoản
+export const relinkUserDto = z.object({
+  profileId: z.string().uuid("profileId phải là UUID hợp lệ"),
+  newUserId: z.string().uuid("newUserId phải là UUID hợp lệ"),
+  profileType: z.enum(["staff", "patient", "doctor"]),
+});
+
+export type LookupByPhoneDto = z.infer<typeof lookupByPhoneDto>;
+export type CreateUserDto = z.infer<typeof createUserDto>;
+export type RelinkUserDto = z.infer<typeof relinkUserDto>;

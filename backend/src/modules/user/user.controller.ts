@@ -6,6 +6,9 @@ import {
   adminResetPasswordDto,
   updateMyProfileDto,
   changePasswordDto,
+  lookupByPhoneDto,
+  createUserDto,
+  relinkUserDto,
 } from "./user.dto";
 
 export const userController = {
@@ -178,6 +181,61 @@ export const userController = {
       res.json(data);
     } catch (error) {
       res.status(500).json({ message: "Lỗi server" });
+    }
+  },
+
+  // [Admin] Tra cứu hồ sơ theo phone + roleId
+  lookupProfile: async (req: Request, res: Response) => {
+    try {
+      const parsed = lookupByPhoneDto.safeParse(req.query);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Query không hợp lệ", errors: parsed.error.flatten() });
+      }
+
+      const { data, error } = await userService.lookupProfileByPhone(parsed.data);
+
+      if (error) return res.status(400).json({ message: error });
+      if (!data) return res.status(404).json({ message: "Không tìm thấy hồ sơ với số điện thoại này" });
+
+      res.json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Lỗi server" });
+    }
+  },
+
+  // [Admin] Tạo tài khoản + liên kết hồ sơ
+  createUser: async (req: Request, res: Response) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+
+      const parsed = createUserDto.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Dữ liệu không hợp lệ", errors: parsed.error.flatten() });
+      }
+
+      const result = await userService.createUserWithLink(parsed.data, req.user.userId);
+      res.status(201).json({ message: "Tạo tài khoản thành công", data: result });
+    } catch (error: any) {
+      const status = error?.statusCode ?? 500;
+      res.status(status).json({ message: error?.message ?? "Lỗi server" });
+    }
+  },
+
+  // [Admin] Gán lại liên kết hồ sơ ↔ tài khoản
+  relinkProfile: async (req: Request, res: Response) => {
+    try {
+      if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
+
+      const parsed = relinkUserDto.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Dữ liệu không hợp lệ", errors: parsed.error.flatten() });
+      }
+
+      const result = await userService.relinkProfile(parsed.data, req.user.userId);
+      res.json(result);
+    } catch (error: any) {
+      const status = error?.statusCode ?? 500;
+      res.status(status).json({ message: error?.message ?? "Lỗi server" });
     }
   },
 };

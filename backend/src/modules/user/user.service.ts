@@ -7,6 +7,9 @@ import {
   AdminResetPasswordDto,
   UpdateMyProfileDto,
   ChangePasswordDto,
+  LookupByPhoneDto,
+  CreateUserDto,
+  RelinkUserDto,
 } from "./user.dto";
 
 export const userService = {
@@ -297,5 +300,165 @@ export const userService = {
     });
 
     return { data: { message: "Đổi mật khẩu thành công" }, error: null };
+  },
+
+  // [Admin] Tra cứu hồ sơ theo phone + roleId
+  lookupProfileByPhone: async (data: LookupByPhoneDto) => {
+    // Lấy role name từ roleId
+    const role = await prisma.role.findUnique({ where: { id: data.roleId } });
+    if (!role) return { data: null, error: "Role không tồn tại" };
+
+    const roleName = role.name.toLowerCase();
+
+    let profile: { id: string; fullName: string; phone: string | null; avatarUrl?: string | null; userId?: string | null } | null = null;
+
+    if (roleName === "doctor") {
+      profile = await prisma.doctor.findFirst({
+        where: { phone: data.phone, deletedAt: null },
+        select: { id: true, fullName: true, phone: true, avatarUrl: true, userId: true },
+      });
+    } else if (roleName === "patient") {
+      profile = await prisma.patient.findFirst({
+        where: { phone: data.phone, deletedAt: null },
+        select: { id: true, fullName: true, phone: true, avatarUrl: true, userId: true },
+      });
+    } else {
+      // admin, nurse, pharmacist, receptionist → Staff
+      profile = await prisma.staff.findFirst({
+        where: { phone: data.phone, deletedAt: null },
+        select: { id: true, fullName: true, phone: true, avatarUrl: true, userId: true },
+      });
+    }
+
+    if (!profile) return { data: null, error: null };
+
+    return {
+      data: {
+        id: profile.id,
+        fullName: profile.fullName,
+        phone: profile.phone,
+        avatarUrl: profile.avatarUrl ?? null,
+        hasAccount: profile.userId !== null,
+        profileType: roleName === "doctor" ? "doctor" : roleName === "patient" ? "patient" : "staff",
+      },
+      error: null,
+    };
+  },
+
+  // [Admin] Tạo tài khoản User + gán liên kết hồ sơ
+  createUserWithLink: async (data: CreateUserDto, adminUserId: string) => {
+    const role = await prisma.role.findUnique({ where: { id: data.roleId } });
+    if (!role) throw new AppError("Role không tồn tại", 400);
+
+    const roleName = role.name.toLowerCase();
+
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Tìm hồ sơ theo phone
+      let profile: { id: string; fullName: string; userId: string | null } | null = null;
+      let profileTable: "doctor" | "patient" | "staff";
+
+      if (roleName === "doctor") {
+        profile = await tx.doctor.findFirst({
+          where: { phone: data.phone, deletedAt: null },
+          select: { id: true, fullName: true, userId: true },
+        });
+        profileTable = "doctor";
+      } else if (roleName === "patient") {
+        profile = await tx.patient.findFirst({
+          where: { phone: data.phone, deletedAt: null },
+          select: { id: true, fullName: true, userId: true },
+        });
+        profileTable = "patient";
+      } else {
+        profile = await tx.staff.findFirst({
+          where: { phone: data.phone, deletedAt: null },
+          select: { id: true, fullName: true, userId: true },
+        });
+        profileTable = "staff";
+      }
+
+      if (!profile) throw new AppError("Không tìm thấy hồ sơ với số điện thoại này", 404);
+      if (profile.userId !== null) throw new AppError("Số điện thoại này đã có tài khoản, không thể tạo mới", 409);
+
+      // 2. Kiểm tra email chưa dùng
+      const existingUser = await tx.user.findUnique({ where: { email: data.email } });
+      if (existingUser) throw new AppError("Email này đã được sử dụng", 409);
+
+      // 3. Hash password
+      const hashedPassword = await bcrypt.hash(data.password, 10);
+
+      // 4. Tạo User
+      const newUser = await tx.user.create({
+        data: {
+          email: data.email,
+          password: hashedPassword,
+          roleId: data.roleId,
+          isActive: true,
+          isVerified: true,
+        },
+        select: { id: true, email: true, roleId: true, createdAt: true },
+      });
+
+      // 5. Gán userId vào hồ sơ tương ứng
+      if (profileTable === "doctor") {
+        await tx.doctor.update({ where: { id: profile!.id }, data: { userId: newUser.id } });
+      } else if (profileTable === "patient") {
+        await tx.patient.update({ where: { id: profile!.id }, data: { userId: newUser.id } });
+      } else {
+        await tx.staff.update({ where: { id: profile!.id }, data: { userId: newUser.id } });
+      }
+
+      // 6. Ghi AuditLog
+      await tx.auditLog.create({
+        data: {
+          userId: adminUserId,
+          action: "CREATE_USER_WITH_LINK",
+          tableName: "users",
+          recordId: newUser.id,
+          newValues: { email: data.email, roleId: data.roleId, profileId: profile!.id, profileTable },
+        },
+      });
+
+      return { user: newUser, profileId: profile!.id, profileName: profile!.fullName };
+    });
+
+    return result;
+  },
+
+  // [Admin] Gán lại liên kết hồ sơ ↔ tài khoản
+  relinkProfile: async (data: RelinkUserDto, adminUserId: string) => {
+    await prisma.$transaction(async (tx) => {
+      // 1. Kiểm tra newUserId tồn tại
+      const targetUser = await tx.user.findUnique({ where: { id: data.newUserId, deletedAt: null } });
+      if (!targetUser) throw new AppError("Tài khoản đích không tồn tại", 404);
+
+      // 2. Unlink + relink theo profileType
+      if (data.profileType === "doctor") {
+        const doc = await tx.doctor.findUnique({ where: { id: data.profileId } });
+        if (!doc) throw new AppError("Không tìm thấy hồ sơ bác sĩ", 404);
+        await tx.doctor.update({ where: { id: data.profileId }, data: { userId: data.newUserId } });
+      } else if (data.profileType === "patient") {
+        const pat = await tx.patient.findUnique({ where: { id: data.profileId } });
+        if (!pat) throw new AppError("Không tìm thấy hồ sơ bệnh nhân", 404);
+        await tx.patient.update({ where: { id: data.profileId }, data: { userId: data.newUserId } });
+      } else {
+        const staff = await tx.staff.findUnique({ where: { id: data.profileId } });
+        if (!staff) throw new AppError("Không tìm thấy hồ sơ nhân viên", 404);
+        await tx.staff.update({ where: { id: data.profileId }, data: { userId: data.newUserId } });
+      }
+
+      // 3. Ghi AuditLog
+      await tx.auditLog.create({
+        data: {
+          userId: adminUserId,
+          action: "RELINK_PROFILE",
+          tableName: data.profileType + "s",
+          recordId: data.profileId,
+          newValues: { newUserId: data.newUserId, profileType: data.profileType },
+        },
+      });
+    });
+
+    return { message: "Gán lại liên kết thành công" };
   },
 };

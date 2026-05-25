@@ -3,7 +3,6 @@ import { timeslotController } from "./timeslot.controller";
 import { authGuard } from "../../common/guards/auth.guard";
 import { AdminGuard, AppointmentGuard } from "../../common/guards/role.guard";
 
-
 const router = Router();
 
 /**
@@ -60,7 +59,17 @@ router.get("/", authGuard, AppointmentGuard, timeslotController.getAllAdmin);
  *     tags: [Timeslots]
  *     summary: Xóa slot chưa có booking (Admin)
  */
-router.patch("/:id", authGuard, AppointmentGuard, timeslotController.updateSlot);
-router.delete("/:id", authGuard, AppointmentGuard, timeslotController.deleteSlot);
+router.patch(
+  "/:id",
+  authGuard,
+  AppointmentGuard,
+  timeslotController.updateSlot,
+);
+router.delete(
+  "/:id",
+  authGuard,
+  AppointmentGuard,
+  timeslotController.deleteSlot,
+);
 
 export default router;

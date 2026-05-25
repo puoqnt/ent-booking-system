@@ -3,7 +3,7 @@ import { AppError } from "../../common/middlewares/error.middleware";
 import { FilterNotificationDto } from "./notification.dto";
 
 export const notificationService = {
-  // Lấy thông báo của user đang đăng nhập (phân trang)
+  // Lấy thông báo của user
   getByUserId: async (userId: string, query: FilterNotificationDto) => {
     const { page, limit } = query;
     const skip = (page - 1) * limit;

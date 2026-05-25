@@ -1,4 +1,8 @@
-# Task: Thêm Role Lễ Tân & Dược Sĩ — ENT Booking System
+# Role Lễ Tân & Dược Sĩ — ENT Booking System
+
+_Cập nhật lần cuối: 2026-05-25_
+
+> **Trạng thái:** Đã triển khai đầy đủ. Các route `/receptionist` và `/pharmacist` đang hoạt động. Guards `AppointmentGuard` và `PharmacyGuard` đã được áp dụng. Tài liệu này là reference cho pattern guard và route protection theo role.
 
 > ⚠️ Đọc kỹ `core_principles.md` trước khi code. Tài liệu này là bộ luật thép tối thượng.
 

@@ -77,12 +77,13 @@ export const doctorService = {
     });
     const slug = existingSlug ? `${baseSlug}-${Date.now()}` : baseSlug;
 
-    const { practiceStartDate, userId, ...rest } = data;
+    const { practiceStartDate, userId, qualification, ...rest } = data;
 
     return await prisma.doctor.create({
       data: {
         ...rest,
         slug,
+        qualification: qualification || undefined,
         practiceStartDate: practiceStartDate
           ? new Date(practiceStartDate)
           : undefined,
@@ -104,12 +105,13 @@ export const doctorService = {
         throw new Error("Số chứng chỉ hành nghề đã được sử dụng");
     }
 
-    const { practiceStartDate, userId, ...rest } = data;
+    const { practiceStartDate, userId, qualification, ...rest } = data;
 
     return await prisma.doctor.update({
       where: { id },
       data: {
         ...rest,
+        qualification: qualification || undefined,
         practiceStartDate: practiceStartDate
           ? new Date(practiceStartDate)
           : undefined,

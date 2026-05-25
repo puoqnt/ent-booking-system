@@ -30,7 +30,12 @@ const staffRoutes = Router();
  *     responses:
  *       200: { description: Cập nhật thành công }
  */
-staffRoutes.patch("/profile", authGuard, validateData(updateStaffProfileDto), staffController.updateMyProfile);
+staffRoutes.patch(
+  "/profile",
+  authGuard,
+  validateData(updateStaffProfileDto),
+  staffController.updateMyProfile,
+);
 
 /**
  * @swagger
@@ -63,8 +68,20 @@ staffRoutes.patch("/profile", authGuard, validateData(updateStaffProfileDto), st
  *     responses:
  *       200: { description: Danh sách nhân viên }
  */
-staffRoutes.post("/", authGuard, AdminGuard, validateData(createStaffDto), staffController.create);
-staffRoutes.get("/", authGuard, AdminGuard, validateData(filterStaffDto, "query"), staffController.getAll);
+staffRoutes.post(
+  "/",
+  authGuard,
+  AdminGuard,
+  validateData(createStaffDto),
+  staffController.create,
+);
+staffRoutes.get(
+  "/",
+  authGuard,
+  AdminGuard,
+  validateData(filterStaffDto, "query"),
+  staffController.getAll,
+);
 
 /**
  * @swagger
@@ -101,7 +118,13 @@ staffRoutes.get("/", authGuard, AdminGuard, validateData(filterStaffDto, "query"
  *       200: { description: Đã xóa }
  */
 staffRoutes.get("/:id", authGuard, AdminGuard, staffController.getById);
-staffRoutes.patch("/:id", authGuard, AdminGuard, validateData(updateStaffDto), staffController.update);
+staffRoutes.patch(
+  "/:id",
+  authGuard,
+  AdminGuard,
+  validateData(updateStaffDto),
+  staffController.update,
+);
 staffRoutes.delete("/:id", authGuard, AdminGuard, staffController.softDelete);
 
 export default staffRoutes;

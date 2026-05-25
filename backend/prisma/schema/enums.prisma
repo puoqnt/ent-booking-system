@@ -89,10 +89,3 @@ enum EmailStatus {
   failed
   bounced
 }
-
-enum SmsStatus {
-  pending
-  sent
-  failed
-  delivered
-}

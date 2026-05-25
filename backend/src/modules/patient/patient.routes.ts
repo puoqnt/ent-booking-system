@@ -20,7 +20,12 @@ const router = Router();
  *     responses:
  *       200: { description: Danh sách bệnh nhân khớp SĐT }
  */
-router.get("/search", authGuard, AppointmentGuard, patientController.searchByPhone);
+router.get(
+  "/search",
+  authGuard,
+  AppointmentGuard,
+  patientController.searchByPhone,
+);
 
 /**
  * @swagger
@@ -93,6 +98,11 @@ router.get("/", authGuard, AppointmentGuard, patientController.getAll);
  */
 router.get("/:id", authGuard, AppointmentGuard, patientController.getById);
 router.patch("/:id", authGuard, AppointmentGuard, patientController.update);
-router.delete("/:id", authGuard, AppointmentGuard, patientController.softDelete);
+router.delete(
+  "/:id",
+  authGuard,
+  AppointmentGuard,
+  patientController.softDelete,
+);
 
 export default router;

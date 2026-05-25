@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   CalendarPlus,
   Users,
+  Users2,
   Stethoscope,
   CalendarDays,
   BarChart3,
@@ -129,6 +130,13 @@ export const adminNavGroups: AdminNavGroup[] = [
         icon: Stethoscope,
         href: ROUTES.ADMIN_DOCTORS,
         description: "Hồ sơ, chuyên môn & trạng thái nhận bệnh",
+      },
+      {
+        id: "staff",
+        title: "Nhân viên",
+        icon: Users2,
+        href: ROUTES.ADMIN_STAFF,
+        description: "Danh sách nhân viên, vị trí & liên kết tài khoản",
       },
       {
         id: "accounts",

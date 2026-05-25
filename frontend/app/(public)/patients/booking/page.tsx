@@ -113,7 +113,7 @@ export default function BookingPage() {
             </span>
           </h1>
           <p className="text-slate-500 font-medium">
-            Điền thông tin bên dưới để trải nghiệm dịch vụ y tế không chờ đợi.
+            Điền thông tin bên dưới để trải nghiệm dịch vụ y tế khám bệnh của chúng tôi.
           </p>
         </div>
 

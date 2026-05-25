@@ -9,6 +9,9 @@ import {
   adminResetPasswordDto,
   updateMyProfileDto,
   changePasswordDto,
+  lookupByPhoneDto,
+  createUserDto,
+  relinkUserDto,
 } from "./user.dto";
 
 const userRoutes = Router();
@@ -87,6 +90,75 @@ userRoutes.get("/roles", authGuard, AdminGuard, userController.getAllRoles);
  *       200: { description: Danh sách users }
  */
 userRoutes.get("/", authGuard, AdminGuard, validateData(filterUserDto, "query"), userController.getAll);
+
+/**
+ * @swagger
+ * /api/users/lookup:
+ *   get:
+ *     tags: [Users]
+ *     summary: Tra cứu hồ sơ Staff/Patient/Doctor theo số điện thoại + role (Admin)
+ *     parameters:
+ *       - in: query
+ *         name: phone
+ *         required: true
+ *         schema: { type: string }
+ *       - in: query
+ *         name: roleId
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Thông tin hồ sơ + hasAccount }
+ *       404: { description: Không tìm thấy hồ sơ }
+ */
+userRoutes.get("/lookup", authGuard, AdminGuard, userController.lookupProfile);
+
+/**
+ * @swagger
+ * /api/users:
+ *   post:
+ *     tags: [Users]
+ *     summary: Tạo tài khoản + liên kết hồ sơ qua số điện thoại (Admin)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [phone, roleId, email, password]
+ *             properties:
+ *               phone:    { type: string }
+ *               roleId:   { type: integer }
+ *               email:    { type: string }
+ *               password: { type: string }
+ *     responses:
+ *       201: { description: Tạo tài khoản thành công }
+ *       409: { description: Đã có tài khoản hoặc email trùng }
+ *       404: { description: Không tìm thấy hồ sơ }
+ */
+userRoutes.post("/", authGuard, AdminGuard, validateData(createUserDto), userController.createUser);
+
+/**
+ * @swagger
+ * /api/users/relink:
+ *   post:
+ *     tags: [Users]
+ *     summary: Gán lại liên kết hồ sơ sang tài khoản khác (Admin)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [profileId, newUserId, profileType]
+ *             properties:
+ *               profileId:   { type: string }
+ *               newUserId:   { type: string }
+ *               profileType: { type: string, enum: [staff, patient, doctor] }
+ *     responses:
+ *       200: { description: Gán lại thành công }
+ *       404: { description: Không tìm thấy hồ sơ hoặc tài khoản }
+ */
+userRoutes.post("/relink", authGuard, AdminGuard, validateData(relinkUserDto), userController.relinkProfile);
 
 /**
  * @swagger
