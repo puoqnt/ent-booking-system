@@ -3,6 +3,8 @@ import "./globals.css";
 import AuthProvider from "@/components/auth-provider";
 import { getSession } from "@/services/session.service";
 
+export const dynamic = "force-dynamic";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

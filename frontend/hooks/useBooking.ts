@@ -9,6 +9,8 @@ import { userApi } from "@/services/user.service";
 import type { CreateAppointmentPayload } from "@/types/appointment";
 
 import { BOOKING_CONSTANTS } from "@/constants/booking";
+import dayjs from "dayjs";
+import { TZ, todayVN } from "@/lib/datetime";
 
 export function useBooking() {
   const { user } = useAuthStore();
@@ -93,11 +95,28 @@ export function useBooking() {
     const sessionSlots = store.slots.filter(
       (s) => s.session === store.selectedSession,
     );
-    const map = new Map<string, (typeof sessionSlots)[0]>();
+
+    // Kiểm tra xem ngày chọn có phải hôm nay không
+    const isToday = store.selectedDate === todayVN();
+    const nowLocal = dayjs().tz(TZ);
+
+    const map = new Map<string, (typeof sessionSlots)[0] & { isPassed?: boolean }>();
 
     for (const slot of sessionSlots) {
+      let isPassed = false;
+      if (isToday) {
+        const localEndTime = dayjs(slot.endTime).tz(TZ);
+        const slotEndTimeToday = dayjs()
+          .tz(TZ)
+          .hour(localEndTime.hour())
+          .minute(localEndTime.minute())
+          .second(0)
+          .millisecond(0);
+        isPassed = slotEndTimeToday.isBefore(nowLocal) || slotEndTimeToday.isSame(nowLocal);
+      }
+
       if (!map.has(slot.startTime)) {
-        map.set(slot.startTime, { ...slot });
+        map.set(slot.startTime, { ...slot, isPassed });
       } else {
         const existing = map.get(slot.startTime)!;
         if (
@@ -108,6 +127,7 @@ export function useBooking() {
         }
         existing.bookedCount += slot.bookedCount;
         existing.maxPatients += slot.maxPatients;
+        existing.isPassed = existing.isPassed || isPassed;
       }
     }
 
@@ -118,7 +138,7 @@ export function useBooking() {
       const tb = db.getUTCHours() * 60 + db.getUTCMinutes();
       return ta - tb;
     });
-  }, [store.slots, store.selectedSession]);
+  }, [store.slots, store.selectedSession, store.selectedDate]);
 
   const needsPatientInfo = !user || !store.bookForSelf;
 

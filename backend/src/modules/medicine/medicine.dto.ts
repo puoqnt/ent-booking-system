@@ -6,6 +6,7 @@ export const CreateMedicineDto = z.object({
   usageRoute: z.string().max(100).optional(),
   description: z.string().optional(),
   quantity: z.number().int().nonnegative().optional().default(0),
+  price: z.number().int().nonnegative().optional().default(0),
   categoryId: z.string().uuid("Danh mục không hợp lệ"),
 });
 

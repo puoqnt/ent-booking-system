@@ -24,6 +24,7 @@ import medicineRoutes from "./modules/medicine/medicine.routes";
 import sessionConfigRoutes from "./modules/session-config/session-config.routes";
 import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
 import reportsRoutes from "./modules/reports/reports.routes";
+import medicalServiceRoutes from "./modules/medical-service/medical-service.routes";
 import "./common/workers/email.worker"; // Khởi động BullMQ email worker
 
 
@@ -74,6 +75,7 @@ app.use(authMiddleware);
 // API Routes
 app.use("/api/categories", categoryRoutes);
 app.use("/api/medicines", medicineRoutes);
+app.use("/api/medical-services", medicalServiceRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/audit-logs", auditLogRoutes);
 

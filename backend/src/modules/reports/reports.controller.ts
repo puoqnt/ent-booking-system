@@ -17,13 +17,29 @@ function parseDateRange(
 ): { from: Date; to: Date } {
   const now = new Date();
 
-  const from = fromStr
-    ? new Date(fromStr + "T00:00:00.000Z")
-    : new Date(now.getFullYear(), now.getMonth(), 1); // Đầu tháng
+  let from: Date;
+  if (fromStr) {
+    from = new Date(fromStr + "T00:00:00.000Z");
+    from.setUTCHours(from.getUTCHours() - 7); // Shift back 7 hours to align with Vietnam 00:00:00
+  } else {
+    // Đầu tháng hiện tại theo múi giờ Việt Nam
+    const todayVN = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+    const firstDayVN = new Date(Date.UTC(todayVN.getUTCFullYear(), todayVN.getUTCMonth(), 1, 0, 0, 0, 0));
+    firstDayVN.setUTCHours(firstDayVN.getUTCHours() - 7);
+    from = firstDayVN;
+  }
 
-  const to = toStr
-    ? new Date(toStr + "T23:59:59.999Z")
-    : new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999); // Cuối tháng
+  let to: Date;
+  if (toStr) {
+    to = new Date(toStr + "T23:59:59.999Z");
+    to.setUTCHours(to.getUTCHours() - 7); // Shift back 7 hours to align with Vietnam 23:59:59.999
+  } else {
+    // Cuối tháng hiện tại theo múi giờ Việt Nam
+    const todayVN = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+    const lastDayVN = new Date(Date.UTC(todayVN.getUTCFullYear(), todayVN.getUTCMonth() + 1, 0, 23, 59, 59, 999));
+    lastDayVN.setUTCHours(lastDayVN.getUTCHours() - 7);
+    to = lastDayVN;
+  }
 
   return { from, to };
 }
@@ -32,12 +48,8 @@ function isValidGranularity(g: string): g is Granularity {
   return ["day", "week", "month", "year"].includes(g);
 }
 
-// ─── Controllers
 
 export const reportsController = {
-  /**
-   * GET /api/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=day|week|month|year
-   */
   getRevenue: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const {
@@ -64,9 +76,6 @@ export const reportsController = {
     }
   },
 
-  /**
-   * GET /api/reports/patients?from=YYYY-MM-DD&to=YYYY-MM-DD
-   */
   getPatients: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { from: fromStr, to: toStr } = req.query as Record<string, string>;
@@ -79,9 +88,6 @@ export const reportsController = {
     }
   },
 
-  /**
-   * GET /api/reports/medicines?from=YYYY-MM-DD&to=YYYY-MM-DD
-   */
   getMedicines: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { from: fromStr, to: toStr } = req.query as Record<string, string>;

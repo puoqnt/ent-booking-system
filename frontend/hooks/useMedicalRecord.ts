@@ -2,11 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import { appointmentApi } from "@/services/appointment.service";
 import { medicineService } from "@/services/medicine.service";
 import { medicalRecordApi } from "@/services/medical-record.service";
+import { medicalServiceApi } from "@/services/medical-service.service";
 import { AppointmentResponse } from "@/types/appointment";
 import {
   MedicineResponse,
   PrescriptionItem,
   VitalSigns,
+  MedicalServiceResponse,
 } from "@/types/medical-record";
 import { message } from "antd";
 import dayjs from "dayjs";
@@ -15,6 +17,8 @@ import dayjs from "dayjs";
 export function useMedicalRecord() {
   const [appointments, setAppointments] = useState<AppointmentResponse[]>([]);
   const [medicines, setMedicines] = useState<MedicineResponse[]>([]);
+  const [servicesList, setServicesList] = useState<MedicalServiceResponse[]>([]);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [loadingList, setLoadingList] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -82,6 +86,7 @@ export function useMedicalRecord() {
       setPrescription([
         { medicineId: "", quantity: 1, usageRoute: "", instruction: "" },
       ]);
+      setSelectedServiceIds([]);
       setAttachments([]);
     }
   }, [selectedAppointment]);
@@ -98,6 +103,7 @@ export function useMedicalRecord() {
     notes.trim() !== "" ||
     vitalOther.trim() !== "" ||
     Object.values(vitalSigns).some((v) => v !== undefined && v !== "") ||
+    selectedServiceIds.length > 0 ||
     prescription.some(
       (item) => item.medicineId || item.instruction || item.quantity > 1,
     );
@@ -130,10 +136,21 @@ export function useMedicalRecord() {
     }
   }, []);
 
+  //  Fetch Services
+  const fetchServices = useCallback(async () => {
+    try {
+      const res = await medicalServiceApi.getAll({ isActive: true });
+      if (res.success) setServicesList(res.data);
+    } catch (error) {
+      console.error("Failed to fetch services", error);
+    }
+  }, []);
+
   useEffect(() => {
     fetchWaitingPatients();
     fetchMedicines();
-  }, [fetchWaitingPatients, fetchMedicines]);
+    fetchServices();
+  }, [fetchWaitingPatients, fetchMedicines, fetchServices]);
 
   //  Prescription Actions
   const addMedication = () => {
@@ -231,6 +248,7 @@ export function useMedicalRecord() {
         vitalSigns: hasVitalSigns ? vitalSigns : undefined,
         vitalOther: vitalOther || undefined,
         prescriptionItems: cleanPrescription,
+        serviceIds: selectedServiceIds,
         attachments: attachments,
       });
 
@@ -239,6 +257,7 @@ export function useMedicalRecord() {
       // Reset
       setSelectedAppointment(null);
       setAttachments([]);
+      setSelectedServiceIds([]);
       fetchWaitingPatients();
     } catch (error: unknown) {
       console.error("Save medical record error:", error);
@@ -251,6 +270,9 @@ export function useMedicalRecord() {
   return {
     appointments,
     medicines,
+    servicesList,
+    selectedServiceIds,
+    setSelectedServiceIds,
     loadingList,
     isSubmitting,
     selectedAppointment,

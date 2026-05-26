@@ -46,7 +46,55 @@ export const medicalRecordService = {
 
     const result = await prisma.$transaction(async (tx) => {
       // Tạo bệnh án
-      const { prescriptionItems, ...rest } = data;
+      const { prescriptionItems, serviceIds, ...rest } = data;
+
+      // 1. Tìm giá và lưu snapshot cho từng thuốc kê đơn
+      let prescriptionWithPrices: {
+        medicineId: string;
+        quantity: number;
+        usageRoute: string | null;
+        instruction: string | null;
+        price: number;
+      }[] = [];
+      if (prescriptionItems && prescriptionItems.length > 0) {
+        const medicineIds = prescriptionItems.map((item) => item.medicineId);
+        const medicines = await tx.medicine.findMany({
+          where: { id: { in: medicineIds } },
+          select: { id: true, price: true },
+        });
+        const priceMap = new Map(medicines.map((m) => [m.id, m.price]));
+        prescriptionWithPrices = prescriptionItems.map((item) => ({
+          medicineId: item.medicineId,
+          quantity: item.quantity,
+          usageRoute: item.usageRoute?.toLowerCase().trim() || null,
+          instruction: item.instruction || null,
+          price: priceMap.get(item.medicineId) || 0,
+        }));
+      }
+
+      // 2. Tìm giá và lưu snapshot cho từng dịch vụ kỹ thuật được chỉ định
+      let servicesWithPrices: {
+        serviceId: string;
+        price: number;
+      }[] = [];
+      if (serviceIds && serviceIds.length > 0) {
+        const dbServices = await tx.medicalService.findMany({
+          where: { id: { in: serviceIds }, isActive: true },
+          select: { id: true, price: true },
+        });
+        const serviceMap = new Map(dbServices.map((s) => [s.id, s.price]));
+        servicesWithPrices = serviceIds.map((sid: string) => {
+          const price = serviceMap.get(sid);
+          if (price === undefined) {
+            throw new AppError(`Dịch vụ khám không tồn tại hoặc đã bị vô hiệu hóa: ${sid}`, 400);
+          }
+          return {
+            serviceId: sid,
+            price: price,
+          };
+        });
+      }
+
       const record = await tx.medicalRecord.create({
         data: {
           ...rest,
@@ -54,17 +102,21 @@ export const medicalRecordService = {
           createdBy: createdByUserId,
           attachments: data.attachments || [],
           // Nếu có prescriptionItems, tạo luôn
-          ...(prescriptionItems &&
-            prescriptionItems.length > 0 && {
-              prescriptionItems: {
-                createMany: {
-                  data: prescriptionItems.map((item) => ({
-                    ...item,
-                    usageRoute: item.usageRoute?.toLowerCase().trim() || null,
-                  })),
-                },
+          ...(prescriptionWithPrices.length > 0 && {
+            prescriptionItems: {
+              createMany: {
+                data: prescriptionWithPrices,
               },
-            }),
+            },
+          }),
+          // Nếu có dịch vụ chỉ định, tạo luôn
+          ...(servicesWithPrices.length > 0 && {
+            services: {
+              createMany: {
+                data: servicesWithPrices,
+              },
+            },
+          }),
         },
         include: {
           appointment: {
@@ -86,6 +138,9 @@ export const medicalRecordService = {
           },
           prescriptionItems: {
             include: { medicine: true },
+          },
+          services: {
+            include: { service: true },
           },
         },
       });
@@ -155,6 +210,9 @@ export const medicalRecordService = {
           prescriptionItems: {
             include: { medicine: true },
           },
+          services: {
+            include: { service: true },
+          },
         },
         orderBy: { createdAt: "desc" },
       });
@@ -183,6 +241,9 @@ export const medicalRecordService = {
         prescriptionItems: {
           include: { medicine: true },
         },
+        services: {
+          include: { service: true },
+        },
       },
     });
     if (!record)
@@ -208,6 +269,9 @@ export const medicalRecordService = {
         },
         prescriptionItems: {
           include: { medicine: true },
+        },
+        services: {
+          include: { service: true },
         },
       },
       orderBy: { createdAt: "desc" },

@@ -49,7 +49,13 @@ instance.interceptors.response.use(
     const isAuthMeEndpoint = url.includes("/auth/me");
     const isPublicAuthEndpoint = url.includes("/auth/login") || url.includes("/auth/register");
 
-    if (status === 401 && !isRefreshEndpoint && !isPublicAuthEndpoint && !originalRequest._retried) {
+    if (
+      status === 401 &&
+      typeof window !== "undefined" && // Chỉ thực hiện refresh token ở client-side (trình duyệt)
+      !isRefreshEndpoint &&
+      !isPublicAuthEndpoint &&
+      !originalRequest._retried
+    ) {
       // Đánh dấu đã retry để không loop
       originalRequest._retried = true;
 
@@ -78,6 +84,8 @@ instance.interceptors.response.use(
           // Chỉ redirect nếu không phải đang ở trang login
           if (window.location.pathname !== "/auth/login" && !isAuthMeEndpoint) {
             window.location.href = "/auth/login";
+            // Trả về một pending promise không bao giờ resolve/reject để chặn báo lỗi đỏ (unhandled reject) trong khi trình duyệt chuyển trang
+            return new Promise(() => {});
           }
         }
 

@@ -8,18 +8,19 @@ Quy trình này mô tả hoạt động của bộ phận Dược sĩ từ lúc 
 
 ## 2. Các bên tham gia
 
-| Bên tham gia                       | Vai trò trong quy trình                            |
-| :--------------------------------- | :------------------------------------------------- |
-| **Bệnh nhân**                      | Nhận thuốc và thanh toán tiền thuốc                |
-| **Dược sĩ / Nhân viên quầy thuốc** | Tra cứu đơn, kiểm tra, cấp phát thuốc thực tế      |
-| **Hệ thống phòng khám**            | Hiển thị đơn thuốc, cập nhật trạng thái và tồn kho |
+| Bên tham gia                       | Vai trò trong quy trình                                              |
+| :--------------------------------- | :------------------------------------------------------------------- |
+| **Bệnh nhân**                      | Nhận hóa đơn, thanh toán và nhận thuốc                               |
+| **Dược sĩ / Nhân viên quầy thuốc** | Tra cứu đơn, xác nhận hóa đơn, thu tiền, in hóa đơn, cấp phát thuốc |
+| **Hệ thống phòng khám**            | Hiển thị hóa đơn tổng hợp, ghi nhận thanh toán, cập nhật tồn kho    |
 
 ---
 
 ## 3. Điều kiện tiên quyết
 
-- Bác sĩ đã hoàn tất ca khám và lưu đơn thuốc trong hệ thống.
+- Bác sĩ đã hoàn tất ca khám, lưu hồ sơ bệnh án và đơn thuốc trong hệ thống.
 - Lịch hẹn đang ở trạng thái **"Chờ phát thuốc"**.
+- Hệ thống đã tự động tạo **hóa đơn tổng hợp** (dịch vụ khám + thuốc) ở trạng thái chờ thanh toán.
 - Thuốc trong đơn còn hàng trong kho.
 
 ---
@@ -27,57 +28,101 @@ Quy trình này mô tả hoạt động của bộ phận Dược sĩ từ lúc 
 ## 4. Sơ đồ luồng nghiệp vụ
 
 ```
-[BỆNH NHÂN / DƯỢC SĨ]                    [HỆ THỐNG ENT]
-           |                                      |
-           |--- Xuất trình mã bệnh án ----------->|
-           |    (in trên phiếu sau khi khám)      |
-           |                                      |--- Tìm kiếm đơn thuốc
-           |<-- Hiển thị thông tin đơn thuốc ------|
-           |    (tên thuốc, liều, số lượng)        |
-           |                                      |
-           |--- Đối chiếu & cấp phát thuốc ------->|
-           |--- Bấm "Xác nhận đã cấp phát" ------->|
-           |                                      |--- Đánh dấu đã phát thuốc
-           |                                      |--- Trừ tồn kho từng loại thuốc
-           |                                      |--- Kiểm tra mức tồn thấp
-           |<-- Xác nhận hoàn tất -----------------|
+Bệnh nhân xuất trình mã bệnh án / SĐT
+        ↓
+Dược sĩ tra cứu → Hệ thống hiển thị hóa đơn tổng hợp (Dịch vụ khám + Thuốc)
+        ↓
+Bệnh nhân thanh toán → Dược sĩ xác nhận → Hóa đơn: "Đã thanh toán"
+        ↓
+Dược sĩ in hóa đơn → Trao cho bệnh nhân
+        ↓
+Dược sĩ cấp phát thuốc (đóng gói, dán nhãn, dặn dò)
+        ↓
+Dược sĩ xác nhận "Đã cấp phát" → Hệ thống trừ tồn kho + cảnh báo nếu tồn thấp
+        ↓
+Lịch hẹn → "Hoàn thành"
+```
+
+```mermaid
+flowchart TD
+    subgraph BN["BỆNH NHÂN"]
+        s([Start])
+        A[Xuất trình mã bệnh án / SĐT]
+        D[Thanh toán]
+        G[Nhận hóa đơn & thuốc]
+        e([End])
+    end
+
+    subgraph DS["DƯỢC SĨ"]
+        B[Tra cứu lịch hẹn & đơn thuốc]
+        E[Xác nhận thanh toán]
+        F[In hóa đơn]
+        H[Cấp phát thuốc & dặn dò]
+        I[Xác nhận Đã cấp phát]
+    end
+
+    subgraph HT["HỆ THỐNG"]
+        C["Hiển thị hóa đơn tổng hợp\n(Dịch vụ khám + Thuốc + Tổng tiền)"]
+        J[Hóa đơn → Đã thanh toán]
+        K["Trừ tồn kho\n(Cảnh báo nếu tồn thấp)"]
+        L[Lịch hẹn → Hoàn thành]
+    end
+
+    s --> A
+    A --> B --> C --> D
+    D --> E --> J --> F --> G --> e
+    F --> H --> I --> K --> L
 ```
 
 ---
+
 
 ## 5. Mô tả chi tiết từng bước
 
 ### Bước 1 — Bệnh nhân xuất trình mã bệnh án
 
-Sau khi bác sĩ hoàn tất khám, bệnh nhân nhận được phiếu có in **mã bệnh án** (ví dụ: `BA-2505-X9K2`). Bệnh nhân mang phiếu này ra quầy thuốc hoặc đọc mã cho nhân viên.
+Sau khi bác sĩ hoàn tất khám, bệnh nhân nhận được phiếu có in **mã bệnh án** (ví dụ: `BA-2505-X9K2`). Bệnh nhân mang phiếu này ra quầy thuốc hoặc đọc mã / số điện thoại cho nhân viên.
 
-### Bước 2 — Dược sĩ tra cứu đơn thuốc
+### Bước 2 — Dược sĩ tra cứu và xem hóa đơn tổng hợp
 
-Dược sĩ nhập mã bệnh án hoặc số điện thoại vào hệ thống. Màn hình hiển thị đầy đủ:
+Dược sĩ nhập mã bệnh án hoặc số điện thoại vào hệ thống. Hệ thống hiển thị **hóa đơn tổng hợp** gồm:
 
-- Tên bệnh nhân và thông tin ca khám.
-- Tên bác sĩ kê đơn.
-- Danh sách thuốc: tên thuốc, đường dùng, số lượng, liều dùng và hướng dẫn sử dụng.
+- Thông tin bệnh nhân và ca khám (tên bác sĩ, ngày giờ khám).
+- **Dịch vụ khám bệnh:** danh sách các dịch vụ đã sử dụng và đơn giá.
+- **Danh sách thuốc:** tên thuốc, đường dùng, số lượng, liều dùng, hướng dẫn sử dụng và đơn giá.
+- **Tổng tiền** cần thanh toán.
 
 ### Bước 3 — Đối chiếu thực tế
 
 Dược sĩ đối chiếu tên bệnh nhân trên màn hình với người đang đứng trước quầy, kiểm tra thuốc thực tế theo danh sách (tên thuốc, hạn sử dụng, hàm lượng).
 
-### Bước 4 — Thanh toán tiền thuốc
+### Bước 4 — Thu tiền và ghi nhận thanh toán
 
-Bệnh nhân thanh toán tiền thuốc tại quầy (tiền mặt hoặc chuyển khoản). Giao dịch này được thực hiện ngoài hệ thống phần mềm — nhân viên thu tiền theo danh sách giá trên màn hình.
+Bệnh nhân thanh toán **tổng hóa đơn** (dịch vụ khám + thuốc) tại quầy bằng tiền mặt hoặc chuyển khoản. Dược sĩ xác nhận thanh toán trên hệ thống — trạng thái hóa đơn chuyển sang **"Đã thanh toán"**.
 
-### Bước 5 — Cấp phát thuốc và dặn dò
+### Bước 5 — In hóa đơn
+
+Dược sĩ nhấn **"In hóa đơn"** trên phần mềm. Hệ thống xuất file PDF/bản in với đầy đủ thông tin:
+
+- Tên phòng khám, địa chỉ, ngày giờ.
+- Thông tin bệnh nhân, bác sĩ.
+- Chi tiết dịch vụ khám và thuốc (số lượng, đơn giá, thành tiền).
+- Tổng tiền và chữ ký của người thu tiền.
+
+Bệnh nhân nhận bản in hóa đơn.
+
+### Bước 6 — Cấp phát thuốc và dặn dò
 
 Dược sĩ đóng gói thuốc, dán nhãn hướng dẫn sử dụng và dặn dò bệnh nhân cách dùng từng loại thuốc, lưu ý khi dùng thuốc.
 
-### Bước 6 — Xác nhận hoàn tất trong hệ thống
+### Bước 7 — Xác nhận cấp phát trong hệ thống
 
 Dược sĩ nhấn **"Xác nhận đã cấp phát"** trên phần mềm. Hệ thống tức thời:
 
 - Đánh dấu đơn thuốc đã được phát, lưu tên nhân viên thực hiện và thời điểm cấp phát.
-- Tự động trừ số lượng tồn kho cho từng loại thuốc trong đơn.
+- Tự động **trừ số lượng tồn kho** cho từng loại thuốc trong đơn.
 - Kiểm tra xem loại thuốc nào đã xuống dưới mức tồn tối thiểu — nếu có, hiển thị **cảnh báo sắp hết hàng** trên màn hình quản trị.
+- Lịch hẹn sẵn sàng để lễ tân chuyển sang trạng thái **"Hoàn thành"**.
 
 ---
 
@@ -129,6 +174,8 @@ Khi số lượng tồn của một loại thuốc xuống dưới mức tối t
 
 Sau khi quy trình hoàn tất:
 
-- Đơn thuốc được đánh dấu **"Đã cấp phát"**, kèm tên nhân viên thực hiện và thời gian.
+- Hóa đơn được đánh dấu **"Đã thanh toán"**, lưu thông tin giao dịch (số tiền, thời điểm, nhân viên thu).
+- Bản in hóa đơn đã được xuất và trao cho bệnh nhân.
+- Đơn thuốc được đánh dấu **"Đã cấp phát"**, kèm tên dược sĩ thực hiện và thời gian cấp phát.
 - Tồn kho từng loại thuốc được cập nhật tự động.
 - Lịch hẹn sẵn sàng để lễ tân chuyển sang trạng thái **"Hoàn thành"**.

@@ -38,6 +38,7 @@ const ROUTES = {
   ADMIN_DEPOSIT: "/admin/deposit",
   ADMIN_MEDICINES: "/admin/medicines",
   ADMIN_MEDICINE_CATEGORIES: "/admin/medicine-categories",
+  ADMIN_MEDICAL_SERVICES: "/admin/medical-services",
   ADMIN_MEDICAL_RECORDS: "/admin/medical-records",
   ADMIN_DISPENSING: "/admin/dispensing",
   ADMIN_REPORTS: "/admin/reports",

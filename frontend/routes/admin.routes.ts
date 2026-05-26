@@ -16,6 +16,7 @@ import {
   Package,
   ClipboardList,
   TrendingUp,
+  Activity,
 } from "lucide-react";
 
 export interface AdminNavGroup {
@@ -73,6 +74,13 @@ export const adminNavGroups: AdminNavGroup[] = [
         href: ROUTES.ADMIN_MEDICAL_RECORDS,
         description: "Quản lý danh sách hồ sơ bệnh án",
       },
+      {
+        id: "medical-services",
+        title: "Dịch vụ khám",
+        icon: Activity,
+        href: ROUTES.ADMIN_MEDICAL_SERVICES,
+        description: "Quản lý danh mục dịch vụ khám và đơn giá kỹ thuật",
+      },
     ],
   },
   {
@@ -94,11 +102,11 @@ export const adminNavGroups: AdminNavGroup[] = [
       },
       {
         id: "dispensing",
-        title: "Phát thuốc",
+        title: "Hóa đơn & Phát thuốc",
         icon: Pill,
         href: ROUTES.ADMIN_DISPENSING,
         badgeVariant: "danger",
-        description: "Bệnh án chờ cấp thuốc & trừ tồn kho",
+        description: "Quản lý hóa đơn & phát thuốc cho bệnh nhân",
       },
     ],
   },
@@ -122,7 +130,7 @@ export const adminNavGroups: AdminNavGroup[] = [
     ],
   },
   {
-    groupName: "HỆ THỐNG",
+    groupName: "Quản lý nhân sự",
     items: [
       {
         id: "doctors",
@@ -138,6 +146,12 @@ export const adminNavGroups: AdminNavGroup[] = [
         href: ROUTES.ADMIN_STAFF,
         description: "Danh sách nhân viên, vị trí & liên kết tài khoản",
       },
+      
+    ],
+  },
+  {
+    groupName: "HỆ THỐNG",
+    items: [
       {
         id: "accounts",
         title: "Tài khoản",
@@ -152,6 +166,7 @@ export const adminNavGroups: AdminNavGroup[] = [
         href: ROUTES.ADMIN_SESSION_CONFIG,
         description: "Cấu hình giờ bắt đầu, kết thúc & thời lượng ca",
       },
+      
     ],
   },
 ];

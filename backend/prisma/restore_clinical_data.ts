@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/client";
+import { PrismaClient } from "@prisma/client";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -42,6 +42,7 @@ async function main() {
       unit: "Viên",
       description: "Kháng sinh phổ rộng nhóm Penicillin",
       quantity: 500,
+      price: 5000,
       categoryId: getCatId("Thuốc kháng sinh")!,
     },
     {
@@ -50,6 +51,7 @@ async function main() {
       unit: "Viên",
       description: "Giảm đau, hạ sốt nhanh",
       quantity: 1000,
+      price: 2000,
       categoryId: getCatId("Thuốc giảm đau")!,
     },
     {
@@ -58,6 +60,7 @@ async function main() {
       unit: "Viên",
       description: "Chống phù nề sau chấn thương hoặc phẫu thuật",
       quantity: 200,
+      price: 4000,
       categoryId: getCatId("Thuốc kháng viêm")!,
     },
     {
@@ -66,6 +69,7 @@ async function main() {
       unit: "Lọ",
       description: "Siro ho chiết xuất từ lá thường xuân",
       quantity: 50,
+      price: 75000,
       categoryId: getCatId("Siro ho & Bổ phế")!,
     },
     {
@@ -74,6 +78,7 @@ async function main() {
       unit: "Chai",
       description: "Nước muối sinh lý vệ sinh mũi họng",
       quantity: 100,
+      price: 15000,
       categoryId: getCatId("Nước rửa mũi & Xịt mũi")!,
     },
   ];
@@ -82,8 +87,48 @@ async function main() {
   for (const med of medicines) {
     await prisma.medicine.upsert({
       where: { medicineCode: med.medicineCode },
-      update: {},
+      update: {
+        price: med.price,
+        quantity: med.quantity,
+      },
       create: med,
+    });
+  }
+
+  // 3. Khôi phục Dịch vụ kỹ thuật mẫu
+  const services = [
+    {
+      name: "Nội soi Tai Mũi Họng",
+      serviceCode: "DV-001",
+      price: 150000,
+      description: "Nội soi chẩn đoán hình ảnh tai mũi họng",
+      isActive: true,
+    },
+    {
+      name: "Rửa tai mũi họng",
+      serviceCode: "DV-002",
+      price: 50000,
+      description: "Vệ sinh làm sạch tai mũi họng",
+      isActive: true,
+    },
+    {
+      name: "Hút mũi/hút dịch",
+      serviceCode: "DV-003",
+      price: 30000,
+      description: "Hút dịch mũi họng hỗ trợ điều trị viêm mũi họng",
+      isActive: true,
+    },
+  ];
+
+  console.log("🛠️ Đang tạo dịch vụ kỹ thuật...");
+  for (const s of services) {
+    await prisma.medicalService.upsert({
+      where: { serviceCode: s.serviceCode },
+      update: {
+        price: s.price,
+        isActive: s.isActive,
+      },
+      create: s,
     });
   }
 

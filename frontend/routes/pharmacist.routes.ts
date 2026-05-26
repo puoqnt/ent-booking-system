@@ -25,10 +25,10 @@ export const pharmacistNavItems: PharmacistNavItem[] = [
   },
   {
     id: "pharmacist-prescriptions",
-    title: "Đơn thuốc",
+    title: "Hóa đơn & Phát thuốc",
     icon: FileText,
     href: ROUTES.PHARMACIST_PRESCRIPTIONS,
-    description: "Bệnh án chờ cấp thuốc",
+    description: "Quản lý hóa đơn & phát thuốc",
   },
   {
     id: "pharmacist-inventory",

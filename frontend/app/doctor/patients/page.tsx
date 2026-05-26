@@ -613,12 +613,64 @@ export default function DoctorMedicalRecordsPage() {
                 </section>
               </div>
 
-              {/* VI. Đơn thuốc */}
+              {/* VI. Dịch vụ khám bệnh thêm */}
+              <section className="bg-white p-6 rounded-lg border border-slate-100 shadow-sm">
+                <h4 className="text-[13px] font-bold text-slate-700 mb-4 flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4 text-blue-500" /> VI. Dịch vụ khám bệnh thêm
+                </h4>
+                {selectedRecord.services && selectedRecord.services.length > 0 ? (
+                  <div className="overflow-hidden border border-slate-100 rounded-3xl">
+                    <table className="w-full text-left">
+                      <thead className="bg-blue-50/50 text-[13px] font-bold text-blue-600 uppercase">
+                        <tr>
+                          <th className="px-6 py-4 w-16">STT</th>
+                          <th className="px-6 py-4">Mã dịch vụ</th>
+                          <th className="px-6 py-4">Tên dịch vụ</th>
+                          <th className="px-6 py-4 text-right">Đơn giá</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {selectedRecord.services.map((item, idx) => (
+                          <tr
+                            key={idx}
+                            className="hover:bg-slate-50/50 transition-colors"
+                          >
+                            <td className="px-6 py-4">
+                              <p className="text-slate-800 text-sm">
+                                {idx + 1}
+                              </p>
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="font-mono text-xs text-slate-500">
+                                {item.service?.serviceCode || "—"}
+                              </p>
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="font-semibold text-slate-800 text-sm">
+                                {item.service?.name || "—"}
+                              </p>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <span className="font-medium text-slate-700 text-sm">
+                                {item.price?.toLocaleString("vi-VN")} đ
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500 italic px-2">Không có</p>
+                )}
+              </section>
+
+              {/* VII. Đơn thuốc */}
               {selectedRecord.prescriptionItems &&
                 selectedRecord.prescriptionItems.length > 0 && (
                   <section className="bg-white p-6 rounded-lg border border-slate-100 shadow-sm">
                     <h4 className="text-[13px] font-bold text-slate-700 mb-4 flex items-center gap-2">
-                      <Pill className="w-4 h-4" /> VI. Đơn thuốc chỉ định
+                      <Pill className="w-4 h-4" /> VII. Đơn thuốc chỉ định
                     </h4>
                     <div className="overflow-hidden border border-slate-100 rounded-3xl">
                       <table className="w-full text-left">

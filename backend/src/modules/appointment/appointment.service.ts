@@ -232,15 +232,15 @@ export const appointmentService = {
       // 2. Nếu là ngày hôm nay, kiểm tra giờ đã qua chưa
       if (slotDateObj.isSame(today, "day")) {
         const nowVN = dayjs().tz("Asia/Ho_Chi_Minh");
-        const startTimeVN = dayjs(slot.startTime).tz("Asia/Ho_Chi_Minh");
+        const endTimeVN = dayjs(slot.endTime).tz("Asia/Ho_Chi_Minh");
 
         // Tạo mốc thời gian đầy đủ của slot để so sánh
-        const slotFullTime = slotDateObj
-          .hour(startTimeVN.hour())
-          .minute(startTimeVN.minute())
+        const slotEndFullTime = slotDateObj
+          .hour(endTimeVN.hour())
+          .minute(endTimeVN.minute())
           .second(0);
 
-        if (slotFullTime.isBefore(nowVN)) {
+        if (slotEndFullTime.isBefore(nowVN)) {
           throw new AppError(
             "Khung giờ này đã trôi qua, vui lòng chọn khung giờ khác",
             400,

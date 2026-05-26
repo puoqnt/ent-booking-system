@@ -8,9 +8,17 @@ interface PrintLayoutProps {
   title: string;
   record: MedicalRecordResponse;
   children: React.ReactNode;
+  footerRole?: string;
+  showDoctorName?: boolean;
 }
 
-export function PrintLayout({ title, record, children }: PrintLayoutProps) {
+export function PrintLayout({
+  title,
+  record,
+  children,
+  footerRole = "Bác sĩ điều trị",
+  showDoctorName = true,
+}: PrintLayoutProps) {
   const patient = record.appointment?.patient;
   const doctor = record.appointment?.timeSlot?.doctor;
   const timeSlot = record.appointment?.timeSlot;
@@ -165,11 +173,13 @@ export function PrintLayout({ title, record, children }: PrintLayoutProps) {
               fontSize: "15px",
             }}
           >
-            Bác sĩ điều trị
+            {footerRole}
           </p>
-          <p style={{ margin: "0", fontWeight: "bold", fontSize: "15px" }}>
-            {doctor ? `${doctor.title || "BS."} ${doctor.fullName}` : ""}
-          </p>
+          {showDoctorName && (
+            <p style={{ margin: "0", fontWeight: "bold", fontSize: "15px" }}>
+              {doctor ? `${doctor.title || "BS."} ${doctor.fullName}` : ""}
+            </p>
+          )}
         </div>
       </div>
     </div>

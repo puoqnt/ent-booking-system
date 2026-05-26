@@ -298,6 +298,44 @@ export default function MedicalRecordDetailPage() {
             </div>
           </div>
         </div>
+        {/* Dịch vụ khám bệnh thêm */}
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 pb-2 border-b">
+            Dịch vụ khám bệnh thêm ({record.services?.length || 0})
+          </h2>
+          {record.services && record.services.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left border border-slate-200 rounded-lg">
+                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                  <tr>
+                    <th className="px-4 py-3 whitespace-nowrap w-16">STT</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Mã dịch vụ</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Tên dịch vụ</th>
+                    <th className="px-4 py-3 whitespace-nowrap text-right">Đơn giá</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {record.services.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50/50">
+                      <td className="px-4 py-3 font-medium text-slate-700">{idx + 1}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                        {item.service?.serviceCode || "—"}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-slate-800">
+                        {item.service?.name || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right font-medium text-slate-700">
+                        {item.price?.toLocaleString("vi-VN")} đ
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500 italic">Không có</p>
+          )}
+        </div>
 
         {/* Đơn thuốc */}
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">

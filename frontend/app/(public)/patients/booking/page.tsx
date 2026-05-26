@@ -571,14 +571,16 @@ export default function BookingPage() {
                         const isFull =
                           slot.status !== "available" ||
                           slot.bookedCount >= slot.maxPatients;
+                        const isPassed = (slot as any).isPassed;
+                        const isDisabled = isFull || isPassed;
                         const isActive = selectedSlotId === slot.id;
                         return (
                           <button
                             key={slot.id}
-                            disabled={isFull}
+                            disabled={isDisabled}
                             onClick={() => setSelectedSlotId(slot.id)}
                             className={`flex flex-col items-center gap-2 py-4 px-3 rounded-2xl border-2 text-[13px] font-bold transition-all relative ${
-                              isFull
+                              isDisabled
                                 ? "border-slate-100 bg-slate-50/50 text-slate-300 cursor-not-allowed opacity-60"
                                 : isActive
                                   ? "border-blue-600 bg-blue-50/70 text-blue-700 ring-4 ring-blue-100/50 scale-[1.03] shadow-md z-10"
@@ -586,10 +588,10 @@ export default function BookingPage() {
                             }`}
                           >
                             <div
-                              className={`p-1.5 rounded-xl mb-0.5 ${isFull ? "bg-slate-100" : isActive ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-500"}`}
+                              className={`p-1.5 rounded-xl mb-0.5 ${isDisabled ? "bg-slate-100" : isActive ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-500"}`}
                             >
                               <Clock
-                                className={`w-4 h-4 ${isFull ? "text-slate-200" : ""}`}
+                                className={`w-4 h-4 ${isDisabled ? "text-slate-200" : ""}`}
                               />
                             </div>
 
@@ -598,11 +600,15 @@ export default function BookingPage() {
                               {formatTimeSlot(slot.endTime)}
                             </span>
 
-                            {isFull && (
+                            {isPassed ? (
                               <div className="flex items-center gap-1 text-[10px] text-slate-400 font-extrabold uppercase tracking-tighter mt-0.5 bg-slate-100/80 px-2 py-0.5 rounded-full">
-                                Đã đặt rồi
+                                Đã trôi qua
                               </div>
-                            )}
+                            ) : isFull ? (
+                              <div className="flex items-center gap-1 text-[10px] text-slate-400 font-extrabold uppercase tracking-tighter mt-0.5 bg-slate-100/80 px-2 py-0.5 rounded-full">
+                                Đã kín lịch
+                              </div>
+                            ) : null}
                           </button>
                         );
                       })}

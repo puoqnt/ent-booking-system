@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Phone,
   Printer,
+  Stethoscope,
 } from "lucide-react";
 import { Empty, Spin } from "antd";
 import { useReactToPrint } from "react-to-print";
@@ -277,6 +278,42 @@ export default function PharmacistHistoryPage() {
                   </p>
                 </div>
               </div>
+
+              {/* Services (if any) */}
+              {selectedRecord.services && selectedRecord.services.length > 0 && (
+                <div className="space-y-4">
+                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                    <Stethoscope className="w-4 h-4 text-emerald-500" /> Dịch vụ khám bệnh thêm
+                  </h4>
+                  <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                    <table className="w-full text-left">
+                      <thead className="bg-slate-50/50 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                        <tr>
+                          <th className="px-6 py-3">STT</th>
+                          <th className="px-6 py-3">Tên dịch vụ</th>
+                          <th className="px-6 py-3 text-right">Đơn giá</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {selectedRecord.services.map((sItem, idx) => (
+                          <tr key={sItem.id} className="bg-white">
+                            <td className="px-6 py-4 text-sm font-medium text-slate-500">{idx + 1}</td>
+                            <td className="px-6 py-4">
+                              <p className="font-semibold text-slate-700 text-sm">{sItem.service?.name || "Dịch vụ khám"}</p>
+                              <p className="text-xs text-slate-400 font-mono mt-0.5">{sItem.service?.serviceCode}</p>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <span className="font-bold text-slate-700 text-sm">
+                                {sItem.price.toLocaleString("vi-VN")}đ
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
 
               {/* Prescription */}
               <div className="space-y-4">

@@ -10,6 +10,9 @@ export interface RevenueTransaction {
   id: string;
   createdAt: string;
   amount: number;
+  bookingAmount: number;
+  servicesAmount: number;
+  medicinesAmount: number;
   vnpTxnRef: string;
   vnpBankCode: string | null;
   patientName: string;
@@ -17,11 +20,23 @@ export interface RevenueTransaction {
   doctorName: string;
 }
 
+export interface TopServiceItem {
+  serviceId: string;
+  serviceCode: string;
+  name: string;
+  totalCount: number;
+  totalRevenue: number;
+}
+
 export interface RevenueReportResult {
   totalRevenue: number;
   totalTransactions: number;
+  totalBookingRevenue: number;
+  totalServicesRevenue: number;
+  totalMedicinesRevenue: number;
   chartData: RevenueChartPoint[];
   transactions: RevenueTransaction[];
+  topServices: TopServiceItem[];
 }
 
 // Patient

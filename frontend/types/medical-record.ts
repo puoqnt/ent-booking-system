@@ -23,6 +23,24 @@ export interface PrescriptionItem {
   quantity: number;
   usageRoute?: string;
   instruction: string;
+  price?: number;
+}
+
+export interface MedicalServiceResponse {
+  id: string;
+  serviceCode: string;
+  name: string;
+  price: number;
+  description?: string;
+  isActive: boolean;
+}
+
+export interface MedicalRecordServiceResponse {
+  id: string;
+  medicalRecordId: string;
+  serviceId: string;
+  price: number;
+  service: MedicalServiceResponse;
 }
 
 export interface CreateMedicalRecordPayload {
@@ -58,6 +76,7 @@ export interface CreateMedicalRecordPayload {
   vitalSigns?: VitalSigns;
   vitalOther?: string;
   prescriptionItems: PrescriptionItem[];
+  serviceIds?: string[];
   attachments?: string[];
 }
 
@@ -93,6 +112,7 @@ export interface MedicalRecordResponse extends CreateMedicalRecordPayload {
   prescriptionItems: (PrescriptionItem & {
     medicine: MedicineResponse;
   })[];
+  services: MedicalRecordServiceResponse[];
 }
 
 export interface MedicalRecordFilter {

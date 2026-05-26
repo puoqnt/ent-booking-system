@@ -1,0 +1,44 @@
+
+[2026-05-25T13:41:07.870Z] ERROR:
+PrismaClientValidationError: 
+Invalid `prisma.medicalService.findMany()` invocation in
+D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\medical-service\medical-service.service.ts:31:40
+
+  28 
+  29 findAll: async (filters: FilterMedicalServiceDto) => {
+  30   const { name, serviceCode, isActive } = filters;
+→ 31   return await prisma.medicalService.findMany({
+         where: {
+           isActive: "true"
+                     ~~~~~~
+         },
+         orderBy: {
+           createdAt: "desc"
+         }
+       })
+
+Argument `isActive`: Invalid value provided. Expected BoolFilter or Boolean, provided String.
+    at throwValidationException (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\core\errorRendering\throwValidationException.ts:46:9)
+    at zr.handleRequestError (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:211:7)
+    at zr.handleAndLogRequestError (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:183:12)
+    at zr.request (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:152:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async a (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:808:24)
+    at async Object.findAll (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\medical-service\medical-service.service.ts:31:12)
+    at async getAll (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\medical-service\medical-service.controller.ts:20:24)
+
+[2026-05-25T15:45:27.030Z] ERROR:
+AppError: Khung giờ này đã trôi qua, vui lòng chọn khung giờ khác
+    at execute (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.service.ts:244:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Proxy._transactionWithCallback (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:697:18)
+    at async Object.create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.service.ts:434:20)
+    at async create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.controller.ts:14:27)
+
+[2026-05-25T15:45:36.007Z] ERROR:
+AppError: Khung giờ này đã trôi qua, vui lòng chọn khung giờ khác
+    at execute (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.service.ts:244:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Proxy._transactionWithCallback (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:697:18)
+    at async Object.create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.service.ts:434:20)
+    at async create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.controller.ts:14:27)

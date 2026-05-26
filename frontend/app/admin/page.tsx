@@ -724,7 +724,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Revenue Bar Chart (full-width) ── */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      {/* <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-50 rounded-lg">
@@ -810,7 +810,7 @@ export default function AdminDashboard() {
             Chưa có dữ liệu doanh thu
           </div>
         )}
-      </div>
+      </div> */}
     </div>
   );
 }

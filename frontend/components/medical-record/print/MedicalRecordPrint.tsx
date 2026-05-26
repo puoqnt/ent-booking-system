@@ -145,6 +145,33 @@ export const MedicalRecordPrint = React.forwardRef<HTMLDivElement, Props>(
               )}
             </div>
 
+            {/* Dịch vụ khám bệnh thêm */}
+            <h3
+              style={{
+                fontWeight: "bold",
+                fontSize: "16px",
+                margin: "15px 0 5px 0",
+                textDecoration: "underline",
+              }}
+            >
+              5. DỊCH VỤ KHÁM BỆNH THÊM
+            </h3>
+            <div style={{ paddingLeft: "15px", marginBottom: "15px" }}>
+              {record.services && record.services.length > 0 ? (
+                <ul style={{ margin: "4px 0", paddingLeft: "20px" }}>
+                  {record.services.map((item, idx) => (
+                    <li key={idx}>
+                      <strong>{item.service?.name || "—"}</strong> (Mã: {item.service?.serviceCode || "—"}) - Đơn giá: {item.price?.toLocaleString("vi-VN")}đ
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p style={{ margin: "4px 0", fontStyle: "italic", color: "#64748b" }}>
+                  Không có dịch vụ
+                </p>
+              )}
+            </div>
+
             {/* Chẩn đoán */}
             <h3
               style={{
@@ -154,7 +181,7 @@ export const MedicalRecordPrint = React.forwardRef<HTMLDivElement, Props>(
                 textDecoration: "underline",
               }}
             >
-              5. CHẨN ĐOÁN & ĐIỀU TRỊ
+              6. CHẨN ĐOÁN & ĐIỀU TRỊ
             </h3>
             <div style={{ paddingLeft: "15px", marginBottom: "15px" }}>
               <p style={{ margin: "4px 0" }}>
@@ -192,7 +219,7 @@ export const MedicalRecordPrint = React.forwardRef<HTMLDivElement, Props>(
                     textDecoration: "underline",
                   }}
                 >
-                  6. HÌNH ẢNH ĐÍNH KÈM ({record.attachments.length} ảnh)
+                  7. HÌNH ẢNH ĐÍNH KÈM ({record.attachments.length} ảnh)
                 </h3>
                 <div
                   style={{

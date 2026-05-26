@@ -48,6 +48,7 @@ export const createMedicalRecordDto = z.object({
       }),
     )
     .optional(),
+  serviceIds: z.array(z.string().uuid()).optional(),
   attachments: z.array(z.string()).optional(),
 });
 

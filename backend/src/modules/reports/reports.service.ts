@@ -1,6 +1,29 @@
 import { prisma } from "../../config/config.database";
+import type {
+  Granularity,
+  RevenueTransaction,
+  RevenueChartPoint,
+  TopServiceItem,
+  RevenueReportResult,
+  PatientRankItem,
+  PatientReportResult,
+  TopMedicineItem,
+  LowStockMedicineItem,
+  MedicineReportResult,
+} from "./reports.dto";
 
-export type Granularity = "day" | "week" | "month" | "year";
+export type {
+  Granularity,
+  RevenueTransaction,
+  RevenueChartPoint,
+  TopServiceItem,
+  RevenueReportResult,
+  PatientRankItem,
+  PatientReportResult,
+  TopMedicineItem,
+  LowStockMedicineItem,
+  MedicineReportResult,
+};
 
 // ─── Helpers
 
@@ -16,7 +39,7 @@ function getGroupLabel(date: Date, granularity: Granularity): string {
   const d = new Date(date.getTime() + 7 * 60 * 60 * 1000);
   switch (granularity) {
     case "day":
-      return d.toISOString().split("T")[0]; // YYYY-MM-DD
+      return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
     case "week": {
       const day = d.getUTCDay();
       const diff = d.getUTCDate() - day + (day === 0 ? -6 : 1);
@@ -31,30 +54,44 @@ function getGroupLabel(date: Date, granularity: Granularity): string {
   }
 }
 
+/**
+ * Tạo danh sách các nhãn thời gian liên tục từ from đến to theo granularity
+ */
+function generateLabels(from: Date, to: Date, granularity: Granularity): string[] {
+  const labels: string[] = [];
+  const current = new Date(from.getTime() + 7 * 60 * 60 * 1000);
+  const end = to.getTime() + 7 * 60 * 60 * 1000;
+
+  let safetyCount = 0;
+  const maxIterations = 1000;
+
+  while (current.getTime() <= end && safetyCount < maxIterations) {
+    safetyCount++;
+    const originalDate = new Date(current.getTime() - 7 * 60 * 60 * 1000);
+    const label = getGroupLabel(originalDate, granularity);
+    if (!labels.includes(label)) {
+      labels.push(label);
+    }
+
+    if (granularity === "day") {
+      current.setUTCDate(current.getUTCDate() + 1);
+    } else if (granularity === "week") {
+      current.setUTCDate(current.getUTCDate() + 7);
+    } else if (granularity === "month") {
+      current.setUTCMonth(current.getUTCMonth() + 1);
+    } else if (granularity === "year") {
+      current.setUTCFullYear(current.getUTCFullYear() + 1);
+    } else {
+      break;
+    }
+  }
+
+  return labels;
+}
+
 // ─── Revenue Report
 
-export interface RevenueTransaction {
-  id: string;
-  createdAt: string;
-  amount: number;
-  vnpTxnRef: string;
-  vnpBankCode: string | null;
-  patientName: string;
-  patientPhone: string;
-  doctorName: string;
-}
 
-export interface RevenueChartPoint {
-  label: string;
-  amount: number;
-}
-
-export interface RevenueReportResult {
-  totalRevenue: number;
-  totalTransactions: number;
-  chartData: RevenueChartPoint[];
-  transactions: RevenueTransaction[];
-}
 
 export const getRevenueReport = async (
   from: Date,
@@ -71,66 +108,146 @@ export const getRevenueReport = async (
         include: {
           patient: true,
           timeSlot: { include: { doctor: true } },
+          medicalRecord: {
+            include: {
+              prescriptionItems: true,
+              services: {
+                include: {
+                  service: true,
+                },
+              },
+            },
+          },
         },
       },
     },
     orderBy: { createdAt: "desc" },
   });
 
+  const getTransactionBreakdown = (p: typeof payments[0]) => {
+    const bookingAmount = p.amount;
+    let servicesAmount = 0;
+    let medicinesAmount = 0;
+    const record = p.appointment?.medicalRecord;
+    if (record && record.isDispensed) {
+      servicesAmount = record.services.reduce((sum, s) => sum + s.price, 0);
+      medicinesAmount = record.prescriptionItems.reduce(
+        (sum, item) => sum + item.quantity * item.price,
+        0,
+      );
+    }
+    return {
+      bookingAmount,
+      servicesAmount,
+      medicinesAmount,
+      totalAmount: bookingAmount + servicesAmount + medicinesAmount,
+    };
+  };
+
+  let totalBookingRevenue = 0;
+  let totalServicesRevenue = 0;
+  let totalMedicinesRevenue = 0;
+  const serviceCountMap = new Map<
+    string,
+    { serviceCode: string; name: string; count: number; totalRev: number }
+  >();
+
   // Build chart data — group by granularity
+  const allLabels = generateLabels(from, to, granularity);
   const chartMap = new Map<string, number>();
+  for (const label of allLabels) {
+    chartMap.set(label, 0);
+  }
+
   for (const p of payments) {
     const label = getGroupLabel(p.createdAt, granularity);
-    chartMap.set(label, (chartMap.get(label) ?? 0) + p.amount);
-  }
-  const chartData: RevenueChartPoint[] = Array.from(chartMap.entries())
-    .map(([label, amount]) => ({ label, amount }))
-    .reverse();
+    const { bookingAmount, servicesAmount, medicinesAmount, totalAmount } =
+      getTransactionBreakdown(p);
+    
+    if (chartMap.has(label)) {
+      chartMap.set(label, (chartMap.get(label) ?? 0) + totalAmount);
+    } else {
+      chartMap.set(label, totalAmount);
+    }
 
-  const transactions: RevenueTransaction[] = payments.map((p) => ({
-    id: p.id,
-    createdAt: p.createdAt.toISOString(),
-    amount: p.amount,
-    vnpTxnRef: p.vnpTxnRef ?? "",
-    vnpBankCode: p.vnpBankCode,
-    patientName: p.appointment?.patient?.fullName ?? "N/A",
-    patientPhone: p.appointment?.patient?.phone ?? "N/A",
-    doctorName: p.appointment?.timeSlot?.doctor?.fullName ?? "N/A",
-  }));
+    totalBookingRevenue += bookingAmount;
+    totalServicesRevenue += servicesAmount;
+    totalMedicinesRevenue += medicinesAmount;
+
+    const record = p.appointment?.medicalRecord;
+    if (record && record.isDispensed) {
+      for (const s of record.services) {
+        const serviceId = s.serviceId;
+        const serviceCode = s.service?.serviceCode || "—";
+        const name = s.service?.name || "—";
+        const existing = serviceCountMap.get(serviceId);
+        if (existing) {
+          existing.count += 1;
+          existing.totalRev += s.price;
+        } else {
+          serviceCountMap.set(serviceId, {
+            serviceCode,
+            name,
+            count: 1,
+            totalRev: s.price,
+          });
+        }
+      }
+    }
+  }
+
+  const chartData: RevenueChartPoint[] = Array.from(chartMap.entries())
+    .map(([label, amount]) => ({ label, amount }));
+
+  const transactions: RevenueTransaction[] = payments.map((p) => {
+    const { bookingAmount, servicesAmount, medicinesAmount, totalAmount } =
+      getTransactionBreakdown(p);
+    return {
+      id: p.id,
+      createdAt: p.createdAt.toISOString(),
+      amount: totalAmount,
+      bookingAmount,
+      servicesAmount,
+      medicinesAmount,
+      vnpTxnRef: p.vnpTxnRef ?? "",
+      vnpBankCode: p.vnpBankCode,
+      patientName: p.appointment?.patient?.fullName ?? "N/A",
+      patientPhone: p.appointment?.patient?.phone ?? "N/A",
+      doctorName: p.appointment?.timeSlot?.doctor?.fullName ?? "N/A",
+    };
+  });
+
+  const topServices: TopServiceItem[] = Array.from(serviceCountMap.entries())
+    .map(([serviceId, value]) => ({
+      serviceId,
+      serviceCode: value.serviceCode,
+      name: value.name,
+      totalCount: value.count,
+      totalRevenue: value.totalRev,
+    }))
+    .sort((a, b) => b.totalCount - a.totalCount);
 
   return {
-    totalRevenue: payments.reduce((s, p) => s + p.amount, 0),
+    totalRevenue: totalBookingRevenue + totalServicesRevenue + totalMedicinesRevenue,
     totalTransactions: payments.length,
+    totalBookingRevenue,
+    totalServicesRevenue,
+    totalMedicinesRevenue,
     chartData,
     transactions,
+    topServices,
   };
 };
 
 // ─── Patient Report
 
-export interface PatientRankItem {
-  patientId: string;
-  patientCode: string;
-  fullName: string;
-  phone: string;
-  gender: string | null;
-  totalBookings: number;
-  lastVisit: string;
-  totalSpent: number;
-}
 
-export interface PatientReportResult {
-  totalPatients: number;
-  newPatients: number;
-  returningPatients: number;
-  ranking: PatientRankItem[];
-}
 
 export const getPatientReport = async (
   from: Date,
   to: Date,
 ): Promise<PatientReportResult> => {
-  // Lấy tất cả appointments trong kỳ (với payment)
+  // Lấy tất cả appointments trong kỳ (với payment và medicalRecord)
   const appointments = await prisma.appointment.findMany({
     where: {
       createdAt: { gte: from, lte: to },
@@ -138,6 +255,12 @@ export const getPatientReport = async (
     include: {
       patient: true,
       payment: true,
+      medicalRecord: {
+        include: {
+          prescriptionItems: true,
+          services: true,
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -200,7 +323,17 @@ export const getPatientReport = async (
       }, bookings[0].createdAt);
 
       const totalSpent = bookings.reduce((sum, b) => {
-        return sum + (b.payment?.amount ?? 0);
+        let spent = b.payment?.status === "success" ? (b.payment.amount ?? 0) : 0;
+        const record = b.medicalRecord;
+        if (record && record.isDispensed) {
+          const servicesTotal = record.services.reduce((s, sItem) => s + sItem.price, 0);
+          const medicinesTotal = record.prescriptionItems.reduce(
+            (s, item) => s + item.quantity * item.price,
+            0,
+          );
+          spent += servicesTotal + medicinesTotal;
+        }
+        return sum + spent;
       }, 0);
 
       return {
@@ -226,30 +359,7 @@ export const getPatientReport = async (
 
 // ─── Medicine Report
 
-export interface TopMedicineItem {
-  medicineId: string;
-  medicineCode: string;
-  name: string;
-  unit: string;
-  categoryName: string;
-  totalQuantityPrescribed: number;
-  totalPrescriptions: number;
-}
 
-export interface LowStockMedicineItem {
-  medicineId: string;
-  medicineCode: string;
-  name: string;
-  unit: string;
-  categoryName: string;
-  currentStock: number;
-  status: "critical" | "warning"; // critical: <= 10, warning: <= 30
-}
-
-export interface MedicineReportResult {
-  topMedicines: TopMedicineItem[];
-  lowStockMedicines: LowStockMedicineItem[];
-}
 
 export const getMedicineReport = async (
   from: Date,

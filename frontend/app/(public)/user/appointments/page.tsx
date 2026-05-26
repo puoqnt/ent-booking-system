@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Calendar,
@@ -20,7 +20,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 
 // Replaced with shared StatusBadge component
 
-export default function UserAppointmentsPage() {
+function UserAppointmentsList() {
   const { appointments, loading, error, handleCancelAppointment } =
     useBookingHistory();
   const { user } = useAuthStore();
@@ -269,5 +269,13 @@ export default function UserAppointmentsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function UserAppointmentsPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-slate-500">Đang tải lịch sử đặt khám...</div>}>
+      <UserAppointmentsList />
+    </Suspense>
   );
 }

@@ -23,7 +23,7 @@ export const emailQueue = new Queue<EmailJobData>("email-queue", {
       type: "exponential",
       delay: 5000,
     },
-    removeOnComplete: { count: 100 }, // Giữ 100 job đã hoàn thành gần nhất
+    removeOnComplete: true, // Xóa hoàn toàn job đã hoàn thành khỏi Redis
     removeOnFail: { count: 200 },
   },
 });

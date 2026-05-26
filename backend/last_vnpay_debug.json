@@ -1,9 +1,9 @@
 {
-  "txnRef": "20260525181038471",
-  "createDate": "20260525181038",
-  "signData": "vnp_Amount=5000000&vnp_BankCode=NCB&vnp_Command=pay&vnp_CreateDate=20260525181038&vnp_CurrCode=VND&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+cho+ma+GD%3A20260525181038471&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A3000%2Fpatients%2Fbooking%2Freturn&vnp_TmnCode=OH5G29CK&vnp_TxnRef=20260525181038471&vnp_Version=2.1.0",
-  "secureHash": "ddc602d9f0b5b9796674b9e5e8a985235b2bdaed7dc330d6090f5490c0630ccdf63ea87c916b93949917f55c5f9c694b55b80ce29428c31eb1241125ac7d06af",
-  "vnpUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=5000000&vnp_BankCode=NCB&vnp_Command=pay&vnp_CreateDate=20260525181038&vnp_CurrCode=VND&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+cho+ma+GD%3A20260525181038471&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A3000%2Fpatients%2Fbooking%2Freturn&vnp_TmnCode=OH5G29CK&vnp_TxnRef=20260525181038471&vnp_Version=2.1.0&vnp_SecureHash=ddc602d9f0b5b9796674b9e5e8a985235b2bdaed7dc330d6090f5490c0630ccdf63ea87c916b93949917f55c5f9c694b55b80ce29428c31eb1241125ac7d06af",
+  "txnRef": "20260526232612835",
+  "createDate": "20260526232612",
+  "signData": "vnp_Amount=5000000&vnp_BankCode=NCB&vnp_Command=pay&vnp_CreateDate=20260526232612&vnp_CurrCode=VND&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+cho+ma+GD%3A20260526232612835&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A3000%2Fpatients%2Fbooking%2Freturn&vnp_TmnCode=OH5G29CK&vnp_TxnRef=20260526232612835&vnp_Version=2.1.0",
+  "secureHash": "118571b8f132bf364896815d9ec893a1e5b14cb48a3b33a7b826f0310143adfa7955705d2048b82b576031724fac9050d32d74188e0f1ca6f048328eed7f9de8",
+  "vnpUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=5000000&vnp_BankCode=NCB&vnp_Command=pay&vnp_CreateDate=20260526232612&vnp_CurrCode=VND&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+cho+ma+GD%3A20260526232612835&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A3000%2Fpatients%2Fbooking%2Freturn&vnp_TmnCode=OH5G29CK&vnp_TxnRef=20260526232612835&vnp_Version=2.1.0&vnp_SecureHash=118571b8f132bf364896815d9ec893a1e5b14cb48a3b33a7b826f0310143adfa7955705d2048b82b576031724fac9050d32d74188e0f1ca6f048328eed7f9de8",
   "params": {
     "vnp_Version": "2.1.0",
     "vnp_Command": "pay",
@@ -12,12 +12,12 @@
     "vnp_CurrCode": "VND",
     "vnp_OrderType": "other",
     "vnp_TmnCode": "OH5G29CK",
-    "vnp_TxnRef": "20260525181038471",
-    "vnp_OrderInfo": "Thanh toan cho ma GD:20260525181038471",
+    "vnp_TxnRef": "20260526232612835",
+    "vnp_OrderInfo": "Thanh toan cho ma GD:20260526232612835",
     "vnp_Amount": 5000000,
     "vnp_ReturnUrl": "http://localhost:3000/patients/booking/return",
     "vnp_IpAddr": "127.0.0.1",
-    "vnp_CreateDate": "20260525181038"
+    "vnp_CreateDate": "20260526232612"
   },
   "env": {
     "tmnCode": "OH5G29CK",

@@ -108,6 +108,95 @@ function ReportFilter({
   );
 }
 
+function Pagination({
+  currentPage,
+  totalItems,
+  pageSize = 10,
+  onPageChange,
+}: {
+  currentPage: number;
+  totalItems: number;
+  pageSize?: number;
+  onPageChange: (page: number) => void;
+}) {
+  const totalPages = Math.ceil(totalItems / pageSize);
+  if (totalPages <= 1) return null;
+
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  return (
+    <div className="flex items-center justify-between px-4 py-3 bg-white border-t border-slate-100 sm:px-6">
+      <div className="flex justify-between flex-1 sm:hidden">
+        <button
+          onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
+          disabled={currentPage === 1}
+          className="relative inline-flex items-center px-4 py-2 text-sm font-semibold rounded-md text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+        >
+          Trước
+        </button>
+        <button
+          onClick={() => onPageChange(Math.min(currentPage + 1, totalPages))}
+          disabled={currentPage === totalPages}
+          className="relative ml-3 inline-flex items-center px-4 py-2 text-sm font-semibold rounded-md text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+        >
+          Sau
+        </button>
+      </div>
+      <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs text-slate-500 font-medium">
+            Hiển thị từ <span className="font-semibold text-slate-800">{(currentPage - 1) * pageSize + 1}</span> đến{" "}
+            <span className="font-semibold text-slate-800">
+              {Math.min(currentPage * pageSize, totalItems)}
+            </span>{" "}
+            trong tổng số <span className="font-semibold text-slate-800">{totalItems}</span> bản ghi
+          </p>
+        </div>
+        <div>
+          <nav
+            className="relative z-0 inline-flex rounded-xl shadow-xs -space-x-px border border-slate-200 bg-white p-0.5"
+            aria-label="Pagination"
+          >
+            <button
+              onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
+              disabled={currentPage === 1}
+              className="relative inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            >
+              &larr; Trước
+            </button>
+            
+            {pages.map((p) => {
+              const isCurrent = p === currentPage;
+              return (
+                <button
+                  key={p}
+                  onClick={() => onPageChange(p)}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`relative inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
+                    isCurrent
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              );
+            })}
+
+            <button
+              onClick={() => onPageChange(Math.min(currentPage + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              className="relative inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            >
+              Sau &rarr;
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Tabs
 
 function RevenueTab({
@@ -117,6 +206,10 @@ function RevenueTab({
   data: RevenueReportResult | null;
   isLoading: boolean;
 }) {
+  const [servicePage, setServicePage] = useState(1);
+  const [txPage, setTxPage] = useState(1);
+  const pageSize = 10;
+
   if (isLoading)
     return (
       <div className="p-8 text-center">
@@ -131,7 +224,10 @@ function RevenueTab({
       "Bệnh nhân": t.patientName,
       SĐT: t.patientPhone,
       "Bác sĩ": t.doctorName,
-      "Số tiền (VNĐ)": t.amount,
+      "Tiền cọc khám (VNĐ)": t.bookingAmount || 0,
+      "Tiền dịch vụ thêm (VNĐ)": t.servicesAmount || 0,
+      "Tiền thuốc (VNĐ)": t.medicinesAmount || 0,
+      "Tổng cộng (VNĐ)": t.amount,
       "Mã VNPay": t.vnpTxnRef,
     }));
     const ws = XLSX.utils.json_to_sheet(wsData);
@@ -140,30 +236,71 @@ function RevenueTab({
     XLSX.writeFile(wb, `Bao_Cao_Doanh_Thu_${new Date().getTime()}.xlsx`);
   };
 
+  const pagedServices = (data.topServices || []).slice(
+    (servicePage - 1) * pageSize,
+    servicePage * pageSize,
+  );
+  const pagedTransactions = (data.transactions || []).slice(
+    (txPage - 1) * pageSize,
+    txPage * pageSize,
+  );
+
   return (
     <div className="space-y-6">
       {/* KPI */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white p-6 rounded-xl border border-emerald-100 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-            <TrendingUp className="w-8 h-8" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-xl border border-emerald-100 shadow-sm flex items-center gap-3 col-span-2 sm:col-span-1">
+          <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-medium text-slate-500">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Tổng doanh thu kỳ
             </p>
-            <p className="text-3xl font-bold text-emerald-700">
+            <p className="text-xl font-bold text-emerald-700 mt-0.5">
               {formatMoney(data.totalRevenue)}
             </p>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-xl border border-blue-100 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
-            <BarChart3 className="w-8 h-8" />
+
+        <div className="bg-white p-5 rounded-xl border border-indigo-100 shadow-sm flex items-center gap-3">
+          <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+            <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-medium text-slate-500">Tổng giao dịch</p>
-            <p className="text-3xl font-bold text-blue-700">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              Doanh thu dịch vụ
+            </p>
+            <p className="text-xl font-bold text-indigo-700 mt-0.5">
+              {formatMoney(data.totalServicesRevenue || 0)}
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-xl border border-sky-100 shadow-sm flex items-center gap-3">
+          <div className="p-2.5 bg-sky-50 text-sky-600 rounded-xl">
+            <BarChart3 className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              Doanh thu cọc khám
+            </p>
+            <p className="text-xl font-bold text-sky-700 mt-0.5">
+              {formatMoney(data.totalBookingRevenue || 0)}
+            </p>
+          </div>
+        </div>
+
+
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <div className="p-2.5 bg-slate-100 text-slate-600 rounded-xl">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              Tổng số giao dịch
+            </p>
+            <p className="text-xl font-bold text-slate-800 mt-0.5">
               {data.totalTransactions}
             </p>
           </div>
@@ -198,10 +335,10 @@ function RevenueTab({
                 tickFormatter={(v) => (v / 1000).toLocaleString() + "k"}
               />
               <RechartsTooltip
-                formatter={(val: any) => [
-                  formatMoney(Number(val)),
-                  "Doanh thu",
-                ]}
+                formatter={(val: unknown) => {
+                  const num = Number(val as string | number | undefined);
+                  return [formatMoney(isNaN(num) ? 0 : num), "Doanh thu"];
+                }}
               />
               <Line
                 type="monotone"
@@ -214,6 +351,63 @@ function RevenueTab({
             </LineChart>
           </ResponsiveContainer>
         </div>
+      </div>
+
+      {/* Top Services Table */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <h3 className="font-bold text-slate-800">Dịch vụ khám bệnh thêm sử dụng nhiều</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 text-slate-500">
+              <tr>
+                <th className="px-4 py-3 w-16 text-center font-bold">#</th>
+                <th className="px-4 py-3">Mã dịch vụ</th>
+                <th className="px-4 py-3">Tên dịch vụ</th>
+                <th className="px-4 py-3 text-center">Số lượt chỉ định</th>
+                <th className="px-4 py-3 text-right">Tổng doanh thu</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pagedServices.map((item, idx) => (
+                <tr
+                  key={item.serviceId}
+                  className="border-b border-slate-50 hover:bg-slate-50/50"
+                >
+                  <td className="px-4 py-3 text-center font-bold text-slate-400">
+                    {(servicePage - 1) * pageSize + idx + 1}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                    {item.serviceCode}
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-slate-800">
+                    {item.name}
+                  </td>
+                  <td className="px-4 py-3 text-center font-semibold text-blue-600">
+                    {item.totalCount}
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold text-emerald-600">
+                    {formatMoney(item.totalRevenue)}
+                  </td>
+                </tr>
+              ))}
+              {pagedServices.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="text-center py-8 text-slate-400">
+                    Chưa có dịch vụ nào được chỉ định trong kỳ
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Pagination
+          currentPage={servicePage}
+          totalItems={data.topServices?.length || 0}
+          pageSize={pageSize}
+          onPageChange={setServicePage}
+        />
       </div>
 
       {/* Table */}
@@ -238,7 +432,7 @@ function RevenueTab({
               </tr>
             </thead>
             <tbody>
-              {data.transactions.map((t: RevenueTransaction) => (
+              {pagedTransactions.map((t: RevenueTransaction) => (
                 <tr
                   key={t.id}
                   className="border-b border-slate-50 hover:bg-slate-50/50"
@@ -260,7 +454,7 @@ function RevenueTab({
                   </td>
                 </tr>
               ))}
-              {data.transactions.length === 0 && (
+              {pagedTransactions.length === 0 && (
                 <tr>
                   <td colSpan={4} className="text-center py-8 text-slate-400">
                     Không có giao dịch nào
@@ -270,6 +464,12 @@ function RevenueTab({
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={txPage}
+          totalItems={data.transactions?.length || 0}
+          pageSize={pageSize}
+          onPageChange={setTxPage}
+        />
       </div>
     </div>
   );
@@ -282,6 +482,9 @@ function PatientTab({
   data: PatientReportResult | null;
   isLoading: boolean;
 }) {
+  const [patientPage, setPatientPage] = useState(1);
+  const pageSize = 10;
+
   if (isLoading)
     return (
       <div className="p-8 text-center">
@@ -305,6 +508,11 @@ function PatientTab({
     XLSX.utils.book_append_sheet(wb, ws, "Benh Nhan");
     XLSX.writeFile(wb, `Bao_Cao_Benh_Nhan_${new Date().getTime()}.xlsx`);
   };
+
+  const pagedPatients = (data.ranking || []).slice(
+    (patientPage - 1) * pageSize,
+    patientPage * pageSize,
+  );
 
   return (
     <div className="space-y-6">
@@ -351,13 +559,13 @@ function PatientTab({
               </tr>
             </thead>
             <tbody>
-              {data.ranking.map((t: PatientRankItem, idx: number) => (
+              {pagedPatients.map((t: PatientRankItem, idx: number) => (
                 <tr
                   key={t.patientId}
                   className="border-b border-slate-50 hover:bg-slate-50/50"
                 >
                   <td className="px-4 py-3 text-center font-bold text-slate-400">
-                    {idx + 1}
+                    {(patientPage - 1) * pageSize + idx + 1}
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-800">
@@ -381,6 +589,12 @@ function PatientTab({
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={patientPage}
+          totalItems={data.ranking?.length || 0}
+          pageSize={pageSize}
+          onPageChange={setPatientPage}
+        />
       </div>
     </div>
   );
@@ -393,6 +607,9 @@ function MedicineTab({
   data: MedicineReportResult | null;
   isLoading: boolean;
 }) {
+  const [medicinePage, setMedicinePage] = useState(1);
+  const pageSize = 10;
+
   if (isLoading)
     return (
       <div className="p-8 text-center">
@@ -416,6 +633,11 @@ function MedicineTab({
     XLSX.utils.book_append_sheet(wb, ws, "Top Thuoc");
     XLSX.writeFile(wb, `Top_Thuoc_Ke_Don_${new Date().getTime()}.xlsx`);
   };
+
+  const pagedMedicines = (data.topMedicines || []).slice(
+    (medicinePage - 1) * pageSize,
+    medicinePage * pageSize,
+  );
 
   return (
     <div className="space-y-6">
@@ -479,13 +701,13 @@ function MedicineTab({
               </tr>
             </thead>
             <tbody>
-              {data.topMedicines.map((t: TopMedicineItem, idx: number) => (
+              {pagedMedicines.map((t: TopMedicineItem, idx: number) => (
                 <tr
                   key={t.medicineId}
                   className="border-b border-slate-50 hover:bg-slate-50/50"
                 >
                   <td className="px-4 py-3 text-center font-bold text-slate-400">
-                    {idx + 1}
+                    {(medicinePage - 1) * pageSize + idx + 1}
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-800">{t.name}</div>
@@ -504,7 +726,7 @@ function MedicineTab({
                   </td>
                 </tr>
               ))}
-              {data.topMedicines.length === 0 && (
+              {pagedMedicines.length === 0 && (
                 <tr>
                   <td colSpan={4} className="text-center py-8 text-slate-400">
                     Chưa có dữ liệu kê đơn trong kỳ
@@ -514,6 +736,12 @@ function MedicineTab({
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={medicinePage}
+          totalItems={data.topMedicines?.length || 0}
+          pageSize={pageSize}
+          onPageChange={setMedicinePage}
+        />
       </div>
     </div>
   );

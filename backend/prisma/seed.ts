@@ -68,6 +68,118 @@ async function main() {
     },
   });
 
+  // 2.1 CATEGORIES
+  const categoriesData = [
+    { name: "Thuốc kháng sinh", categoryCode: "CAT-10121", description: "Các loại thuốc tiêu diệt hoặc ức chế sự phát triển của vi khuẩn" },
+    { name: "Thuốc giảm đau", categoryCode: "CAT-20452", description: "Thuốc giảm triệu chứng đau nhức" },
+    { name: "Thuốc kháng viêm", categoryCode: "CAT-30789", description: "Thuốc chống viêm nhiễm" },
+    { name: "Siro ho & Bổ phế", categoryCode: "CAT-40321", description: "Các loại siro thảo dược và thuốc ho" },
+    { name: "Nước rửa mũi & Xịt mũi", categoryCode: "CAT-50987", description: "Dung dịch vệ sinh mũi họng" },
+  ];
+  for (const cat of categoriesData) {
+    await prisma.category.upsert({
+      where: { categoryCode: cat.categoryCode },
+      update: {},
+      create: cat,
+    });
+  }
+  const categories = await prisma.category.findMany();
+  const getCatId = (name: string) => categories.find(c => c.name === name)?.id;
+
+  // 2.2 MEDICINES
+  const medicinesData = [
+    {
+      name: "Amoxicillin 500mg",
+      medicineCode: "MED-11223",
+      unit: "Viên",
+      description: "Kháng sinh phổ rộng nhóm Penicillin",
+      quantity: 500,
+      price: 5000,
+      categoryId: getCatId("Thuốc kháng sinh")!,
+    },
+    {
+      name: "Paracetamol 500mg",
+      medicineCode: "MED-44556",
+      unit: "Viên",
+      description: "Giảm đau, hạ sốt nhanh",
+      quantity: 1000,
+      price: 2000,
+      categoryId: getCatId("Thuốc giảm đau")!,
+    },
+    {
+      name: "Alpha Choay",
+      medicineCode: "MED-77889",
+      unit: "Viên",
+      description: "Chống phù nề sau chấn thương hoặc phẫu thuật",
+      quantity: 200,
+      price: 4000,
+      categoryId: getCatId("Thuốc kháng viêm")!,
+    },
+    {
+      name: "Prospan",
+      medicineCode: "MED-33445",
+      unit: "Lọ",
+      description: "Siro ho chiết xuất từ lá thường xuân",
+      quantity: 50,
+      price: 75000,
+      categoryId: getCatId("Siro ho & Bổ phế")!,
+    },
+    {
+      name: "NaCl 0.9% (Physiological)",
+      medicineCode: "MED-99001",
+      unit: "Chai",
+      description: "Nước muối sinh lý vệ sinh mũi họng",
+      quantity: 100,
+      price: 15000,
+      categoryId: getCatId("Nước rửa mũi & Xịt mũi")!,
+    },
+  ];
+  for (const med of medicinesData) {
+    await prisma.medicine.upsert({
+      where: { medicineCode: med.medicineCode },
+      update: {
+        price: med.price,
+        quantity: med.quantity,
+      },
+      create: med,
+    });
+  }
+
+  // 2.3 MEDICAL SERVICES
+  const servicesData = [
+    {
+      name: "Nội soi Tai Mũi Họng",
+      serviceCode: "DV-001",
+      price: 150000,
+      description: "Nội soi chẩn đoán hình ảnh tai mũi họng",
+      isActive: true,
+    },
+    {
+      name: "Rửa tai mũi họng",
+      serviceCode: "DV-002",
+      price: 50000,
+      description: "Vệ sinh làm sạch tai mũi họng",
+      isActive: true,
+    },
+    {
+      name: "Hút mũi/hút dịch",
+      serviceCode: "DV-003",
+      price: 30000,
+      description: "Hút dịch mũi họng hỗ trợ điều trị viêm mũi họng",
+      isActive: true,
+    },
+  ];
+  for (const s of servicesData) {
+    await prisma.medicalService.upsert({
+      where: { serviceCode: s.serviceCode },
+      update: {
+        price: s.price,
+        isActive: s.isActive,
+      },
+      create: s,
+    });
+  }
+
   // 3. PATIENTS (ID gốc để khớp với dữ liệu bạn gửi)
   const patientData = [
     {
@@ -237,7 +349,12 @@ async function main() {
 
   console.log("💰 Nạp 13 Giao dịch VNPay và tạo liên kết...");
   for (const p of paymentsToSeed) {
-    const slotId = `SLOT-${p.id.substring(0, 8)}`;
+    const slotId = "00000000" + p.id.substring(8);
+    const timeStr = p.date.substring(11, 19);
+    const startTime = new Date(`1970-01-01T${timeStr}Z`);
+    const endTime = new Date(startTime.getTime() + 30 * 60000);
+    const slotDate = new Date(new Date(p.date).setUTCHours(0, 0, 0, 0));
+
     // 1. Tạo TimeSlot giả lập
     await prisma.timeSlot.upsert({
       where: { id: slotId },
@@ -245,10 +362,11 @@ async function main() {
       create: {
         id: slotId,
         doctorId: doctor.id,
-        startTime: new Date(p.date),
-        endTime: new Date(new Date(p.date).getTime() + 30 * 60000),
+        slotDate,
+        startTime,
+        endTime,
         maxPatients: 1,
-        currentPatients: 1,
+        bookedCount: 1,
         status: "booked",
         session: "morning",
       },
@@ -279,11 +397,11 @@ async function main() {
         appointmentId: p.appId,
         method: "vnpay",
         status: "success",
-        transactionId: p.transId,
-        bankCode: "NCB",
-        orderInfo: `Thanh toan ma GD:${p.transId}`,
-        vnp_ResponseCode: "00",
-        vnp_TransactionNo: p.vnpNo,
+        vnpTxnRef: p.transId,
+        vnpBankCode: "NCB",
+        vnpOrderInfo: `Thanh toan ma GD:${p.transId}`,
+        vnpResponseCode: "00",
+        vnpTransactionNo: p.vnpNo,
         createdAt: new Date(p.date),
       },
     });

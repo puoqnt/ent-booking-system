@@ -1,6 +1,9 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useRef } from "react";
+import { useReactToPrint } from "react-to-print";
+import { InvoicePrint } from "@/components/medical-record/print/InvoicePrint";
 import {
   Pill,
   Search,
@@ -14,6 +17,7 @@ import {
   X,
   AlertCircle,
   Phone,
+  Stethoscope,
 } from "lucide-react";
 import { Empty, Spin } from "antd";
 import { useDispensing } from "@/hooks/useDispensing";
@@ -32,6 +36,28 @@ export default function AdminDispensingPage() {
     handleConfirmDispense,
   } = useDispensing();
 
+  const invoicePrintRef = useRef<HTMLDivElement>(null);
+  const handlePrintInvoice = useReactToPrint({
+    contentRef: invoicePrintRef,
+    documentTitle: selectedRecord
+      ? `Hoa-don-${selectedRecord.recordCode}`
+      : "Hoa-don",
+  });
+
+  const medicinesTotal = selectedRecord
+    ? selectedRecord.prescriptionItems.reduce(
+        (sum, item) =>
+          sum + item.quantity * (item.price ?? item.medicine?.price ?? 0),
+        0,
+      )
+    : 0;
+
+  const servicesTotal = selectedRecord
+    ? (selectedRecord.services || []).reduce((sum, s) => sum + s.price, 0)
+    : 0;
+
+  const totalCollected = medicinesTotal + servicesTotal;
+
   return (
     <div className="min-h-screen pb-10 bg-slate-50/30">
       {/* Header Area */}
@@ -42,10 +68,10 @@ export default function AdminDispensingPage() {
           </div>
           <div>
             <h1 className="text-2xl font-medium tracking-tight text-slate-900">
-              Cấp phát thuốc
+              Quản lý hóa đơn & phát thuốc
             </h1>
             <p className="text-slate-500 text-base mt-1">
-              Quản lý bệnh án chờ thuốc & xác nhận trừ kho
+              Quản lý hóa đơn & phát thuốc cho bệnh nhân
             </p>
           </div>
         </div>
@@ -219,7 +245,7 @@ export default function AdminDispensingPage() {
                 </div>
                 <div>
                   <h3 className="font-medium text-xl tracking-tight">
-                    Chi tiết cấp thuốc
+                    Chi tiết hoá đơn
                   </h3>
                   <p className="text-xs text-slate-400 font-medium uppercase tracking-widest">
                     Mã BA: {selectedRecord.recordCode}
@@ -269,6 +295,42 @@ export default function AdminDispensingPage() {
                   </p>
                 </div>
               </div>
+
+              {/* Services (if any) */}
+              {selectedRecord.services && selectedRecord.services.length > 0 && (
+                <div className="space-y-4">
+                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                    <Stethoscope className="w-4 h-4 text-emerald-500" /> Dịch vụ khám bệnh thêm
+                  </h4>
+                  <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                    <table className="w-full text-left">
+                      <thead className="bg-slate-50/50 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                        <tr>
+                          <th className="px-6 py-3">STT</th>
+                          <th className="px-6 py-3">Tên dịch vụ</th>
+                          <th className="px-6 py-3 text-right">Đơn giá</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {selectedRecord.services.map((sItem, idx) => (
+                          <tr key={sItem.id} className="bg-white">
+                            <td className="px-6 py-4 text-sm font-medium text-slate-500">{idx + 1}</td>
+                            <td className="px-6 py-4">
+                              <p className="font-semibold text-slate-700 text-sm">{sItem.service?.name || "Dịch vụ khám"}</p>
+                              <p className="text-xs text-slate-400 font-mono mt-0.5">{sItem.service?.serviceCode}</p>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <span className="font-bold text-slate-700 text-sm">
+                                {sItem.price.toLocaleString("vi-VN")}đ
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
 
               {/* Prescription */}
               <div className="space-y-4">
@@ -330,6 +392,27 @@ export default function AdminDispensingPage() {
                 </div>
               </div>
 
+              {/* Invoice breakdown summary */}
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-3">
+                <h5 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                  Chi tiết thanh toán tại quầy
+                </h5>
+                <div className="flex justify-between text-sm text-slate-600 font-semibold">
+                  <span>Tổng tiền dịch vụ kỹ thuật:</span>
+                  <span>{servicesTotal.toLocaleString("vi-VN")}đ</span>
+                </div>
+                <div className="flex justify-between text-sm text-slate-600 font-semibold">
+                  <span>Tổng tiền thuốc phát phát:</span>
+                  <span>{medicinesTotal.toLocaleString("vi-VN")}đ</span>
+                </div>
+                <div className="border-t border-slate-200 my-2 pt-3 flex justify-between text-base font-bold text-slate-800">
+                  <span>Tổng tiền thu tại quầy:</span>
+                  <span className="text-lg text-emerald-600">
+                    {totalCollected.toLocaleString("vi-VN")}đ
+                  </span>
+                </div>
+              </div>
+
               <div className="p-4 bg-amber-50/50 rounded-2xl border border-amber-100/50 flex gap-3">
                 <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
                 <p className="text-xs text-amber-700 leading-relaxed font-medium">
@@ -349,6 +432,14 @@ export default function AdminDispensingPage() {
               </button>
               <div className="flex items-center gap-4">
                 <button
+                  onClick={handlePrintInvoice}
+                  type="button"
+                  className="inline-flex items-center gap-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-6 py-3 rounded-2xl font-medium transition-all text-xs uppercase tracking-widest animate-in fade-in duration-200"
+                >
+                  <Printer className="w-4 h-4 text-slate-500" />
+                  In hoá đơn
+                </button>
+                <button
                   onClick={() => handleConfirmDispense(selectedRecord.id)}
                   disabled={isConfirming}
                   className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-medium hover:bg-emerald-700 shadow-lg shadow-emerald-100 transition-all uppercase tracking-widest text-xs flex items-center gap-2 disabled:opacity-50"
@@ -363,6 +454,13 @@ export default function AdminDispensingPage() {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Hidden print area */}
+      {selectedRecord && (
+        <div className="hidden">
+          <InvoicePrint ref={invoicePrintRef} record={selectedRecord} />
         </div>
       )}
     </div>

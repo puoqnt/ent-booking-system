@@ -137,6 +137,9 @@ export default function DoctorRecordsPage() {
     handleSubmit,
     isSubmitting,
     isDirty,
+    servicesList,
+    selectedServiceIds,
+    setSelectedServiceIds,
   } = useMedicalRecord();
 
   const [patientSearch, setPatientSearch] = React.useState("");
@@ -474,10 +477,100 @@ export default function DoctorRecordsPage() {
                 </div>
               </Section>
 
-              {/* SECTION 2: Khám lâm sàng */}
+              {/* SECTION 2: Chỉ định dịch vụ khám */}
               <Section
                 icon={<Stethoscope className="h-5 w-5" />}
-                title="2. Khám lâm sàng"
+                title="2. Chỉ định dịch vụ khám"
+                subtitle="Medical Services – Chỉ định các dịch vụ kỹ thuật cho bệnh nhân"
+              >
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2 px-1">
+                      Chọn dịch vụ kỹ thuật
+                    </label>
+                    <Select
+                      mode="multiple"
+                      allowClear
+                      style={{ width: "100%" }}
+                      placeholder="Tìm và chọn dịch vụ khám (Nội soi TMH, rửa tai...)"
+                      value={selectedServiceIds}
+                      onChange={(values) => setSelectedServiceIds(values)}
+                      options={servicesList.map((s) => ({
+                        label: `${s.name} - ${s.price.toLocaleString("vi-VN")}đ`,
+                        value: s.id,
+                      }))}
+                      filterOption={(input, option) =>
+                        (option?.label ?? "")
+                          .toLowerCase()
+                          .includes(input.toLowerCase())
+                      }
+                    />
+                  </div>
+
+                  {selectedServiceIds.length > 0 && (
+                    <div className="border border-slate-200 rounded-2xl overflow-hidden mt-4">
+                      <table className="w-full text-left">
+                        <thead className="bg-slate-50/50 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                          <tr>
+                            <th className="px-6 py-3">Mã DV</th>
+                            <th className="px-6 py-3">Tên dịch vụ kỹ thuật</th>
+                            <th className="px-6 py-3 text-right">Đơn giá</th>
+                            <th className="px-6 py-3 text-center">Thao tác</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {selectedServiceIds.map((id) => {
+                            const serviceObj = servicesList.find((s) => s.id === id);
+                            if (!serviceObj) return null;
+                            return (
+                              <tr key={id} className="bg-white">
+                                <td className="px-6 py-4">
+                                  <span className="text-xs font-mono font-bold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200">
+                                    {serviceObj.serviceCode}
+                                  </span>
+                                </td>
+                                <td className="px-6 py-4">
+                                  <p className="font-bold text-slate-700 text-sm">
+                                    {serviceObj.name}
+                                  </p>
+                                  {serviceObj.description && (
+                                    <p className="text-xs text-slate-400 font-medium mt-0.5">
+                                      {serviceObj.description}
+                                    </p>
+                                  )}
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                  <span className="font-bold text-slate-700 text-sm">
+                                    {serviceObj.price.toLocaleString("vi-VN")}đ
+                                  </span>
+                                </td>
+                                <td className="px-6 py-4 text-center">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setSelectedServiceIds(
+                                        selectedServiceIds.filter((sid) => sid !== id)
+                                      )
+                                    }
+                                    className="p-2 bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white rounded-lg transition-all border border-rose-100 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </Section>
+
+              {/* SECTION 3: Khám lâm sàng */}
+              <Section
+                icon={<Stethoscope className="h-5 w-5" />}
+                title="3. Khám lâm sàng"
                 subtitle="Physical Examination – Khám toàn thân & Chuyên khoa"
               >
                 <div className="space-y-8">
@@ -485,7 +578,7 @@ export default function DoctorRecordsPage() {
                   <div>
                     <div className="text-sm font-bold text-slate-600 mb-4 flex items-center gap-2">
                       <div className="w-1.5 h-1.5 bg-blue-500 rounded-full" />
-                      2.1. Khám toàn thân (Sinh hiệu)
+                      3.1. Khám toàn thân (Sinh hiệu)
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                       {VITAL_SIGNS_CONFIG.map(({ key, label, unit, type }) => (
@@ -540,7 +633,7 @@ export default function DoctorRecordsPage() {
                   <div>
                     <div className="text-sm font-bold text-slate-600 mb-4 flex items-center gap-2">
                       <div className="w-1.5 h-1.5 bg-sky-500 rounded-full" />
-                      2.2. Khám chuyên khoa
+                      3.2. Khám chuyên khoa
                     </div>
                     <div className="space-y-10">
                       {/* 1. KHỐI TAI */}
@@ -595,10 +688,10 @@ export default function DoctorRecordsPage() {
                 </div>
               </Section>
 
-              {/* SECTION 3: Hình ảnh */}
+              {/* SECTION 4: Hình ảnh */}
               <Section
                 icon={<Camera className="h-5 w-5" />}
-                title="3. Hình ảnh đính kèm"
+                title="4. Hình ảnh đính kèm"
                 subtitle="Clinical Images – Thư viện ảnh chụp trong quá trình khám"
               >
                 <div className="p-5 bg-slate-50 rounded-lg border border-slate-200 shadow-inner">
@@ -676,10 +769,10 @@ export default function DoctorRecordsPage() {
                 </div>
               </Section>
 
-              {/* SECTION 4: Cận lâm sàng & Kết quả */}
+              {/* SECTION 5: Cận lâm sàng & Kết quả */}
               <Section
                 icon={<FileText className="h-5 w-5" />}
-                title="4. Cận lâm sàng & Kết quả"
+                title="5. Cận lâm sàng & Kết quả"
                 subtitle="Paraclinical – Mô tả kết quả nội soi TMH, Xét nghiệm và kết quả cận lâm sàng"
               >
                 <div className="space-y-6">
@@ -704,10 +797,10 @@ export default function DoctorRecordsPage() {
                 </div>
               </Section>
 
-              {/* SECTION 5: Chẩn đoán & Kê đơn */}
+              {/* SECTION 6: Chẩn đoán & Kê đơn */}
               <Section
                 icon={<CheckCircle2 className="h-5 w-5" />}
-                title="5. Chẩn đoán & Kê đơn"
+                title="6. Chẩn đoán & Kê đơn"
                 subtitle="Diagnosis & Treatment – Kết luận & Phác đồ điều trị"
               >
                 <div className="space-y-6">
