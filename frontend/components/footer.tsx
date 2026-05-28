@@ -196,8 +196,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
           <p className="text-slate-500 text-sm font-medium">
-            © {new Date().getFullYear()} ENTClinic - Phòng Khám Tai Mũi Họng. Hệ
-            thống Booking bản quyền.
+            © {new Date().getFullYear()} ENTClinic - Phòng Khám Tai Mũi Họng.
           </p>
           <div className="flex items-center gap-6 text-sm font-medium text-slate-500">
             <Link href="#" className="hover:text-blue-600 transition-colors">

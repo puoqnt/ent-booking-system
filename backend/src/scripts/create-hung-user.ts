@@ -59,8 +59,7 @@ async function main() {
       email,
       password,
       roleId: doctorRole.id,
-      isActive: true,
-      isVerified: true
+      isActive: true
     }
   });
 

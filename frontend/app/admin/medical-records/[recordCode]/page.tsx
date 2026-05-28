@@ -19,6 +19,7 @@ import {
 import dayjs from "dayjs";
 import { message } from "antd";
 import { Image } from "antd";
+import { getMediaUrl } from "@/lib/utils";
 
 export default function MedicalRecordDetailPage() {
   const params = useParams();
@@ -183,10 +184,6 @@ export default function MedicalRecordDetailPage() {
               <div>
                 <p className="font-bold text-slate-700">Cân nặng</p>
                 <p className="text-slate-600">{record.vitalSigns?.weight ? `${record.vitalSigns.weight} kg` : "—"}</p>
-              </div>
-              <div>
-                <p className="font-bold text-slate-700">SpO2</p>
-                <p className="text-slate-600">{record.vitalSigns?.spo2 ? `${record.vitalSigns.spo2} %` : "—"}</p>
               </div>
               <div className="col-span-full">
                 <p className="font-bold text-slate-700">Ghi chú khác</p>
@@ -390,7 +387,7 @@ export default function MedicalRecordDetailPage() {
                   className="aspect-square rounded-xl overflow-hidden border-2 border-slate-100 hover:border-blue-400 transition-all cursor-zoom-in shadow-sm"
                 >
                   <Image
-                    src={url}
+                    src={getMediaUrl(url)}
                     alt={`attachment-${idx + 1}`}
                     width="100%"
                     height="100%"

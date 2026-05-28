@@ -18,6 +18,7 @@ import { ROUTES } from "@/routes/nav.routes";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useBooking } from "@/hooks/useBooking";
 import { formatTimeSlot, formatDisplayDate } from "@/lib/datetime";
+import { getMediaUrl } from "@/lib/utils";
 import { DatePicker, Tooltip } from "antd";
 import locale from "antd/es/date-picker/locale/vi_VN";
 import dayjs from "dayjs";
@@ -445,11 +446,10 @@ export default function BookingPage() {
                             >
                               <div className="relative w-14 h-14 rounded-full overflow-hidden bg-white border-2 border-white shadow-md shrink-0">
                                 {doc.avatarUrl ? (
-                                  <Image
-                                    src={doc.avatarUrl}
+                                  <img
+                                    src={getMediaUrl(doc.avatarUrl)}
                                     alt={doc.fullName}
-                                    fill
-                                    className="object-cover"
+                                    className="w-full h-full object-cover"
                                   />
                                 ) : (
                                   <User className="w-full h-full p-3 text-slate-400" />
@@ -571,7 +571,7 @@ export default function BookingPage() {
                         const isFull =
                           slot.status !== "available" ||
                           slot.bookedCount >= slot.maxPatients;
-                        const isPassed = (slot as any).isPassed;
+                        const isPassed = (slot).isPassed;
                         const isDisabled = isFull || isPassed;
                         const isActive = selectedSlotId === slot.id;
                         return (

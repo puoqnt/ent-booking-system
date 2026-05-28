@@ -1,5 +1,6 @@
 import { prisma } from "../../config/config.database";
 import { AppError } from "../../common/middlewares/error.middleware";
+import { saveBase64Image } from "../../utils/upload.utils";
 import {
   CreatePatientDto,
   UpdatePatientProfileDto,
@@ -38,6 +39,9 @@ export const patientService = {
     const patientCode = await generatePatientCode();
 
     const { userId, ...patientRest } = rest;
+    if (patientRest.avatarUrl) {
+      patientRest.avatarUrl = saveBase64Image(patientRest.avatarUrl);
+    }
 
     const patient = await prisma.patient.create({
       data: {
@@ -120,6 +124,9 @@ export const patientService = {
 
     const updateData: any = { ...rest };
     if (dateOfBirth) updateData.dateOfBirth = new Date(dateOfBirth);
+    if (data.avatarUrl) {
+      updateData.avatarUrl = saveBase64Image(data.avatarUrl);
+    }
 
     return await prisma.patient.update({ where: { id }, data: updateData });
   },

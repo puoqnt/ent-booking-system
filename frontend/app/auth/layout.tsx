@@ -4,7 +4,7 @@ import { ROUTES } from "@/routes/nav.routes";
 import LogoIcon from "@/components/logo-icon";
 
 export const metadata: Metadata = {
-  title: "Xác thực | BV. Tai Mũi Họng",
+  title: "Xác thực | ENTClinic",
   description: "Đăng nhập hoặc đăng ký tài khoản",
 };
 
@@ -32,7 +32,7 @@ export default function AuthLayout({
             </div>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
-                ENT<span className="text-blue-500">Kham</span>
+                ENT<span className="text-blue-500">Clinic</span>
               </h1>
               <p className="text-[10px] text-sky-400 uppercase tracking-[0.25em] font-extrabold mt-0.5">
                 Chuyên Khoa Tai Mũi Họng

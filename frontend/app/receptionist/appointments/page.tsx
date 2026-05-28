@@ -12,12 +12,10 @@ import {
   MoreVertical,
   Eye,
   Trash2,
-  Bell,
 } from "lucide-react";
 
 import { formatDisplayDate, formatTimeSlot } from "@/lib/datetime";
 import { Dropdown, Popconfirm } from "antd";
-import { notificationApi } from "@/services/notification.service";
 
 import { AdminBookingModal } from "@/components/admins/admin-booking-modal";
 import { useAdminBookingDashboard } from "@/hooks/useAdminBookingDashboard";
@@ -110,25 +108,6 @@ export default function ReceptionistAppointmentsPage() {
   const [detailModalData, setDetailModalData] = useState<Appointment | null>(
     null,
   );
-  const [sendingReminder, setSendingReminder] = useState(false);
-
-  async function handleSendReminder(appointmentId: string) {
-    setSendingReminder(true);
-    try {
-      const res = await notificationApi.sendReminder(appointmentId);
-      setToast({
-        type: "success",
-        msg: res.message ?? "Đã gửi email nhắc lịch",
-      });
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "Không thể gửi email nhắc lịch";
-      setToast({ type: "error", msg });
-    } finally {
-      setSendingReminder(false);
-    }
-  }
 
   // State for Backdrop Overlay when Confirming
   const [activeConfirmId, setActiveConfirmId] = useState<string | null>(null);
@@ -809,28 +788,6 @@ export default function ReceptionistAppointmentsPage() {
                       &quot;{detailModalData.cancellationReason}&quot;
                     </div>
                   </div>
-                )}
-
-              {/* Nút gửi email nhắc lịch */}
-              {detailModalData.patient?.email &&
-                !["cancelled", "completed"].includes(
-                  detailModalData.status,
-                ) && (
-                  <button
-                    onClick={() => {
-                      handleSendReminder(detailModalData.id);
-                      setDetailModalData(null);
-                    }}
-                    disabled={sendingReminder}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 border border-indigo-200 rounded-xl transition-colors"
-                  >
-                    {sendingReminder ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Bell className="w-4 h-4" />
-                    )}
-                    Gửi email nhắc lịch
-                  </button>
                 )}
             </div>
           </div>

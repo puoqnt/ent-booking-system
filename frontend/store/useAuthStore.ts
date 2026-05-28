@@ -14,10 +14,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
 
   setAuth: (user) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("isLoggedIn", "true");
+    }
     set({ user, isAuthenticated: true });
   },
 
   clearAuth: () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("isLoggedIn");
+    }
     set({ user: null, isAuthenticated: false });
   },
 }));

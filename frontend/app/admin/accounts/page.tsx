@@ -419,10 +419,6 @@ function AddAccountModal({ roles, onClose, onSuccess }: AddAccountModalProps) {
   const [gender, setGender] = useState<GenderType>("male");
   const [dateOfBirth, setDateOfBirth] = useState("");
 
-  // Doctor specific
-  const [licenseNumber, setLicenseNumber] = useState("");
-  const [title, setTitle] = useState("");
-  const [practiceStartDate, setPracticeStartDate] = useState("");
 
   // UI state
   const [showPw, setShowPw] = useState(false);
@@ -515,9 +511,6 @@ function AddAccountModal({ roles, onClose, onSuccess }: AddAccountModalProps) {
             phone,
             gender,
             email,
-            licenseNumber: licenseNumber || undefined,
-            title: title || undefined,
-            practiceStartDate: practiceStartDate || undefined,
           });
           await userApi.createUser({
             phone,
@@ -794,51 +787,6 @@ function AddAccountModal({ roles, onClose, onSuccess }: AddAccountModalProps) {
             )}
           </div>
 
-          {/* Các trường riêng cho Bác sĩ (chỉ hiện khi tạo mới và role là doctor) */}
-          {isDoctor && !isLocked && (
-            <div className="pt-3 mt-3 border-t border-dashed border-gray-200 space-y-3 animate-in fade-in duration-200">
-              <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider italic">
-                Thông tin bác sĩ bổ sung
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Số giấy phép
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Giấy phép hành nghề..."
-                    value={licenseNumber}
-                    onChange={(e) => setLicenseNumber(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-blue-100 bg-blue-50/10 rounded-lg focus:outline-none focus:border-blue-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Chức danh
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="TS. BS / ThS. BS..."
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-blue-100 bg-blue-50/10 rounded-lg focus:outline-none focus:border-blue-400"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  Ngày bắt đầu hành nghề
-                </label>
-                <input
-                  type="date"
-                  value={practiceStartDate}
-                  onChange={(e) => setPracticeStartDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-blue-100 bg-blue-50/10 rounded-lg focus:outline-none focus:border-blue-400"
-                />
-              </div>
-            </div>
-          )}
 
           {/* Lỗi */}
           {lookupError && (
@@ -867,7 +815,7 @@ function AddAccountModal({ roles, onClose, onSuccess }: AddAccountModalProps) {
             <button
               type="submit"
               disabled={isSubmitDisabled}
-              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 hover:-translate-y-0.5 active:translate-y-0 duration-200 shadow-sm font-semibold"
+              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 hover:-translate-y-0.5 active:translate-y-0 duration-200 shadow-sm "
               style={{
                 background: isSubmitDisabled ? "#d1d5db" : "linear-gradient(to right, var(--color-blue-600, #2563eb), var(--color-sky-500, #0ea5e9))"
               }}

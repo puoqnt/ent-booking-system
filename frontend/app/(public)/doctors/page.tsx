@@ -15,6 +15,7 @@ import {
 import { useDoctors } from "@/hooks/useDoctors";
 import type { Doctor } from "@/types/doctor";
 import { ROUTES } from "@/routes/nav.routes";
+import { getMediaUrl } from "@/lib/utils";
 
 function DoctorProfileCard({ doctor }: { doctor: Doctor }) {
   const displayName = doctor.title
@@ -27,11 +28,10 @@ function DoctorProfileCard({ doctor }: { doctor: Doctor }) {
       <div className="md:w-2/5 relative h-[350px] md:h-auto bg-slate-50 overflow-hidden shrink-0">
         <div className="absolute inset-0 bg-linear-to-t from-slate-900/60 via-slate-900/10 to-transparent z-10 pointer-events-none"></div>
         {doctor.avatarUrl ? (
-          <Image
-            src={doctor.avatarUrl}
+          <img
+            src={getMediaUrl(doctor.avatarUrl)}
             alt={displayName}
-            fill
-            className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
           />
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-slate-300 gap-4">

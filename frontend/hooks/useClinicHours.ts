@@ -35,7 +35,7 @@ export function useClinicHours() {
 
         // Nhóm theo ngày
         // dayMap: Mỗi ngày trong tuần có những ca nào
-        const dayMap = new Map<number, SessionType[]>(); // dayOfWeek -> sessions[]
+        const dayMap = new Map<number, SessionType[]>();
         recurring
           .filter((r) => r.isActive)
           .forEach((r) => {

@@ -4,31 +4,14 @@ import {
   Calendar,
   User,
   FileText,
-  CheckCircle2,
-  Clock,
   Stethoscope,
 } from "lucide-react";
 import { MedicalRecordResponse } from "@/types/medical-record";
 import dayjs from "dayjs";
+import { Image } from "antd";
+import { getMediaUrl } from "@/lib/utils";
 
 // ---- Internal helpers ----
-
-function StatusBadge({ isDispensed }: { isDispensed: boolean }) {
-  if (isDispensed) {
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
-        <CheckCircle2 size={12} strokeWidth={2.5} />
-        Đã cấp phát thuốc
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 border border-amber-200">
-      <Clock size={12} strokeWidth={2.5} />
-      Chờ cấp phát thuốc
-    </span>
-  );
-}
 
 function DetailField({
   label,
@@ -41,7 +24,7 @@ function DetailField({
 }) {
   return (
     <div className={fullWidth ? "col-span-1 sm:col-span-2 md:col-span-3" : ""}>
-      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+      <p className="text-[11px] font-bold text-slate-600 uppercase tracking-widest mb-1">
         {label}
       </p>
       <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
@@ -50,8 +33,6 @@ function DetailField({
     </div>
   );
 }
-
-// ---- Props ----
 
 interface MedicalRecordDetailModalProps {
   record: MedicalRecordResponse | null;
@@ -110,7 +91,7 @@ export function MedicalRecordDetailModal({
         </div>
 
         {/* Meta row */}
-        <div className="flex flex-wrap items-center gap-4 px-6 py-3 bg-slate-50/60 border-b border-slate-100 text-xs text-slate-500 shrink-0">
+        <div className="flex flex-wrap items-center gap-4 px-6 py-3 bg-slate-50/60 border-b border-slate-100 text-xs text-slate-700 shrink-0">
           <span className="flex items-center gap-1.5">
             <Calendar size={13} className="text-slate-400" />
             Ngày khám:{" "}
@@ -134,7 +115,7 @@ export function MedicalRecordDetailModal({
 
           {/* Section: Chẩn đoán */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
               Chẩn đoán
             </h3>
@@ -142,7 +123,7 @@ export function MedicalRecordDetailModal({
               <p className="text-sm font-bold text-slate-800">
                 {record.diagnosis || "—"}
                 {record.icd10Code && (
-                  <span className="ml-2 text-xs font-normal text-slate-500">
+                  <span className="ml-2 text-xs font-normal text-slate-700">
                     (ICD-10: {record.icd10Code})
                   </span>
                 )}
@@ -158,7 +139,7 @@ export function MedicalRecordDetailModal({
 
           {/* Section: Bệnh sử */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-violet-500 inline-block" />
               Hỏi bệnh & Tiền sử
             </h3>
@@ -181,7 +162,7 @@ export function MedicalRecordDetailModal({
 
           {/* Section: sinh hiệu */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-pink-500 inline-block" />
               Sinh hiệu
             </h3>
@@ -227,14 +208,6 @@ export function MedicalRecordDetailModal({
                 }
               />
               <DetailField
-                label="SpO2"
-                value={
-                  record.vitalSigns?.spo2
-                    ? `${record.vitalSigns.spo2} %`
-                    : undefined
-                }
-              />
-              <DetailField
                 label="Ghi chú khác"
                 value={record.vitalOther}
                 fullWidth
@@ -244,7 +217,7 @@ export function MedicalRecordDetailModal({
 
           {/* Section: Khám chuyên khoa */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block" />
               Khám chuyên khoa
             </h3>
@@ -257,7 +230,7 @@ export function MedicalRecordDetailModal({
 
           {/* Section: Cận lâm sàng */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
               Cận lâm sàng
             </h3>
@@ -275,7 +248,7 @@ export function MedicalRecordDetailModal({
 
           {/* Section: Điều trị */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
               Hướng điều trị & Tiên lượng
             </h3>
@@ -295,14 +268,14 @@ export function MedicalRecordDetailModal({
 
           {/* Section: Dịch vụ khám bệnh thêm */}
           <section>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 inline-block" />
               Dịch vụ khám bệnh thêm
             </h3>
             {Array.isArray(record.services) && record.services.length > 0 ? (
               <div className="border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
+                  <thead className="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
                     <tr>
                       <th className="px-4 py-3 whitespace-nowrap w-16">STT</th>
                       <th className="px-4 py-3 whitespace-nowrap">Mã dịch vụ</th>
@@ -314,7 +287,7 @@ export function MedicalRecordDetailModal({
                     {record.services.map((item, idx) => (
                       <tr key={idx} className="hover:bg-slate-50/50">
                         <td className="px-4 py-3 font-medium text-slate-700">{idx + 1}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                        <td className="px-4 py-3 font-mono text-xs text-slate-700">
                           {item.service?.serviceCode || "—"}
                         </td>
                         <td className="px-4 py-3 font-semibold text-slate-800">
@@ -329,7 +302,7 @@ export function MedicalRecordDetailModal({
                 </table>
               </div>
             ) : (
-              <p className="text-sm text-slate-500 italic px-1">Không có</p>
+              <p className="text-sm text-slate-700 italic px-1">Không có</p>
             )}
           </section>
 
@@ -337,13 +310,13 @@ export function MedicalRecordDetailModal({
           {Array.isArray(record.prescriptionItems) &&
             record.prescriptionItems.length > 0 && (
               <section>
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-400 inline-block" />
                   Đơn thuốc ({record.prescriptionItems.length} loại)
                 </h3>
                 <div className="border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
                   <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
+                    <thead className="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
                       <tr>
                         <th className="px-4 py-3 whitespace-nowrap">STT</th>
                         <th className="px-4 py-3 whitespace-nowrap">Tên thuốc</th>
@@ -374,27 +347,27 @@ export function MedicalRecordDetailModal({
           {Array.isArray(record.attachments) &&
             record.attachments.length > 0 && (
               <section>
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-3 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-400 inline-block" />
                   Hình ảnh đính kèm ({record.attachments.length})
                 </h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                  {(record.attachments as string[]).map((url, idx) => (
-                    <a
-                      key={idx}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-blue-400 transition-colors block"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={url}
-                        alt={`Ảnh ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </a>
-                  ))}
+                  <Image.PreviewGroup>
+                    {(record.attachments as string[]).map((url, idx) => (
+                      <div
+                        key={idx}
+                        className="aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-blue-400 transition-colors block relative"
+                      >
+                        <Image
+                          src={getMediaUrl(url)}
+                          alt={`Ảnh ${idx + 1}`}
+                          width="100%"
+                          height="100%"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </Image.PreviewGroup>
                 </div>
               </section>
             )}

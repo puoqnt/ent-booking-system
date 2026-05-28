@@ -1,4 +1,5 @@
 import express from "express";
+import path from "path";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -13,12 +14,10 @@ import patientRoutes from "./modules/patient/patient.routes";
 import appointmentRoutes from "./modules/appointment/appointment.routes";
 import scheduleRoutes from "./modules/schedule/schedule.routes";
 import medicalRecordRoutes from "./modules/medical-record/medical-record.routes";
-import notificationRoutes from "./modules/notification/notification.routes";
 import { authMiddleware } from "./common/middlewares/auth.middleware";
 import { errorHandler } from "./common/middlewares/error.middleware";
 import { swaggerSpec } from "./config/swagger.config";
 import paymentRoutes from "./modules/payment/payment.routes";
-import auditLogRoutes from "./modules/audit-log/audit-log.routes";
 import categoryRoutes from "./modules/category/category.routes";
 import medicineRoutes from "./modules/medicine/medicine.routes";
 import sessionConfigRoutes from "./modules/session-config/session-config.routes";
@@ -31,6 +30,7 @@ import "./common/workers/email.worker"; // Khởi động BullMQ email worker
 const app = express();
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Khởi động cron job dọn dẹp Payment PENDING hết hạn
 startPaymentExpiryJob();
@@ -77,7 +77,6 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/medicines", medicineRoutes);
 app.use("/api/medical-services", medicalServiceRoutes);
 app.use("/api/payments", paymentRoutes);
-app.use("/api/audit-logs", auditLogRoutes);
 
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRoutes);
@@ -88,7 +87,6 @@ app.use("/api/timeslots", timeslotRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/medical-records", medicalRecordRoutes);
-app.use("/api/notifications", notificationRoutes);
 app.use("/api/session-configs", sessionConfigRoutes);
 app.use("/api/reports", reportsRoutes);
 

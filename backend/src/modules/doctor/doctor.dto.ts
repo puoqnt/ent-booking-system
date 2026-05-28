@@ -7,7 +7,7 @@ const createDoctorDto = z.object({
   title: z.string().nullish(),
   fullName: z.string().min(1, "Họ tên không được để trống"),
   gender: GenderType.nullish(),
-  avatarUrl: z.string().url("URL ảnh không hợp lệ").nullish().or(z.literal("")),
+  avatarUrl: z.string().nullish().or(z.literal("")),
   licenseNumber: z
     .string()
     .min(1, "Số giấy phép không được để trống")

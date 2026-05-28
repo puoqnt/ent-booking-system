@@ -20,6 +20,7 @@ import dayjs from "dayjs";
 import { useMedicalRecord } from "../../../hooks/useMedicalRecord";
 import { AppointmentResponse } from "../../../types/appointment";
 import { Modal, Upload, Image, Select, InputNumber } from "antd";
+import { getMediaUrl } from "@/lib/utils";
 
 // CONTANTS
 const VITAL_SIGNS_CONFIG = [
@@ -736,7 +737,7 @@ export default function DoctorRecordsPage() {
                           className="group relative w-28 h-28 rounded-lg overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-md transition-all"
                         >
                           <Image
-                            src={url}
+                            src={getMediaUrl(url)}
                             alt="clinical"
                             width="100%"
                             height="100%"

@@ -20,15 +20,24 @@ import ChangePasswordModal from "@/components/ui/change-password-modal";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/vi";
+import { getMediaUrl } from "@/lib/utils";
 
 // Cấu hình dayjs
 dayjs.extend(relativeTime);
 dayjs.locale("vi");
 
 export default function UserProfilePage() {
-  const { user, profile, setProfile, isEditing, setIsEditing, handleSave, handleCancel, saving, saveError, saveSuccess } = useProfile();
+  const { user, profile, setProfile, isEditing, setIsEditing, handleSave, handleCancel, saving, saveError, saveSuccess, uploadingAvatar, handleAvatarUpload } = useProfile();
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleAvatarUpload(file);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -44,22 +53,23 @@ export default function UserProfilePage() {
         </div>
         <div className="p-6 flex flex-col sm:flex-row items-center gap-6">
           <div className="relative w-24 h-24 rounded-full border-4 border-slate-50 shadow-md shadow-slate-200/50 overflow-hidden shrink-0 group">
-            {user?.avatarUrl ? (
-              <Image
-                src={user.avatarUrl}
+            {profile.avatarUrl ? (
+              <img
+                src={getMediaUrl(profile.avatarUrl)}
                 alt="Avatar"
-                fill
-                className="object-cover"
+                className="w-full h-full object-cover"
               />
             ) : (
-              <Image
+              <img
                 src={ROUTES.DEFAULT_AVATAR}
                 alt="Avatar Default"
-                fill
-                className="object-contain p-1 bg-slate-50"
+                className="w-full h-full object-contain p-1 bg-slate-50"
               />
             )}
-            <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white backdrop-blur-[2px]">
+            <div 
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white backdrop-blur-[2px]"
+            >
               <Camera size={24} strokeWidth={1.5} />
             </div>
           </div>
@@ -70,9 +80,21 @@ export default function UserProfilePage() {
             <p className="text-sm text-slate-500 mb-4">
               Định dạng hỗ trợ: JPG, PNG. Kích thước tối đa 5MB.
             </p>
-            <button className="px-5 py-2.5 border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-600 hover:bg-blue-50 transition-colors text-[14px] font-medium rounded-xl active:scale-95">
-              Tải ảnh mới lên
+            <button 
+              type="button"
+              disabled={uploadingAvatar}
+              onClick={() => fileInputRef.current?.click()}
+              className="px-5 py-2.5 border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-600 hover:bg-blue-50 transition-colors text-[14px] font-medium rounded-xl active:scale-95 disabled:opacity-55"
+            >
+              {uploadingAvatar ? "Đang tải..." : "Tải ảnh mới lên"}
             </button>
+            <input
+              type="file"
+              ref={fileInputRef}
+              className="hidden"
+              accept="image/*"
+              onChange={handleAvatarChange}
+            />
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ import type { Doctor, DoctorEditData } from "@/types/doctor";
 import { toast } from "react-hot-toast";
 
 export function useDoctorProfile() {
-  const { user } = useAuthStore();
+  const { user, setAuth } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(true);
@@ -103,9 +103,7 @@ export function useDoctorProfile() {
         practiceStartDate: cleanData.practiceStartDate
           ? new Date(cleanData.practiceStartDate).toISOString()
           : null,
-        avatarUrl: editData.avatarUrl?.startsWith("http")
-          ? editData.avatarUrl
-          : undefined,
+        avatarUrl: editData.avatarUrl,
       };
 
       if (editData.qualificationString) {
@@ -136,6 +134,13 @@ export function useDoctorProfile() {
       }
 
       setProfile(updated);
+      if (user) {
+        setAuth({
+          ...user,
+          fullName: updated.fullName,
+          avatarUrl: updated.avatarUrl || user.avatarUrl,
+        });
+      }
       setEditData({
         ...updated,
         practiceStartDate: updated.practiceStartDate

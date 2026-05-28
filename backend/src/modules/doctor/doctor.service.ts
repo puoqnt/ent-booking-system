@@ -1,4 +1,5 @@
 import { prisma } from "../../config/config.database";
+import { saveBase64Image } from "../../utils/upload.utils";
 import {
   CreateDoctorDto,
   FilterDoctorDto,
@@ -78,10 +79,14 @@ export const doctorService = {
     const slug = existingSlug ? `${baseSlug}-${Date.now()}` : baseSlug;
 
     const { practiceStartDate, userId, qualification, ...rest } = data;
+    const createData: any = { ...rest };
+    if (createData.avatarUrl) {
+      createData.avatarUrl = saveBase64Image(createData.avatarUrl);
+    }
 
     return await prisma.doctor.create({
       data: {
-        ...rest,
+        ...createData,
         slug,
         qualification: qualification || undefined,
         practiceStartDate: practiceStartDate
@@ -106,11 +111,15 @@ export const doctorService = {
     }
 
     const { practiceStartDate, userId, qualification, ...rest } = data;
+    const updateData: any = { ...rest };
+    if (updateData.avatarUrl) {
+      updateData.avatarUrl = saveBase64Image(updateData.avatarUrl);
+    }
 
     return await prisma.doctor.update({
       where: { id },
       data: {
-        ...rest,
+        ...updateData,
         qualification: qualification || undefined,
         practiceStartDate: practiceStartDate
           ? new Date(practiceStartDate)

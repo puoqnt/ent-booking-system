@@ -29,8 +29,6 @@ model MedicalRecord {
   vitalSigns            Json?
   attachments           Json                   @default("[]")
   createdBy             String                 @db.Uuid
-  emailSent             Boolean                @default(false)
-  emailSentAt           DateTime?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   vitalOther            String?

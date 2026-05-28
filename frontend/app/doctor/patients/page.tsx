@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Tooltip, Image } from "antd";
+import { getMediaUrl } from "@/lib/utils";
 import { useMedicalRecordExport } from "@/hooks/useMedicalRecordExport";
 import { MedicalRecordPrint } from "@/components/medical-record/print/MedicalRecordPrint";
 import { PrescriptionPrint } from "@/components/medical-record/print/PrescriptionPrint";
@@ -516,7 +517,7 @@ export default function DoctorMedicalRecordsPage() {
                               className="aspect-square rounded-2xl overflow-hidden border-2 border-slate-100 hover:border-blue-400 transition-all cursor-zoom-in shadow-sm"
                             >
                               <Image
-                                src={url}
+                                src={getMediaUrl(url)}
                                 alt={`clinical-${idx}`}
                                 width="100%"
                                 height="100%"

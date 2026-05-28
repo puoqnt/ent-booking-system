@@ -9,21 +9,12 @@ model Patient {
   gender               GenderType?
   address              String?
   avatarUrl            String?
-  idCardNumber         String?           @db.VarChar(20)
-  insuranceNumber      String?           @db.VarChar(50)
-  insuranceProvider    String?           @db.VarChar(100)
-  insuranceExpiry      DateTime?         @db.Date
-  previousEntTreatment String?
-  guardianName         String?           @db.VarChar(150)
-  guardianPhone        String?           @db.VarChar(20)
-  guardianRelationship String?           @db.VarChar(50)
   source               AppointmentSource @default(online)
   status               PatientStatus     @default(active)
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
   deletedAt            DateTime?
   appointments         Appointment[]
-  notifications        Notification[]
   user                 User?             @relation(fields: [userId], references: [id])
 
   @@index([phone])

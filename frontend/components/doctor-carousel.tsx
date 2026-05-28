@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Doctor } from "@/types/doctor";
+import { getMediaUrl } from "@/lib/utils";
 const ITEMS_PER_VIEW = 4;
 const AUTO_PLAY_MS = 3500;
 
@@ -12,11 +13,10 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
     <div className="flex flex-col bg-white rounded-xl overflow-visible shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-300 w-full">
       {/* Image */}
       <div className="relative h-[310px] overflow-hidden rounded-t-xl bg-gray-100">
-        <Image
-          src={doctor.avatarUrl || "/images/doctor-placeholder.png"}
+        <img
+          src={getMediaUrl(doctor.avatarUrl) || "/images/doctor-placeholder.png"}
           alt={doctor.fullName}
-          fill
-          className="object-contain"
+          className="w-full h-full object-contain"
         />
       </div>
 

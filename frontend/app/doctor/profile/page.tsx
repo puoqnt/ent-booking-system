@@ -4,6 +4,8 @@ import { useDoctorProfile } from "@/hooks/useDoctorProfile";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Loader2, Info, Camera, Upload } from "lucide-react";
 import { Toaster } from "react-hot-toast";
+import { getMediaUrl } from "@/lib/utils";
+import { Select } from "antd";
 
 export default function DoctorProfilePage() {
   const { user } = useAuthStore();
@@ -62,7 +64,7 @@ export default function DoctorProfilePage() {
               <div className="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-400 font-bold text-2xl overflow-hidden">
                 {profile.avatarUrl ? (
                   <img
-                    src={profile.avatarUrl}
+                    src={getMediaUrl(profile.avatarUrl)}
                     alt={profile.fullName}
                     className="w-full h-full object-cover"
                   />
@@ -158,17 +160,36 @@ export default function DoctorProfilePage() {
             {/* Cột Trái */}
             <div className="space-y-4">
               <div className="flex gap-4">
-                <div className="w-24">
+                <div className="w-52">
                   <label className="block text-[13px] font-semibold text-gray-500 mb-1 uppercase tracking-wide">
                     Chức danh
                   </label>
-                  <input
-                    type="text"
-                    value={editData.title || ""}
-                    onChange={(e) => updateField("title", e.target.value)}
-                    placeholder="BS/ThS"
-                    className="w-full border border-gray-300 rounded-sm px-3 py-2 text-sm outline-none focus:border-blue-500"
-                  />
+                  <Select
+                    value={editData.title || undefined}
+                    onChange={(value) => updateField("title", value)}
+                    placeholder="Chọn học hàm/vị"
+                    className="w-full h-[38px] rounded-sm text-sm"
+                  >
+                    <Select.Option value="BS">BS (Bác sĩ)</Select.Option>
+                    <Select.Option value="ThS.BS">
+                      ThS.BS (Thạc sĩ Bác sĩ)
+                    </Select.Option>
+                    <Select.Option value="TS.BS">
+                      TS.BS (Tiến sĩ Bác sĩ)
+                    </Select.Option>
+                    <Select.Option value="BS.CKI">
+                      BS.CKI (Bác sĩ chuyên khoa I)
+                    </Select.Option>
+                    <Select.Option value="BS.CKII">
+                      BS.CKII (Bác sĩ chuyên khoa II)
+                    </Select.Option>
+                    <Select.Option value="PGS.TS.BS">
+                      PGS.TS.BS (Phó giáo sư Tiến sĩ Bác sĩ)
+                    </Select.Option>
+                    <Select.Option value="GS.TS.BS">
+                      GS.TS.BS (Giáo sư Tiến sĩ Bác sĩ)
+                    </Select.Option>
+                  </Select>
                 </div>
                 <div className="flex-1">
                   <label className="block text-[13px] font-semibold text-gray-500 mb-1 uppercase tracking-wide">
@@ -223,7 +244,7 @@ export default function DoctorProfilePage() {
                     <div className="w-16 h-16 rounded-full border-2 border-white shadow-sm overflow-hidden bg-gray-200">
                       {editData.avatarUrl ? (
                         <img
-                          src={editData.avatarUrl}
+                          src={getMediaUrl(editData.avatarUrl)}
                           alt="Preview"
                           className="w-full h-full object-cover"
                         />
@@ -340,7 +361,7 @@ export default function DoctorProfilePage() {
                 autoComplete="off"
                 value={editData.currentPassword || ""}
                 onChange={(e) => updateField("currentPassword", e.target.value)}
-                placeholder="Xác thực để đổi"
+                placeholder="Để trống nếu không đổi"
                 className="w-full border border-gray-300 rounded-sm px-3 py-2 text-sm outline-none focus:border-red-400"
               />
             </div>

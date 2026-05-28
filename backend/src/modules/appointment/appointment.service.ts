@@ -13,7 +13,6 @@ import {
   CheckInDto,
   CancelAppointmentDto,
 } from "./appointment.dto";
-import { auditLogService } from "../audit-log/audit-log.service";
 import { VIRTUAL_PREFIX } from "../timeslot/timeslot.service";
 import { isSameDateVN } from "../../common/utils/datetime.util";
 import { SessionType } from "@prisma/client";
@@ -73,13 +72,6 @@ export const appointmentService = {
         status: "in_progress",
         actualStartTime: new Date(),
       },
-    });
-
-    await auditLogService.createLog({
-      action: "START_EXAMINATION",
-      tableName: "appointments",
-      recordId: id,
-      newValues: { status: "in_progress" },
     });
 
     return updated;
@@ -737,14 +729,6 @@ export const appointmentService = {
       },
     });
 
-    await auditLogService.createLog({
-      userId: data.confirmedByUserId,
-      action: "CHECK_IN_APPOINTMENT",
-      tableName: "appointments",
-      recordId: id,
-      newValues: { status: "waiting" },
-    });
-
     return updated;
   },
 
@@ -767,13 +751,6 @@ export const appointmentService = {
       },
     });
 
-    await auditLogService.createLog({
-      action: "FINISH_EXAM",
-      tableName: "appointments",
-      recordId: id,
-      newValues: { status: "examined" },
-    });
-
     return updated;
   },
 
@@ -791,13 +768,6 @@ export const appointmentService = {
     const updated = await prisma.appointment.update({
       where: { id },
       data: { status: "completed" },
-    });
-
-    await auditLogService.createLog({
-      action: "COMPLETE_APPOINTMENT",
-      tableName: "appointments",
-      recordId: id,
-      newValues: { status: "completed" },
     });
 
     return updated;
@@ -839,14 +809,6 @@ export const appointmentService = {
         },
       });
 
-      await auditLogService.createLog({
-        userId: data.cancelledByUserId,
-        action: "CANCEL_APPOINTMENT",
-        tableName: "appointments",
-        recordId: id,
-        newValues: { status: "cancelled", reason: data.reason },
-      });
-
       // Hủy các email job pending
       cancelReminderJobs(id).catch((err) =>
         console.error("[EmailScheduler] Failed to cancel jobs:", err.message),
@@ -871,14 +833,6 @@ export const appointmentService = {
         confirmedBy: confirmedByUserId,
         confirmedAt: new Date(),
       },
-    });
-
-    await auditLogService.createLog({
-      userId: confirmedByUserId,
-      action: "CONFIRM_APPOINTMENT",
-      tableName: "appointments",
-      recordId: id,
-      newValues: { status: "confirmed" },
     });
 
     return updated;

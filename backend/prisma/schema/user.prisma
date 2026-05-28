@@ -4,7 +4,6 @@ model User {
   email               String               @unique @db.VarChar(100)
   roleId              Int
   isActive            Boolean              @default(true)
-  isVerified          Boolean              @default(false)
   failedLoginAttempts Int                  @default(0)
   lockedUntil         DateTime?
   lastLoginAt         DateTime?
@@ -13,9 +12,7 @@ model User {
   updatedAt           DateTime             @updatedAt
   deletedAt           DateTime?
   bookedAppointments  Appointment[]        @relation("BookingUser")
-  auditLogs           AuditLog[]
   doctor              Doctor?
-  notifications       Notification[]
   passwordResetTokens PasswordResetToken[]
   patient             Patient?
   refreshTokens       RefreshToken[]

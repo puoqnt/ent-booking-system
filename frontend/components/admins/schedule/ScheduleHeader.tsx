@@ -34,10 +34,10 @@ export function ScheduleHeader({
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">
-              Quản lý lịch làm việc & Ca khám
+              Theo dõi lịch làm việc
             </h1>
             <p className="text-sm text-gray-500">
-              Quản lý và theo dõi lịch làm việc chủ động
+              Theo dõi lịch làm việc chủ động
             </p>
           </div>
         </div>

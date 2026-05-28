@@ -14,6 +14,7 @@ import {
 import { message, Modal, Form, Input, Select, Popconfirm } from "antd";
 import { Staff } from "@/types/staff";
 import { useStaff } from "@/hooks/use-staff";
+import { getMediaUrl } from "@/lib/utils";
 
 const genderLabel = (g: string | null) => {
   if (g === "male") return "Nam";
@@ -134,7 +135,7 @@ export default function StaffPage() {
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 bg-blue-400 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
                           {staff.avatarUrl ? (
-                            <img src={staff.avatarUrl} alt={staff.fullName} className="w-full h-full object-cover" />
+                            <img src={getMediaUrl(staff.avatarUrl)} alt={staff.fullName} className="w-full h-full object-cover" />
                           ) : (
                             staff.fullName.split(" ").pop()?.charAt(0)
                           )}

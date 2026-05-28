@@ -9,16 +9,7 @@ const createPatientDto = z.object({
   dateOfBirth: z.string().refine((d) => !isNaN(Date.parse(d)), { message: "Ngày sinh không hợp lệ" }),
   gender: GenderTypeEnum.optional().nullable(),
   address: z.string().optional().nullable(),
-  avatarUrl: z.string().url().optional().or(z.literal("")),
-  // Health info
-  insuranceNumber: z.string().max(50).optional(),
-  insuranceProvider: z.string().max(100).optional(),
-  insuranceExpiry: z.string().optional(),
-  idCardNumber: z.string().max(20).optional(),
-  // Guardian (for children)
-  guardianName: z.string().optional(),
-  guardianPhone: z.string().optional(),
-  guardianRelationship: z.string().optional(),
+  avatarUrl: z.string().optional().or(z.literal("")),
 });
 
 const updatePatientProfileDto = createPatientDto.partial().omit({ userId: true });

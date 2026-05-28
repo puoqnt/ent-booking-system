@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../../config/config.database";
 import { AppError } from "../../common/middlewares/error.middleware";
+import { saveBase64Image } from "../../utils/upload.utils";
 import {
   FilterUserDto,
   UpdateUserDto,
@@ -30,7 +31,6 @@ export const userService = {
         id: true,
         email: true,
         isActive: true,
-        isVerified: true,
         lastLoginAt: true,
         createdAt: true,
         role: { select: { id: true, name: true } },
@@ -45,9 +45,6 @@ export const userService = {
             gender: true,
             address: true,
             avatarUrl: true,
-            previousEntTreatment: true,
-            insuranceNumber: true,
-            insuranceProvider: true,
             createdAt: true,
           },
         },
@@ -68,7 +65,6 @@ export const userService = {
         id: true,
         email: true,
         isActive: true,
-        isVerified: true,
         failedLoginAttempts: true,
         lockedUntil: true,
         lastLoginAt: true,
@@ -85,9 +81,6 @@ export const userService = {
             gender: true,
             address: true,
             avatarUrl: true,
-            previousEntTreatment: true,
-            insuranceNumber: true,
-            insuranceProvider: true,
             createdAt: true,
             updatedAt: true,
           },
@@ -188,7 +181,6 @@ export const userService = {
         id: true,
         email: true,
         isActive: true,
-        isVerified: true,
         lastLoginAt: true,
         createdAt: true,
         role: { select: { id: true, name: true } },
@@ -202,9 +194,6 @@ export const userService = {
             gender: true,
             address: true,
             avatarUrl: true,
-            previousEntTreatment: true,
-            insuranceNumber: true,
-            insuranceProvider: true,
             createdAt: true,
             updatedAt: true,
           },
@@ -226,6 +215,8 @@ export const userService = {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const avatarUrl = data.avatarUrl ? saveBase64Image(data.avatarUrl) : undefined;
+
       // Update Patient
       const updatedPatient = await tx.patient.update({
         where: { id: patient.id },
@@ -236,15 +227,7 @@ export const userService = {
           ...(data.gender && { gender: data.gender as any }),
           ...(data.email !== undefined && { email: data.email || null }),
           ...(data.address !== undefined && { address: data.address }),
-          ...(data.previousEntTreatment !== undefined && {
-            previousEntTreatment: data.previousEntTreatment,
-          }),
-          ...(data.insuranceNumber !== undefined && {
-            insuranceNumber: data.insuranceNumber,
-          }),
-          ...(data.insuranceProvider !== undefined && {
-            insuranceProvider: data.insuranceProvider,
-          }),
+          ...(avatarUrl !== undefined && { avatarUrl }),
         },
       });
 
@@ -394,7 +377,6 @@ export const userService = {
           password: hashedPassword,
           roleId: data.roleId,
           isActive: true,
-          isVerified: true,
         },
         select: { id: true, email: true, roleId: true, createdAt: true },
       });
@@ -407,17 +389,6 @@ export const userService = {
       } else {
         await tx.staff.update({ where: { id: profile!.id }, data: { userId: newUser.id } });
       }
-
-      // 6. Ghi AuditLog
-      await tx.auditLog.create({
-        data: {
-          userId: adminUserId,
-          action: "CREATE_USER_WITH_LINK",
-          tableName: "users",
-          recordId: newUser.id,
-          newValues: { email: data.email, roleId: data.roleId, profileId: profile!.id, profileTable },
-        },
-      });
 
       return { user: newUser, profileId: profile!.id, profileName: profile!.fullName };
     });
@@ -447,16 +418,6 @@ export const userService = {
         await tx.staff.update({ where: { id: data.profileId }, data: { userId: data.newUserId } });
       }
 
-      // 3. Ghi AuditLog
-      await tx.auditLog.create({
-        data: {
-          userId: adminUserId,
-          action: "RELINK_PROFILE",
-          tableName: data.profileType + "s",
-          recordId: data.profileId,
-          newValues: { newUserId: data.newUserId, profileType: data.profileType },
-        },
-      });
     });
 
     return { message: "Gán lại liên kết thành công" };

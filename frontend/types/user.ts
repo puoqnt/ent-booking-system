@@ -63,10 +63,7 @@ export interface UpdateMyProfileDto {
   gender?: GenderType;
   email?: string;
   address?: string;
-  insuranceNumber?: string;
-  insuranceProvider?: string;
-  insuranceExpiry?: string;
-  idCardNumber?: string;
+  avatarUrl?: string;
 }
 
 export interface UserListResponse {
@@ -86,4 +83,5 @@ export type UserProfileFormState = {
   dateOfBirth: string;
   gender: GenderType;
   address: string;
+  avatarUrl?: string;
 };

@@ -30,6 +30,7 @@ import { UploadCloud } from "lucide-react";
 import { Doctor } from "@/types/doctor";
 import dayjs from "dayjs";
 import { useDoctors } from "@/hooks/useDoctors";
+import { getMediaUrl } from "@/lib/utils";
 
 type DoctorTab = "all" | "accepting" | "inactive";
 
@@ -177,6 +178,12 @@ export default function DoctorsAdminPage() {
                     Bác sĩ
                   </th>
                   <th className="px-5 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">
+                    Số điện thoại
+                  </th>
+                  <th className="px-5 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">
+                    Email công tác
+                  </th>
+                  <th className="px-5 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">
                     CC Hành nghề
                   </th>
                   <th className="px-5 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">
@@ -201,7 +208,7 @@ export default function DoctorsAdminPage() {
                         <div className="w-9 h-9 bg-linear-to-br from-teal-400 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
                           {doctor.avatarUrl ? (
                             <img
-                              src={doctor.avatarUrl}
+                              src={getMediaUrl(doctor.avatarUrl)}
                               alt={doctor.fullName}
                               className="w-full h-full object-cover"
                             />
@@ -214,11 +221,22 @@ export default function DoctorsAdminPage() {
                             {doctor.title ? `${doctor.title}. ` : ""}
                             {doctor.fullName}
                           </p>
-                          <p className="text-[11px] text-gray-500 mt-0.5">
+                          <p className="text-[11px] text-gray-500 mt-0.5 whitespace-break-spaces wrap-break-word">
                             {doctor.qualification?.[0] || "Tai Mũi Họng"}
                           </p>
                         </div>
                       </div>
+                    </td>
+                    
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span className="text-sm text-gray-600">
+                        {doctor.phone}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span className="text-sm text-gray-600">
+                        {doctor.email}
+                      </span>
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded-md">
@@ -365,7 +383,7 @@ function DoctorDetailModal({
           <div className="w-20 h-20 bg-gradient-to-br from-teal-400 to-cyan-500 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-lg ring-4 ring-teal-50 overflow-hidden">
             {doctor.avatarUrl ? (
               <img
-                src={doctor.avatarUrl}
+                src={getMediaUrl(doctor.avatarUrl)}
                 alt={doctor.fullName}
                 className="w-full h-full object-cover"
               />
@@ -802,7 +820,7 @@ function DoctorFormModal({
                 <div className="w-20 h-20 bg-white rounded-full border border-gray-100 flex items-center justify-center overflow-hidden shadow-sm group-hover:border-teal-300 transition-colors">
                   {avatarBase64 ? (
                     <img
-                      src={avatarBase64}
+                      src={getMediaUrl(avatarBase64)}
                       alt="Avatar"
                       className="w-full h-full object-cover"
                     />

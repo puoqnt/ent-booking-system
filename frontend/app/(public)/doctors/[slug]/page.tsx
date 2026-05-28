@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/routes/nav.routes";
 import { useDoctorDetail } from "@/hooks/useDoctors";
+import { getMediaUrl } from "@/lib/utils";
 import {
   GraduationCap,
   Stethoscope,
@@ -124,12 +125,10 @@ export default function DoctorDetailPage() {
               {/* Avatar Box */}
               <div className="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 bg-slate-100 border-4 border-white shadow-inner">
                 {doctor.avatarUrl ? (
-                  <Image
-                    src={doctor.avatarUrl}
+                  <img
+                    src={getMediaUrl(doctor.avatarUrl)}
                     alt={displayName}
-                    fill
-                    className="object-cover object-top"
-                    priority
+                    className="w-full h-full object-cover object-top"
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-slate-300">

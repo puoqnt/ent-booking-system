@@ -1,6 +1,7 @@
 import React from "react";
 import { MedicalRecordResponse, VitalSigns } from "@/types/medical-record";
 import { PrintLayout } from "./PrintLayout";
+import { getMediaUrl } from "@/lib/utils";
 
 interface Props {
   record: MedicalRecordResponse;
@@ -242,7 +243,7 @@ export const MedicalRecordPrint = React.forwardRef<HTMLDivElement, Props>(
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={url}
+                        src={getMediaUrl(url)}
                         alt={`clinical-${idx + 1}`}
                         style={{
                           width: "100%",

@@ -43,12 +43,8 @@ export const updateMyProfileDto = z.object({
   gender: z.enum(["male", "female", "other"]).optional(),
   email: z.string().email("Email không hợp lệ").optional().or(z.literal("")),
   address: z.string().optional(),
-  previousEntTreatment: z.string().optional(),
-  insuranceNumber: z.string().optional(),
-  insuranceProvider: z.string().optional(),
+  avatarUrl: z.string().optional(),
 });
-
-// User tự đổi mật khẩu
 export const changePasswordDto = z.object({
   oldPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại"),
   newPassword: z.string().min(6, "Mật khẩu mới phải có ít nhất 6 ký tự"),

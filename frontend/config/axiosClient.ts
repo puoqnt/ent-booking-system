@@ -30,17 +30,6 @@ function processQueue(error: unknown) {
 instance.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (axios.isAxiosError(error)) {
-      // Chỉ log warn để không bật Error Overlay của Next.js
-      if (process.env.NODE_ENV === "development") {
-        console.warn(" [API Error]", {
-          url: error.config?.url,
-          status: error.response?.status,
-          message: error.message,
-          data: error.response?.data,
-        });
-      }
-    }
     const originalRequest = error.config;
     const status = error.response?.status;
     const url = originalRequest?.url || "";
@@ -49,17 +38,30 @@ instance.interceptors.response.use(
     const isAuthMeEndpoint = url.includes("/auth/me");
     const isPublicAuthEndpoint = url.includes("/auth/login") || url.includes("/auth/register");
 
+    if (axios.isAxiosError(error)) {
+      const isExpected401 = status === 401 && (isAuthMeEndpoint || isRefreshEndpoint);
+      if (process.env.NODE_ENV === "development" && !isExpected401) {
+        console.warn(" [API Error]", {
+          url: error.config?.url,
+          status: error.response?.status,
+          message: error.message,
+          data: error.response?.data,
+        });
+      }
+    }
+
+    const isLoggedIn = typeof window !== "undefined" && localStorage.getItem("isLoggedIn") === "true";
+
     if (
       status === 401 &&
-      typeof window !== "undefined" && // Chỉ thực hiện refresh token ở client-side (trình duyệt)
+      typeof window !== "undefined" && 
+      isLoggedIn &&
       !isRefreshEndpoint &&
       !isPublicAuthEndpoint &&
       !originalRequest._retried
     ) {
-      // Đánh dấu đã retry để không loop
       originalRequest._retried = true;
 
-      // Nếu đang có request refresh khác đang chạy → queue lại chờ
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           pendingQueue.push({ resolve, reject });
@@ -71,7 +73,11 @@ instance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await instance.post("/auth/refresh");
+        await axios.post(
+          `${apiBaseUrl}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
 
         processQueue(null);
         return instance(originalRequest);

@@ -6,6 +6,7 @@ import { User as UserIcon, Calendar, FileText, CreditCard } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
 import { ROUTES } from "@/routes/nav.routes";
+import { getMediaUrl } from "@/lib/utils";
 
 const navItems = [
   { name: "Thông tin cá nhân", href: ROUTES.PROFILE, icon: UserIcon },
@@ -33,18 +34,16 @@ export default function UserDashboardLayout({
               <div className="p-8 border-b border-slate-100 flex flex-col items-center text-center bg-linear-to-b from-sky-50/50 to-white">
                 <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg overflow-hidden relative mb-4">
                   {user?.avatarUrl ? (
-                    <Image
-                      src={user.avatarUrl}
+                    <img
+                      src={getMediaUrl(user.avatarUrl)}
                       alt={user.fullName || "Avatar"}
-                      fill
-                      className="object-cover"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
-                    <Image
+                    <img
                       src={ROUTES.DEFAULT_AVATAR}
                       alt="Default Avatar"
-                      fill
-                      className="object-contain p-1 rounded-full bg-slate-50"
+                      className="w-full h-full object-contain p-1 rounded-full bg-slate-50"
                     />
                   )}
                 </div>

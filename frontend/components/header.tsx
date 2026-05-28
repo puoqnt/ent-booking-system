@@ -15,10 +15,10 @@ import {
   MapPin,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import LogoIcon from "@/components/logo-icon";
 import { useAuthStore } from "@/store/useAuthStore";
 import { authApi } from "@/services/auth.service";
+import { getMediaUrl } from "@/lib/utils";
 import { textInfo as topHeader } from "@/constants/text-info";
 import { useClinicHours } from "@/hooks/useClinicHours";
 
@@ -45,8 +45,14 @@ const Headers = () => {
 
   const handleLogout = async () => {
     setIsDropdownOpen(false);
-    await authApi.logout();
-    window.location.href = "/";
+    try {
+      await authApi.logout();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      useAuthStore.getState().clearAuth();
+      window.location.href = "/";
+    }
   };
 
   useEffect(() => {
@@ -234,20 +240,18 @@ const Headers = () => {
                   >
                     <div className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-slate-800 border-2 border-slate-700 group-hover:border-blue-500 overflow-hidden relative flex items-center justify-center shadow-sm transition-all">
                       {user.avatarUrl ? (
-                        <Image
-                          src={user.avatarUrl}
+                        <img
+                          src={getMediaUrl(user.avatarUrl)}
                           alt={user.fullName}
-                          fill
-                          className="object-cover"
+                          className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Image
+                        <img
                           src={ROUTES.DEFAULT_AVATAR}
                           alt="Default Avatar"
-                          fill
-                          className="object-contain p-1 rounded-full"
+                          className="w-full h-full object-contain p-1 rounded-full"
                         />
-                      )}
+                      ) /**/ /**/ }
                     </div>
                     {/* Arrow badge */}
                     <div className="absolute -bottom-1 -right-1 bg-gray-700 rounded-full border border-gray-200 shadow-sm p-px">

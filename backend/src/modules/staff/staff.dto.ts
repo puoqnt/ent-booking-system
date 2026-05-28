@@ -11,12 +11,11 @@ export const createStaffDto = z
     fullName: z.string().min(1, "Họ tên không được để trống"),
     phone: z.string().min(10, "Số điện thoại không hợp lệ"),
     gender: z.enum(["male", "female", "other"]).optional(),
-    avatarUrl: z.string().url("URL avatar không hợp lệ").optional(),
+    avatarUrl: z.string().optional(),
     position: z.string().optional(),
   })
   .refine(
     (data) => {
-      // Nếu có nhập email (muốn tạo tài khoản) thì BẮT BUỘC phải nhập đủ password và roleId
       if (data.email) {
         return !!data.password && !!data.roleId;
       }
@@ -35,7 +34,7 @@ export const updateStaffDto = z.object({
   fullName: z.string().min(1, "Họ tên không được để trống").optional(),
   phone: z.string().min(10, "Số điện thoại không hợp lệ").optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
-  avatarUrl: z.string().url("URL avatar không hợp lệ").optional(),
+  avatarUrl: z.string().optional(),
   position: z.string().optional(),
 });
 
@@ -44,7 +43,7 @@ export const updateStaffProfileDto = z.object({
   fullName: z.string().min(1, "Họ tên không được để trống").optional(),
   phone: z.string().min(10, "Số điện thoại không hợp lệ").optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
-  avatarUrl: z.string().url("URL avatar không hợp lệ").optional(),
+  avatarUrl: z.string().optional(),
   position: z.string().optional(),
 });
 

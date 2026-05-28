@@ -5,7 +5,6 @@ export interface VitalSigns {
   respiratoryRate?: number; // Nhịp thở (lần/phút)
   weight?: number; // Cân nặng (kg)
   vitalOther?: string; // Các dữ kiện khác
-  spo2?: number; // Nồng độ oxy trong máu (%)
 }
 
 export interface MedicineResponse {

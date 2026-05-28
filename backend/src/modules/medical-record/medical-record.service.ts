@@ -1,5 +1,6 @@
 import { prisma } from "../../config/config.database";
 import { AppError } from "../../common/middlewares/error.middleware";
+import { processAttachments } from "../../utils/upload.utils";
 import {
   CreateMedicalRecordDto,
   FilterMedicalRecordDto,
@@ -95,12 +96,13 @@ export const medicalRecordService = {
         });
       }
 
+      const processedAttachments = processAttachments(data.attachments);
       const record = await tx.medicalRecord.create({
         data: {
           ...rest,
           recordCode,
           createdBy: createdByUserId,
-          attachments: data.attachments || [],
+          attachments: processedAttachments || [],
           // Nếu có prescriptionItems, tạo luôn
           ...(prescriptionWithPrices.length > 0 && {
             prescriptionItems: {

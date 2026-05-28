@@ -92,25 +92,6 @@ export const emailWorker = new Worker<EmailJobData>(
 
     await sendEmail({ to: email, subject, html });
 
-    // Cập nhật flag reminderSent
-    await prisma.appointment.update({
-      where: { id: appointmentId },
-      data: { reminderSent: true, reminderSentAt: new Date() },
-    });
-
-    // Ghi log vào AppointmentReminder (tìm theo appointmentId + pending)
-    await prisma.appointmentReminder
-      .updateMany({
-        where: {
-          appointmentId,
-          status: "pending",
-        },
-        data: { status: "sent", sentAt: new Date() },
-      })
-      .catch(() => {
-        // Không critical nếu update log thất bại
-      });
-
     console.log(
       `[EmailWorker] ✅ Sent "${jobType}" email to ${email} for appointment ${appointmentId}`,
     );

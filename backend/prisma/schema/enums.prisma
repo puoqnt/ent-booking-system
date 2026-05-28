@@ -57,35 +57,3 @@ enum PatientStatus {
   inactive
   blacklisted
 }
-
-enum NotificationType {
-  appointment_confirmed
-  appointment_reminder
-  appointment_cancelled
-  medical_record_ready
-  account_verified
-  review_request
-  payment_pending
-  payment_success
-  payment_failed
-  payment_refunded
-}
-
-enum ReminderType {
-  sms
-  email
-  push
-}
-
-enum ReminderStatus {
-  pending
-  sent
-  failed
-}
-
-enum EmailStatus {
-  pending
-  sent
-  failed
-  bounced
-}

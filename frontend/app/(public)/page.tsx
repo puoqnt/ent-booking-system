@@ -13,6 +13,7 @@ import {
   Award,
   PhoneCall,
   CalendarCheck,
+  Contact,
 } from "lucide-react";
 import Link from "next/link";
 import React from "react";
@@ -20,22 +21,7 @@ import React from "react";
 // Service Menu Section
 function ServiceMenu() {
   const services = [
-    {
-      icon: <CircleAlert strokeWidth={1.5} />,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-      name: "Quy trình khám bệnh",
-      desc: "Nhanh chóng, tiện lợi",
-      to: "#",
-    },
-    {
-      icon: <BriefcaseMedical strokeWidth={1.5} />,
-      color: "text-purple-600",
-      bg: "bg-purple-50",
-      name: "Dịch vụ tiện ích",
-      desc: "Trang thiết bị hiện đại",
-      to: "#",
-    },
+   
     {
       icon: <Stethoscope strokeWidth={1.5} />,
       color: "text-sky-600",
@@ -61,19 +47,19 @@ function ServiceMenu() {
       to: ROUTES.HOW_TO_BOOK,
     },
     {
-      icon: <ScrollText strokeWidth={1.5} />,
-      color: "text-slate-600",
-      bg: "bg-slate-50",
-      name: "Văn bản",
-      desc: "Tài liệu y khoa",
+      icon: <PhoneCall strokeWidth={1.5} />,
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+      name: "Liên hệ",
+      desc: "Liên hệ với chúng tôi",
       to: "#",
     },
   ];
 
   return (
-    <div className="container lg:max-w-7xl mx-auto px-3 sm:px-4 relative z-20 -mt-6 md:-mt-10 mb-10 md:mb-16">
+    <div className="container lg:max-w-5xl mx-auto px-3 sm:px-4 relative z-20 -mt-6 md:-mt-10 mb-10 md:mb-16">
       <div className="bg-white rounded-2xl md:rounded-3xl shadow-xl shadow-slate-200/40 p-4 sm:p-6 md:p-8 border border-white">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           {services.map((s) => (
             <Link
               href={s.to}
@@ -122,7 +108,7 @@ function FeaturesSection() {
     {
       icon: <Award className="w-10 h-10 text-amber-500" strokeWidth={1.5} />,
       title: "Công nghệ hiện đại",
-      desc: "Hệ thống nội soi và chẩn đoán tiên tiến nhất",
+      desc: "Hệ thống công nghệ và chẩn đoán tiên tiến nhất",
     },
   ];
 
@@ -262,7 +248,7 @@ export default function Home() {
       <ServiceMenu />
       <FeaturesSection />
       <CtaSection />
-      <StatSection />
+      {/* <StatSection /> */}
     </div>
   );
 }
