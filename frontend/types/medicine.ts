@@ -18,6 +18,7 @@ export interface Medicine {
   usageRoute: string | null;
   description: string | null;
   quantity: number;
+  price: number;
   categoryId?: string | null;
   category?: Category | null;
 }
@@ -33,5 +34,6 @@ export interface MedicineFormValues {
   unit: string;
   usageRoute?: string;
   quantity: number;
+  price: number;
   description?: string;
 }

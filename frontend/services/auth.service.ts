@@ -1,9 +1,6 @@
 import instance from "@/config/axiosClient";
 import type { LoginPayload, RegisterPayload } from "@/types/auth";
 
-/**
- * Service quản lý Xác thực
- */
 export const authApi = {
   register: async (payload: RegisterPayload) => {
     try {

@@ -13,7 +13,7 @@ export const InvoicePrint = React.forwardRef<HTMLDivElement, Props>(
 
     const medicinesTotal = items.reduce(
       (sum, item) =>
-        sum + item.quantity * (item.price ?? item.medicine?.price ?? 0),
+        sum + item.quantity * (item.price || item.medicine?.price || 0),
       0,
     );
 
@@ -85,7 +85,7 @@ export const InvoicePrint = React.forwardRef<HTMLDivElement, Props>(
                   </thead>
                   <tbody>
                     {items.map((item, index) => {
-                      const unitPrice = item.price ?? item.medicine?.price ?? 0;
+                      const unitPrice = item.price || item.medicine?.price || 0;
                       const lineTotal = item.quantity * unitPrice;
                       return (
                         <tr key={item.medicineId || index}>

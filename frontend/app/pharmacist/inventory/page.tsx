@@ -111,6 +111,9 @@ export default function PharmacistInventoryPage() {
                 <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   Tồn kho
                 </th>
+                <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                  Giá tiền/đơn vị
+                </th>
                 <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider text-right">
                   Thao tác
                 </th>
@@ -182,6 +185,9 @@ export default function PharmacistInventoryPage() {
                           );
                         })()}
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-700">
+                        {med.price ? `${med.price.toLocaleString()} VNĐ` : "0 VNĐ"}
+                      </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button
@@ -198,7 +204,7 @@ export default function PharmacistInventoryPage() {
               ) : (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={9}
                     className="px-6 py-12 text-center text-gray-400 text-sm"
                   >
                     Không tìm thấy thuốc nào trong kho
@@ -270,6 +276,20 @@ export default function PharmacistInventoryPage() {
             <InputNumber
               className="w-full rounded-lg h-10 flex items-center"
               min={0}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="price"
+            label="Giá bán / đơn vị (VNĐ)"
+            rules={[{ required: true, message: "Nhập giá tiền" }]}
+          >
+            <InputNumber
+              className="w-full rounded-lg h-10 flex items-center"
+              min={0}
+              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+              parser={(value) => value?.replace(/\$\s?|(,*)/g, "") as any}
+              disabled
             />
           </Form.Item>
 

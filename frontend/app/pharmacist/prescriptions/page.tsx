@@ -47,7 +47,7 @@ export default function PharmacistPrescriptionsPage() {
   const medicinesTotal = selectedRecord
     ? selectedRecord.prescriptionItems.reduce(
         (sum, item) =>
-          sum + item.quantity * (item.price ?? item.medicine?.price ?? 0),
+          sum + item.quantity * (item.price || item.medicine?.price || 0),
         0,
       )
     : 0;
@@ -351,7 +351,7 @@ export default function PharmacistPrescriptionsPage() {
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {selectedRecord.prescriptionItems.map((item, idx) => {
-                          const unitPrice = item.price ?? item.medicine?.price ?? 0;
+                          const unitPrice = item.price || item.medicine?.price || 0;
                           const lineTotal = item.quantity * unitPrice;
                           return (
                             <tr key={idx} className="bg-white">
@@ -389,18 +389,18 @@ export default function PharmacistPrescriptionsPage() {
               {/* Invoice breakdown summary */}
               <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-3">
                 <h5 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                  Chi tiết thanh toán tại quầy
+                  Tổng thanh toán
                 </h5>
                 <div className="flex justify-between text-sm text-slate-600 font-semibold">
-                  <span>Tổng tiền dịch vụ kỹ thuật:</span>
+                  <span>Tổng tiền dịch vụ khám:</span>
                   <span>{servicesTotal.toLocaleString("vi-VN")}đ</span>
                 </div>
                 <div className="flex justify-between text-sm text-slate-600 font-semibold">
-                  <span>Tổng tiền thuốc phát phát:</span>
+                  <span>Tổng tiền thuốc :</span>
                   <span>{medicinesTotal.toLocaleString("vi-VN")}đ</span>
                 </div>
                 <div className="border-t border-slate-200 my-2 pt-3 flex justify-between text-base font-bold text-slate-800">
-                  <span>Tổng tiền thu tại quầy:</span>
+                  <span>Tổng tiền phải thu:</span>
                   <span className="text-lg text-emerald-600">
                     {totalCollected.toLocaleString("vi-VN")}đ
                   </span>

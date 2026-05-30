@@ -47,7 +47,7 @@ export default function AdminDispensingPage() {
   const medicinesTotal = selectedRecord
     ? selectedRecord.prescriptionItems.reduce(
         (sum, item) =>
-          sum + item.quantity * (item.price ?? item.medicine?.price ?? 0),
+          sum + item.quantity * (item.price || item.medicine?.price || 0),
         0,
       )
     : 0;
@@ -350,43 +350,59 @@ export default function AdminDispensingPage() {
                         <th className="px-6 py-3 text-center">
                           Số lượng/ Đơn vị
                         </th>
+                        <th className="px-6 py-3 text-right">Đơn giá</th>
+                        <th className="px-6 py-3 text-right">Thành tiền</th>
                         <th className="px-6 py-3">Đường dùng</th>
                         <th className="px-6 py-3">Hướng dẫn</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {selectedRecord.prescriptionItems.map((item, idx) => (
-                        <tr key={idx} className="bg-white">
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-700 text-base text-center">
-                              {idx + 1}
-                            </p>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-700 text-base">
-                              {item.medicine.name}
-                            </p>
-                            <p className="text-xs text-slate-400 uppercase font-medium">
-                              {item.medicine.medicineCode}
-                            </p>
-                          </td>
-                          <td className="px-6 py-4 text-center">
-                            <span className="inline-block px-3 py-1 bg-slate-50 text-slate-700 rounded-lg font-medium text-sm border border-slate-100">
-                              {item.quantity} {item.medicine.unit}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="text-sm text-slate-700 font-medium leading-relaxed max-w-[200px] wrap-break-word">
-                              {item.usageRoute}
-                            </p>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-[200px] wrap-break-word">
-                              {item.instruction}
-                            </p>
-                          </td>
-                        </tr>
-                      ))}
+                      {selectedRecord.prescriptionItems.map((item, idx) => {
+                        const unitPrice = item.price || item.medicine?.price || 0;
+                        const lineTotal = item.quantity * unitPrice;
+                        return (
+                          <tr key={idx} className="bg-white">
+                            <td className="px-6 py-4">
+                              <p className="font-medium text-slate-700 text-base text-center">
+                                {idx + 1}
+                              </p>
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="font-medium text-slate-700 text-base">
+                                {item.medicine.name}
+                              </p>
+                              <p className="text-xs text-slate-400 uppercase font-medium">
+                                {item.medicine.medicineCode}
+                              </p>
+                            </td>
+                            <td className="px-6 py-4 text-center">
+                              <span className="inline-block px-3 py-1 bg-slate-50 text-slate-700 rounded-lg font-medium text-sm border border-slate-100">
+                                {item.quantity} {item.medicine.unit}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <span className="font-medium text-slate-600 text-sm">
+                                {unitPrice.toLocaleString("vi-VN")}đ
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <span className="font-bold text-slate-700 text-sm">
+                                {lineTotal.toLocaleString("vi-VN")}đ
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="text-sm text-slate-700 font-medium leading-relaxed max-w-[200px] wrap-break-word">
+                                {item.usageRoute}
+                              </p>
+                            </td>
+                            <td className="px-6 py-4">
+                              <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-[200px] wrap-break-word">
+                                {item.instruction}
+                              </p>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -395,18 +411,18 @@ export default function AdminDispensingPage() {
               {/* Invoice breakdown summary */}
               <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-3">
                 <h5 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                  Chi tiết thanh toán tại quầy
+                  Tổng thanh toán
                 </h5>
                 <div className="flex justify-between text-sm text-slate-600 font-semibold">
-                  <span>Tổng tiền dịch vụ kỹ thuật:</span>
+                  <span>Tổng tiền dịch vụ khám:</span>
                   <span>{servicesTotal.toLocaleString("vi-VN")}đ</span>
                 </div>
                 <div className="flex justify-between text-sm text-slate-600 font-semibold">
-                  <span>Tổng tiền thuốc phát phát:</span>
+                  <span>Tổng tiền thuốc :</span>
                   <span>{medicinesTotal.toLocaleString("vi-VN")}đ</span>
                 </div>
                 <div className="border-t border-slate-200 my-2 pt-3 flex justify-between text-base font-bold text-slate-800">
-                  <span>Tổng tiền thu tại quầy:</span>
+                  <span>Tổng tiền phải thu:</span>
                   <span className="text-lg text-emerald-600">
                     {totalCollected.toLocaleString("vi-VN")}đ
                   </span>

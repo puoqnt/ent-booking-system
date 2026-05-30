@@ -61,7 +61,7 @@ export default function DoctorProfilePage() {
           <div className="flex flex-col md:flex-row items-center md:items-start gap-12">
             {/* Cột trái: Avatar & Basic Info */}
             <div className="flex flex-col items-center gap-3 min-w-sm">
-              <div className="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-400 font-bold text-2xl overflow-hidden">
+              <div className="w-50 h-50 rounded-full bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-400 font-bold text-2xl overflow-hidden">
                 {profile.avatarUrl ? (
                   <img
                     src={getMediaUrl(profile.avatarUrl)}
@@ -241,7 +241,7 @@ export default function DoctorProfilePage() {
                 </label>
                 <div className="flex items-center gap-6 p-4 border border-gray-200 rounded-sm bg-gray-50/50">
                   <div className="relative group">
-                    <div className="w-16 h-16 rounded-full border-2 border-white shadow-sm overflow-hidden bg-gray-200">
+                    <div className="w-20 h-20 rounded-full border-2 border-white shadow-sm overflow-hidden bg-gray-200">
                       {editData.avatarUrl ? (
                         <img
                           src={getMediaUrl(editData.avatarUrl)}
