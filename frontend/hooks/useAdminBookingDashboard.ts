@@ -43,12 +43,10 @@ export function useAdminBookingDashboard() {
     }
   }, [dateMode, selectedDate, listPhone, statusFilter, sortMode]);
 
-  // Initial load
   useEffect(() => {
     loadAppointments();
   }, [loadAppointments]);
 
-  // Action: Confirm Appointment
   const confirmAppointment = async (id: string) => {
     try {
       await appointmentApi.confirm(id);
@@ -59,7 +57,6 @@ export function useAdminBookingDashboard() {
     }
   };
 
-  // Action: Cancel Appointment
   const cancelAppointment = async (id: string, reason: string) => {
     try {
       await appointmentApi.cancel(id, reason);
@@ -72,7 +69,6 @@ export function useAdminBookingDashboard() {
     }
   };
 
-  // Action: Check-in (Move to Waiting)
   const checkInAppointment = async (id: string) => {
     try {
       await appointmentApi.checkIn(id);

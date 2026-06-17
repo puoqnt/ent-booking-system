@@ -79,7 +79,6 @@ export function useChangePassword({
       setSuccess(true);
       onSuccess?.();
     } catch {
-      // Generic Error — không lộ chi tiết backend ra UI
       setApiError("Đổi mật khẩu thất bại, vui lòng kiểm tra lại.");
     } finally {
       setSubmitting(false);

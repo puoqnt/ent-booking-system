@@ -9,7 +9,7 @@ export function useMedicalRecordExport(medicalRecord: MedicalRecordResponse | nu
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = useReactToPrint({
-    contentRef: printRef, // Note: v3 of react-to-print uses contentRef instead of content: () => printRef.current
+    contentRef: printRef, 
     documentTitle: medicalRecord ? `Benh-an-${medicalRecord.recordCode}` : "Benh-an",
   });
 

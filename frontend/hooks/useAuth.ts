@@ -27,11 +27,11 @@ export function useAuth() {
       else if (role === "doctor") router.push(ROUTES.DOCTOR);
       else if (role === "receptionist") router.push(ROUTES.RECEPTIONIST);
       else if (role === "pharmacist") router.push(ROUTES.PHARMACIST);
-      else router.push(ROUTES.PROFILE); // patient & others
+      else router.push(ROUTES.PROFILE);
 
       return { success: true };
-    } catch (err) {
-      const msg = "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
+    } catch (err: any) {
+      const msg = err.response?.data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
       setError(msg);
       toast.error(msg);
       return { success: false, message: msg };
@@ -48,8 +48,8 @@ export function useAuth() {
       toast.success("Đăng ký thành công! Hãy đăng nhập.");
       router.push(ROUTES.LOGIN);
       return { success: true };
-    } catch (err) {
-      const msg = "Đăng ký thất bại. Vui lòng thử lại sau.";
+    } catch (err: any) {
+      const msg = err.response?.data?.message || "Đăng ký thất bại. Vui lòng thử lại sau.";
       setError(msg);
       toast.error(msg);
       return { success: false, message: msg };

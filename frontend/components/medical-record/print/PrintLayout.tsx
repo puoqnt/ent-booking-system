@@ -65,7 +65,6 @@ export function PrintLayout({
           <p style={{ margin: "0", fontSize: "14px", fontWeight: "bold" }}>
             Mã BA: {record.recordCode}
           </p>
-          {/* Có thể thêm mã vạch SVG ở đây nếu cần */}
         </div>
       </div>
 

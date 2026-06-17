@@ -3,7 +3,6 @@ import { TimeSlotQuery } from "@/types/timeslot";
 import { SlotStatus } from "@/types/enum";
 
 export const timeslotApi = {
-  // Public: chỉ lấy slot available
   getAvailable: async (query: TimeSlotQuery) => {
     try {
       const res = await instance.get("/timeslots/available", { params: query });

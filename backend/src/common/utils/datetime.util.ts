@@ -58,3 +58,13 @@ export function toDateStringVN(d: Date): string {
 export function isSameDateVN(a: Date, b: Date): boolean {
   return toDateStringVN(a) === toDateStringVN(b);
 }
+
+/**
+ * Lấy khoảng thời gian bắt đầu và kết thúc ngày theo múi giờ Việt Nam
+ * Trả về Date object dạng UTC để query database
+ */
+export function getDateRangeVN(dateStr: string): { start: Date; end: Date } {
+  const start = dayjs.tz(dateStr, TZ).startOf("day").toDate();
+  const end = dayjs.tz(dateStr, TZ).endOf("day").toDate();
+  return { start, end };
+}

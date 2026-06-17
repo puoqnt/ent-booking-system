@@ -1,24 +1,10 @@
-import { MessageCircle, User } from "lucide-react";
+import { User } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const SidebarFooter: React.FC<{ isCollapsed: boolean }> = ({ isCollapsed }) => {
   const { user, isAuthenticated } = useAuthStore();
   return (
     <div className="p-4 border-t border-white/20">
-      {/* <button
-      className={`w-full mb-3 px-4 py-3 bg-cyan-500/20 border border-cyan-400/30 rounded-xl text-white font-medium flex items-center justify-center gap-3 hover:bg-cyan-500/30 hover:border-cyan-400/50 transition-all duration-200 shadow-sm ${
-        isCollapsed ? "px-0" : ""
-      }`}
-    >
-      <MessageCircle className="w-5 h-5 shrink-0" />
-      <span
-        className={`text-sm whitespace-nowrap transition-all duration-300 overflow-hidden ${
-          isCollapsed ? "opacity-0 w-0" : "opacity-100 w-auto"
-        }`}
-      >
-        Hỗ trợ trực tuyến
-      </span>
-    </button> */}
       <div
         className={`bg-linear-to-br from-blue-800/40 to-blue-900/30 backdrop-blur-sm rounded-xl border border-cyan-400/20 transition-all duration-200 ${
           isCollapsed ? "m-3" : "p-4"

@@ -5,6 +5,8 @@ import {
   CreateMedicalRecordDto,
   FilterMedicalRecordDto,
 } from "./medical-record.dto";
+import { getDateRangeVN } from "../../common/utils/datetime.util";
+
 
 // Tự động sinh mã recordCode: BA-YYMMDD-XXXX
 const generateRecordCode = (): string => {
@@ -178,11 +180,9 @@ export const medicalRecordService = {
       }
 
       if (query.date) {
-        const start = new Date(query.date);
-        if (!isNaN(start.getTime())) {
-          const end = new Date(start);
-          end.setDate(end.getDate() + 1);
-          where.createdAt = { gte: start, lt: end };
+        const { start, end } = getDateRangeVN(query.date);
+        if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+          where.createdAt = { gte: start, lte: end };
         }
       }
 

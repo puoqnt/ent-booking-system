@@ -46,7 +46,6 @@ interface Appointment {
   cancellationReason?: string;
 }
 
-// Use BOOKING_STATUS_CONFIG from @/constants/status.constant
 
 export default function BookingAdminPage() {
   const {

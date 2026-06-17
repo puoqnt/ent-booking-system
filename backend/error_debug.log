@@ -42,3 +42,39 @@ AppError: Khung giờ này đã trôi qua, vui lòng chọn khung giờ khác
     at async Proxy._transactionWithCallback (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:697:18)
     at async Object.create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.service.ts:434:20)
     at async create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\appointment\appointment.controller.ts:14:27)
+
+[2026-06-11T04:36:11.564Z] ERROR:
+PrismaClientKnownRequestError: 
+Invalid `prisma.sinhVien.create()` invocation in
+D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\sinhvien\sinhvien.services.ts:6:34
+
+  3 
+  4 export const sinhvienServices = {
+  5   create: async (data: CreateSinhvienDto) => {
+→ 6     return await prisma.sinhVien.create(
+The table `public.SinhVien` does not exist in the current database.
+    at zr.handleRequestError (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:237:13)
+    at zr.handleAndLogRequestError (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:183:12)
+    at zr.request (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:152:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async a (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:808:24)
+    at async Object.create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\sinhvien\sinhvien.services.ts:6:12)
+    at async create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\sinhvien\sinhvien.controller.ts:9:22)
+
+[2026-06-11T04:37:41.258Z] ERROR:
+PrismaClientKnownRequestError: 
+Invalid `prisma.sinhVien.create()` invocation in
+D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\sinhvien\sinhvien.services.ts:6:34
+
+  3 
+  4 export const sinhvienServices = {
+  5   create: async (data: CreateSinhvienDto) => {
+→ 6     return await prisma.sinhVien.create(
+The table `public.SinhVien` does not exist in the current database.
+    at zr.handleRequestError (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:237:13)
+    at zr.handleAndLogRequestError (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:183:12)
+    at zr.request (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\RequestHandler.ts:152:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async a (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:808:24)
+    at async Object.create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\sinhvien\sinhvien.services.ts:6:12)
+    at async create (D:\Personal\HocTap\Z_Project\Nextjs\ent-booking-system\backend\src\modules\sinhvien\sinhvien.controller.ts:9:22)

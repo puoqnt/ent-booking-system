@@ -7,8 +7,6 @@ model DoctorRecurringSchedule {
   startDate DateTime?   @db.Date
   endDate   DateTime?   @db.Date
   notes     String?
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
   doctor    Doctor      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   @@unique([doctorId, dayOfWeek, session])
@@ -22,8 +20,6 @@ model DoctorWorkDayException {
   session       SessionType?
   isAvailable   Boolean
   reason        String?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
   doctor        Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   @@unique([doctorId, exceptionDate, session])
@@ -41,8 +37,6 @@ model SessionConfig {
   slotDuration Int         @default(30)
   isActive     Boolean     @default(true)
   displayOrder Int         @default(0)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
 
   @@map("session_configs")
 }

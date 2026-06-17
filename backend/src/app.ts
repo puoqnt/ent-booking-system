@@ -24,7 +24,8 @@ import sessionConfigRoutes from "./modules/session-config/session-config.routes"
 import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
 import reportsRoutes from "./modules/reports/reports.routes";
 import medicalServiceRoutes from "./modules/medical-service/medical-service.routes";
-import "./common/workers/email.worker"; // Khởi động BullMQ email worker
+import "./common/workers/email.worker"; 
+import testRoute from "./modules/test/test.route";
 
 
 const app = express();
@@ -32,11 +33,8 @@ app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-// Khởi động cron job dọn dẹp Payment PENDING hết hạn
 startPaymentExpiryJob();
 
-// Security & parsing middleware
-// Helmet must allow inline styles/scripts for Swagger UI
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -77,7 +75,6 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/medicines", medicineRoutes);
 app.use("/api/medical-services", medicalServiceRoutes);
 app.use("/api/payments", paymentRoutes);
-
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRoutes);
 app.use("/api/staff", staffRoutes);
@@ -89,6 +86,8 @@ app.use("/api/appointments", appointmentRoutes);
 app.use("/api/medical-records", medicalRecordRoutes);
 app.use("/api/session-configs", sessionConfigRoutes);
 app.use("/api/reports", reportsRoutes);
+
+app.use("/api/test", testRoute);
 
 // Global error handler — must be last
 app.use(errorHandler);

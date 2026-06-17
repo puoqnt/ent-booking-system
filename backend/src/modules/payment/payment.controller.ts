@@ -42,6 +42,7 @@ export const createPaymentUrl = async (req: Request, res: Response) => {
 
     const now = dayjs().tz();
     const createDate = now.format("YYYYMMDDHHmmss");
+    // const expireDate = now.add(20,"minutes").format("YYYYMMDDHHmmss");
     const txnRef = `${createDate}${Math.floor(Math.random() * 1000)}`;
 
     // Lưu dữ liệu vào File Storage để đảm bảo tính bền vững (không mất khi restart server)

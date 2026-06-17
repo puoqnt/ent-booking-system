@@ -13,10 +13,6 @@ model Payment {
   vnpOrderInfo         String?       @db.VarChar(255)
   paymentUrl           String?
   expiredAt            DateTime?
-  refundedAt           DateTime?
-  refundedById         String?       @db.Uuid
-  refundReason         String?
-  refundAmount         Int?
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
   appointment          Appointment   @relation(fields: [appointmentId], references: [id])

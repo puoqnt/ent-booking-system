@@ -4,7 +4,7 @@ import { Users, Search, Plus, Loader2, Edit2, Trash2, X } from "lucide-react";
 import { usePatients } from "@/hooks/usePatients";
 import { patientApi, CreatePatientPayload } from "@/services/patient.service";
 import { Patient } from "@/types/patient";
-import { message, Popconfirm } from "antd";
+import { message } from "antd";
 
 const GENDER_OPTS = [
   { label: "Nam", value: "male" },
@@ -212,7 +212,7 @@ export default function ReceptionistPatientsPage() {
                           {p.patientCode}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-gray-500 truncate max-w-[150px]">
+                      <td className="px-5 py-4 text-gray-500 truncate max-w-[150px] whitespace-normal wrap-break-word">
                         {p.address || "-"}
                       </td>
                       <td className="px-5 py-4">

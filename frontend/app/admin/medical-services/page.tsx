@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Table,
   Button,
   Modal,
   Form,
@@ -147,7 +146,7 @@ export default function MedicalServicesAdminPage() {
                     </td>
                     <td className="px-6 py-4 max-w-[400px]">
                       <p
-                        className="text-sm text-gray-500 whitespace-normal break-words"
+                        className="text-sm text-gray-500 whitespace-normal wrap-break-word"
                         title={service.description || ""}
                       >
                         {service.description || "-"}
