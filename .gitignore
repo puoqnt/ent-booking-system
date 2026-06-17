@@ -4,9 +4,9 @@
 # .agent
 # CLAUDE.md
 # GEMINI.md
-
-# rules/
-# skills/
-# workflows/
+.planning
+.vscode
+memories
+workflows
 world-kltn
 memories
