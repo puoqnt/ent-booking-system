@@ -1,12 +1,9 @@
 .env
-
-# Agent
-# .agent
-# CLAUDE.md
-# GEMINI.md
+CLAUDE.md
 .planning
 .vscode
-memories
-workflows
-world-kltn
-memories
+
+/memories
+/workflows
+/world-kltn
+/memories
