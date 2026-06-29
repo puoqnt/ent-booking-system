@@ -2,6 +2,7 @@
 
 import React from "react";
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { textInfo } from "@/constants/text-info";
 
 export default function ContactPage() {
   return (
@@ -67,8 +68,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-bold text-slate-800 text-lg mb-1">Email</h3>
-                <p className="text-slate-600 text-sm">cskh@entkham.vn</p>
-                <p className="text-slate-600 text-sm">info@entkham.vn</p>
+                <p className="text-slate-600 text-sm">{textInfo.email}</p>
               </div>
             </div>
 
@@ -82,12 +82,17 @@ export default function ContactPage() {
                   Giờ làm việc
                 </h3>
                 <p className="text-slate-600 text-sm">
-                  <span className="font-semibold">Sáng:</span> 08h00 - 12h00
+                  <span className="font-semibold">Tối:</span> {textInfo.workingHours.evening}
+                  <span className="text-slate-500 text-xs ml-2">({textInfo.weekdays.workday})</span>
                 </p>
                 <p className="text-slate-600 text-sm mt-1">
-                  <span className="font-semibold">Chiều:</span> 13h00 - 17h00
+                  <span className="font-semibold">Sáng:</span> {textInfo.workingHours.morning}
+                  <span className="text-slate-500 text-xs ml-2">({textInfo.weekdays.dayoff})</span>
                 </p>
-                <p className="text-slate-400 text-xs mt-1">(Thứ 2 đến Thứ 6)</p>
+                <p className="text-slate-600 text-sm mt-1">
+                  <span className="font-semibold">Chiều:</span> {textInfo.workingHours.afternoon}
+                  <span className="text-slate-500 text-xs ml-2">({textInfo.weekdays.dayoff})</span>
+                </p>
               </div>
             </div>
           </div>

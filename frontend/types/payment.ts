@@ -3,7 +3,7 @@ import { AppointmentResponse, CreateAppointmentPayload } from "./appointment";
 export interface CreatePaymentPayload {
   appointmentData: CreateAppointmentPayload;
   amount: number;
-  bankCode?: string; // VNPAYQR | VNBANK | INTCARD | undefined
+  bankCode?: string;
 }
 
 export interface PaymentUrlResponse {

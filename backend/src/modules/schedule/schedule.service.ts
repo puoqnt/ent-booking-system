@@ -10,8 +10,6 @@ import {
 } from "./schedule.dto";
 
 export const scheduleService = {
-  // ============ RECURRING SCHEDULE ============
-
   // Lấy danh sách lịch định kỳ của bác sĩ
   getRecurring: async (query: FilterRecurringScheduleDto) => {
     return await prisma.doctorRecurringSchedule.findMany({

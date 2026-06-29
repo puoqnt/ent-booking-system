@@ -25,7 +25,6 @@ import { startPaymentExpiryJob } from "./modules/payment/payment.cron";
 import reportsRoutes from "./modules/reports/reports.routes";
 import medicalServiceRoutes from "./modules/medical-service/medical-service.routes";
 import "./common/workers/email.worker"; 
-import testRoute from "./modules/test/test.route";
 
 
 const app = express();
@@ -87,7 +86,7 @@ app.use("/api/medical-records", medicalRecordRoutes);
 app.use("/api/session-configs", sessionConfigRoutes);
 app.use("/api/reports", reportsRoutes);
 
-app.use("/api/test", testRoute);
+
 
 // Global error handler — must be last
 app.use(errorHandler);
