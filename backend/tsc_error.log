@@ -1,4 +1,0 @@
-src/modules/timeslot/timeslot.routes.ts(3,27): error TS2307: Cannot find module '../../middlewares/auth.middleware' or its corresponding type declarations.
-src/modules/timeslot/timeslot.routes.ts(4,28): error TS2307: Cannot find module '../../middlewares/role.middleware' or its corresponding type declarations.
-src/modules/timeslot/timeslot.service.ts(33,11): error TS7034: Variable 'newSlots' implicitly has type 'any[]' in some locations where its type cannot be determined.
-src/modules/timeslot/timeslot.service.ts(105,13): error TS7005: Variable 'newSlots' implicitly has an 'any[]' type.
