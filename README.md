@@ -110,32 +110,6 @@ Component/Page (UI) ──> Custom Hook (State) ──> Service (Axios Client) �
 
 Hệ thống sử dụng cơ sở dữ liệu quan hệ **PostgreSQL**. Toàn bộ cấu trúc bảng được định nghĩa bằng tính năng tách file schema của Prisma (`backend/prisma/schema/*.prisma`) bao gồm **21 bảng** được liên kết chặt chẽ:
 
-```mermaid
-erDiagram
-    users ||--o{ refresh_tokens : has
-    users ||--o{ password_reset_tokens : has
-    users ||--|| patients : profile
-    users ||--|| doctors : profile
-    users ||--|| staffs : profile
-    roles ||--o{ users : assigns
-    
-    patients ||--o{ appointments : schedules
-    doctors ||--o{ appointments : examines
-    doctors ||--o{ doctor_recurring_schedules : configures
-    doctors ||--o{ doctor_work_day_exceptions : defines
-    
-    appointments ||--|| payments : invoices
-    appointments ||--|| time_slots : books
-    appointments ||--|| medical_records : generates
-    appointments ||--o{ appointment_reminders : queues
-    
-    medical_records ||--o{ medical_record_services : performs
-    medical_services ||--o{ medical_record_services : offers
-    medical_records ||--o{ prescription_items : prescribes
-    medicines ||--o{ prescription_items : contains
-    categories ||--o{ medicines : categorizes
-```
-
 ### Danh sách chi tiết 21 bảng trong Cơ sở dữ liệu:
 1.  **`users`:** Thông tin tài khoản đăng nhập (email, số điện thoại, mật khẩu mã hóa bcrypt).
 2.  **`roles`:** Danh mục vai trò trong hệ thống (ADMIN, DOCTOR, RECEPTIONIST, PHARMACIST, PATIENT).
