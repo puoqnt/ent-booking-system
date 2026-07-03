@@ -2,7 +2,6 @@
 
 Tài liệu này cung cấp cái nhìn tổng quan toàn diện về cấu trúc thư mục, kiến trúc công nghệ, mô hình dữ liệu và các quy trình nghiệp vụ cốt lõi của đề tài khóa luận tốt nghiệp **"Hệ thống Quản lý Phòng khám Tai Mũi Họng"**.
 
-*   **Sinh viên thực hiện:** Nguyễn Thanh Phương (MSV: 671781)
 *   **Mục tiêu đề tài:** Số hóa toàn diện hoạt động vận hành của một phòng khám chuyên khoa Tai Mũi Họng thông qua nền tảng Web-based khép kín, tối ưu hóa quy trình tương tác giữa Bệnh nhân - Lễ tân - Bác sĩ - Dược sĩ - Quản trị viên.
 
 ---
@@ -40,9 +39,9 @@ HTTP Request ──> Route ──> Controller ──> Service ──> Prisma/Dat
 ```
 
 *   **Route (`*.routes.ts`):** Khai báo endpoint, cấu hình các Middleware bảo mật, xác thực (`authMiddleware`, `roleGuard`).
-*   **Controller (`*.controller.ts`):** Tiếp nhận dữ liệu yêu cầu, thực hiện kiểm tra định dạng đầu vào thông qua **Zod Schema**, chuyển tiếp xử lý sang lớp Service và trả về mã trạng thái HTTP chuẩn (`200 OK`, `201 Created`, `400 Bad Request`, v.v.). *Tuyệt đối không gọi trực tiếp Database tại đây.*
+*   **Controller (`*.controller.ts`):** Tiếp nhận dữ liệu, kiểm tra định dạng đầu vào thông qua **Zod Schema**, chuyển tiếp xử lý sang lớp Service và trả về mã trạng thái HTTP chuẩn.
 *   **Service (`*.service.ts`):** Nơi chứa toàn bộ logic nghiệp vụ (Business Logic). Trực tiếp tương tác với cơ sở dữ liệu qua **Prisma ORM**.
-*   **DTO/Validation (`*.dto.ts`):** Định nghĩa cấu trúc dữ liệu gửi lên và bắt buộc validate bằng Zod trước khi xử lý.
+*   **DTO/Validation (`*.dto.ts`):** Định nghĩa cấu trúc dữ liệu gửi lên và validate bằng Zod trước khi xử lý.
 
 ### 2.2. Danh sách 16 Module Nghiệp vụ Chính
 
@@ -62,8 +61,7 @@ backend/src/modules/
 ├── category/           # Phân loại danh mục thuốc y tế
 ├── medical-service/    # Quản lý danh mục dịch vụ khám (Nội soi, đo thính lực...)
 ├── payment/            # Tích hợp cổng thanh toán VNPay và xử lý Callback (IPN)
-├── reports/            # Aggregate dữ liệu để xuất báo cáo doanh thu, số ca khám, lượng thuốc tiêu thụ
-└── audit-log/          # Ghi nhận vết các thao tác thay đổi dữ liệu nhạy cảm của nhân viên
+└── reports/            # Aggregate dữ liệu để xuất báo cáo doanh thu, số ca khám, lượng thuốc tiêu thụ
 ```
 
 ### 2.3. Hạ tầng Kỹ thuật Chung (`backend/src/common`)
@@ -101,8 +99,8 @@ Component/Page (UI) ──> Custom Hook (State) ──> Service (Axios Client) �
 ```
 
 *   **Lớp UI (Pages/Components):** Chỉ chịu trách nhiệm render giao diện và nhận tương tác từ người dùng. Sử dụng thư viện UI **Ant Design** làm chủ đạo cho các trang Admin/Dashboard và **Tailwind CSS v4** cho styling.
-*   **Lớp State/Hooks (`/hooks`, `/store`):** Sử dụng **Zustand** để lưu trữ trạng thái chia sẻ (như thông tin người dùng đăng nhập, bộ lọc tìm kiếm). Custom Hooks bọc các tác vụ gọi API để quản lý trạng thái loading, error một cách tập trung.
-*   **Lớp HTTP Client (`/services`):** Khai báo các API calls thông qua một instance duy nhất là `axiosClient` (được cấu hình tự động đính kèm thông tin xác thực và forward cookie đối với Server Components).
+*   **Lớp State/Hooks (`/hooks`, `/store`):** Sử dụng state để lưu trữ trạng thái chia sẻ (như thông tin người dùng đăng nhập, bộ lọc tìm kiếm). Custom Hooks bọc các tác vụ gọi API.
+*   **Lớp Service (`/services`):** Khai báo các API thông qua một instance duy nhất là `axiosClient` (được cấu hình tự động đính kèm thông tin xác thực và forward cookie đối với Server Components).
 
 ---
 
